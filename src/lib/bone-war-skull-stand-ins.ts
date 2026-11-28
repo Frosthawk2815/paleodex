@@ -11,6 +11,8 @@ export const SKULL_STAND_INS: Record<string, string> = {
   // told apart from Albertaceratops's (Mallon et al. 2016), a long-horned relative from the same rocks
   // and age; an older study (Penkalski & Dodson 1999) linked it to Avaceratops instead.
   'ceratops-montanus': 'albertaceratops-nesmoi',
+  // Known only from frill bones, very like Triceratops's; the owner chose Eotriceratops's skull.
+  'ojoceratops-fowleri': 'eotriceratops-xerinsularis',
 };
 
 // The species whose traced skull this animal uses.
