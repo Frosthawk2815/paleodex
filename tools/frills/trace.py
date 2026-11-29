@@ -6,7 +6,7 @@ The drawing is split into the areas its lines enclose. Each area is filled by wh
   hole   an opening right through the bone (the frill's fenestrae)
   horn   horns, and the small knobs and bumps (any area smaller than KNOB of the picture)
   ridge  a raised bar, like the frill's midline
-A small area can be marked bone to keep it from being filled as a knob, or clear to leave it unfilled
+"seal": n closes gaps in the outer outline only. A small area can be marked bone to keep it from being filled as a knob, or clear to leave it unfilled
 (the background shows through). "close": n bridges gaps of
 up to about 2n pixels where the drawing's lines don't quite meet, when finding the areas, and
 "add": [[x1, y1, x2, y2], ...] draws in short lines the owner asked to have closed, and "cuts": a
@@ -35,6 +35,9 @@ src, sid, marks = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
 close = marks.pop('close', 0)
 add = marks.pop('add', [])
 clear_at = marks.pop('clear', [])
+# For drawings whose outer outline has gaps: bridge gaps of up to about 2n pixels in the outline only
+# (the areas inside keep their own lines), so nothing leaks out through them.
+seal = marks.pop('seal', 0)
 cuts = marks.pop('cuts', None)
 img = Image.open(src)
 a = np.asarray(img.convert('RGBA')).astype(int)
@@ -64,6 +67,15 @@ seen = ink | cutmask
 closed = nd.binary_dilation(nd.binary_closing(seen, iterations=close) if close else seen, iterations=3)
 lab, n = nd.label(~closed)
 border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+if seal:
+    hull = nd.binary_dilation(nd.binary_closing(seen, iterations=seal), iterations=3)
+    hlab, _ = nd.label(~hull)
+    hout = np.isin(hlab, list(set(np.unique(np.concatenate([hlab[0], hlab[-1], hlab[:, 0], hlab[:, -1]]))) - {0}))
+    # Split the leaky outer area: only what's outside the sealed outline stays outside.
+    lab = np.where(np.isin(lab, list(border)) & ~hout & (lab > 0), 0, lab)
+    inner, m = nd.label(np.isin(lab, [0]) & ~closed & ~hout)
+    lab = np.where(inner > 0, inner + n, lab)
+    n += m
 h, w = ink.shape
 s = min(W / w, H / h)
 ox, oy = (W - w * s) / 2, (H - h * s) / 2
