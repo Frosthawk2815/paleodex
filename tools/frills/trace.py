@@ -85,6 +85,9 @@ for k, pts in marks.items():
     for x, y in pts:
         x, y = x - x0, y - y0
         r = lab[int(y), int(x)]
+        if not r and not seen[int(y), int(x)]:
+            # A sliver swallowed by the thickened lines: it's filled later as a small area.
+            continue
         if not r:
             # On a line: take the area most of the nearby pixels belong to.
             win = lab[max(0, int(y) - 15):int(y) + 16, max(0, int(x) - 15):int(x) + 16].ravel()
