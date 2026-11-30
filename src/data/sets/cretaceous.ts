@@ -1061,7 +1061,8 @@ export const CRETACEOUS: DataSet = {
       placeText: 'Uzbekistan',
       formations: ['bissekty'],
       summary: [
-        'An Asian horned dinosaur with brow horns, very close to the true horned dinosaurs (ceratopsids), which are otherwise known only from North America. It suggests their ancestors lived in Asia before crossing to North America.',
+        'An Asian horned dinosaur with brow horns, very close to the true horned dinosaurs (ceratopsids), which are otherwise almost all from North America (Sinoceratops of China is a later exception). It suggests their ancestors lived in Asia before crossing to North America. It apparently had no nose horn.',
+        'Only the brow horns, parts of the braincase, jaws and teeth are known; pieces once thought to be its frill turned out to be ankylosaur armour. The frill holes in its Bone War skull are an educated guess from its relatives: Zuniceratops and nearly all true horned dinosaurs had them.',
       ],
       facts: [
         { label: 'Named', value: 'Lev Nessov and colleagues, 1989' },
