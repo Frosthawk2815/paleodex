@@ -13,8 +13,6 @@ export const SKULL_STAND_INS: Record<string, string> = {
   'ceratops-montanus': 'albertaceratops-nesmoi',
   // Known only from frill bones, very like Triceratops's; the owner chose Eotriceratops's skull.
   'ojoceratops-fowleri': 'eotriceratops-xerinsularis',
-  // A second species of Torosaurus; the owner chose to use T. latus's skull.
-  'torosaurus-speneri': 'torosaurus-latus',
 };
 
 // The species whose traced skull this animal uses.
