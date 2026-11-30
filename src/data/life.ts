@@ -1181,7 +1181,7 @@ const BASE_SPECIES: Species[] = [
     placeText: 'Western North America',
     formations: ['hell-creek', 'lance'],
     summary: [
-      'A gar, a long, needle-jawed fish covered in thick, shiny, diamond-shaped scales; its scales are among the most common Hell Creek fossils. Gars like it still live in North American rivers today.',
+      'A gar, a long, needle-jawed fish covered in thick, shiny, diamond-shaped scales; its scales are among the most common Hell Creek fossils. Gars like it still live in North American rivers today. The name, given by Joseph Leidy to scales, is now treated as doubtful, so these gars are often just called Lepisosteus.',
     ],
     facts: [
       { label: 'Named', value: 'Joseph Leidy, 1856' },

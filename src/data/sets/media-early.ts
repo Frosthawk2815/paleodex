@@ -1298,7 +1298,7 @@ export const MEDIA_EARLY: DataSet = {
       ageText: 'About 150 million years ago',
       placeText: 'Portugal',
       formations: ['lourinha'],
-      summary: ['A stegosaur with an unusually long neck of 17 vertebrae, longer than some early sauropods, perhaps for browsing higher than other stegosaurs.'],
+      summary: ['A stegosaur with an unusually long neck of 17 vertebrae, longer than some early sauropods, perhaps for browsing higher than other stegosaurs. Some researchers think it belongs in Dacentrurus, another Portuguese stegosaur.'],
       facts: [
         { label: 'Named', value: 'Octávio Mateus and colleagues, 2009' },
         { label: 'Length', value: 'About 6 m' },

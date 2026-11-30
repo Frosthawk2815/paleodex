@@ -680,6 +680,7 @@ export const FW_11: DataSet = {
       formations: CYN,
       summary: [
         'An early rhynchosaur, one of the beaked, plant-eating reptiles, known from a skull. Its name means “dawn Hyperodapedon-lizard”.',
+        'This is contentious: a 2026 micro-CT study of Howesia browni found the two skulls share features missed before and treated Eohyosaurus as the same animal, which would make Howesia the correct name. The study is very new, and other palaeontologists have yet to weigh in.',
       ],
       facts: [{ label: 'Named', value: 'Richard Butler and colleagues, 2015' }],
       keywords: ['eohyosaurus', 'rhynchosaur', 'karoo', 'triassic'],

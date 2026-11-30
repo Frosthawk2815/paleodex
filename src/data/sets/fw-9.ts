@@ -197,7 +197,7 @@ export const FW_9: DataSet = {
       placeText: 'Bavaria, Germany',
       formations: ['solnhofen'],
       summary: [
-        'A chimaera (ratfish), a relative of sharks, about 1.5 m long, with a long whip-like tail and crushing tooth plates for shellfish. Ischyodus is the most long-lived chimaera genus, with more than 39 species over 140 million years, but almost all are known only from tooth plates; this Jurassic species is known from whole skeletons.',
+        'A chimaera (ratfish), a relative of sharks, about 1.5 m long, with a long whip-like tail and crushing tooth plates for shellfish. Ischyodus is the most long-lived chimaera genus, with more than 39 species over 140 million years, but almost all are known only from tooth plates; this Jurassic species is known from whole skeletons. Some researchers count it as the same species as Ischyodus egertoni.',
       ],
       facts: [{ label: 'Named', value: 'Philip Egerton, 1843 (genus)' }],
       keywords: ['ischyodus', 'chimaera', 'ratfish', 'holocephalan', 'solnhofen', 'jurassic'],
