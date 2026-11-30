@@ -45,6 +45,41 @@ export const FORMATION_GAPS: DataSet = {
       related: [{ id: 'parasaurolophus-walkeri', note: 'The long-crested type species, from Alberta.' }],
       keywords: ['parasaurolophus', 'cyrtocristatus', 'lambeosaurine', 'hadrosaur', 'duck-billed dinosaur', 'new mexico', 'cretaceous'],
     },
+    // ---- Deinosuchus on both sides of the seaway ----
+    {
+      id: 'deinosuchus-schwimmeri',
+      name: 'Deinosuchus schwimmeri',
+      common: 'Deinosuchus schwimmeri',
+      clade: 'crocodylia',
+      status: 'full',
+      ageText: 'About 82 to 75 million years ago (Late Cretaceous, Campanian)',
+      placeText: 'Eastern North America (Appalachia), from New Jersey to Georgia, Alabama and Mississippi',
+      formations: ['demopolis'],
+      summary: [
+        'The eastern Deinosuchus, which lived along the coasts of Appalachia, the eastern landmass cut off from the west by the Western Interior Seaway. It was one of the largest crocodylians ever, and bite marks on sea turtle shells from Alabama and Georgia suggest turtles were a regular meal.',
+        'Its bones and teeth come from Georgia, Alabama, Mississippi, North Carolina and New Jersey, including the Mooreville and Demopolis chalks of Alabama and Mississippi. They were long filed as D. rugosus, a name based on teeth too poor to tell species apart; in 2020 they were given this new name, after the palaeontologist David Schwimmer.',
+      ],
+      facts: [{ label: 'Named', value: 'Adam Cossette and Christopher Brochu, 2020' }],
+      related: [{ id: 'deinosuchus-riograndensis', note: 'Its western relative, on Laramidia.' }],
+      keywords: ['deinosuchus', 'schwimmeri', 'giant crocodile', 'appalachia', 'alabama', 'georgia', 'cretaceous'],
+    },
+    {
+      id: 'deinosuchus-hatcheri',
+      name: 'Deinosuchus hatcheri',
+      common: 'Deinosuchus hatcheri',
+      clade: 'crocodylia',
+      status: 'full',
+      ageText: 'About 77 million years ago (Late Cretaceous, Campanian)',
+      placeText: 'Montana, USA',
+      formations: ['judith-river'],
+      summary: [
+        'The first species of Deinosuchus named, from bones and bony armour found in Montana, and named after the fossil collector John Bell Hatcher.',
+        'Its fossils are too incomplete to tell it apart from the Texas species D. riograndensis, so a 2020 review suggested making the better-known Texas species the standard for the genus. Whether the two are the same species is still open.',
+      ],
+      facts: [{ label: 'Named', value: 'William Holland, 1909' }],
+      related: [{ id: 'deinosuchus-riograndensis', note: 'The better-known western species; possibly the same animal.' }],
+      keywords: ['deinosuchus', 'hatcheri', 'giant crocodile', 'montana', 'cretaceous'],
+    },
     // ---- Antarctica ----
     {
       id: 'trinisaura-santamartaensis',

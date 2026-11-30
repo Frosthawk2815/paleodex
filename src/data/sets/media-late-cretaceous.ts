@@ -51,7 +51,7 @@ export const MEDIA_LATE_CRETACEOUS: DataSet = {
       icon: 'swamp',
       summary: [
         'Coastal swamps, lagoons and river mouths on the western shore of the Western Interior Seaway, at the southern end of Laramidia.',
-        'Its most famous resident is Deinosuchus, a giant alligator relative that ambushed dinosaurs at the water’s edge: big dinosaur bones from the area carry its tooth marks. Horned dinosaurs, hadrosaurs and turtles lived in the swamps with it.',
+        'Its most famous resident is Deinosuchus, a giant crocodylian that ambushed dinosaurs at the water’s edge: big dinosaur bones from the area carry its tooth marks. Horned dinosaurs, hadrosaurs and turtles lived in the swamps with it.',
       ],
       facts: [
         { label: 'Age', value: 'About 79 million years ago' },
@@ -542,10 +542,12 @@ export const MEDIA_LATE_CRETACEOUS: DataSet = {
       clade: 'crocodylia',
       status: 'full',
       ageText: 'About 82 to 75 million years ago',
-      placeText: 'Texas and across southern North America',
-      formations: ['aguja'],
+      placeText: 'Western North America (Laramidia), from Utah and New Mexico to Texas and northern Mexico',
+      formations: ['aguja', 'kaiparowits', 'kirtland'],
       summary: [
-        'A giant alligator relative about 8–10 m long with a skull up to 1.5 m long and thick, blunt back teeth suited to crushing turtles. Bite marks on hadrosaur and tyrannosaur bones show it ambushed dinosaurs at the water’s edge. Its name means “terrible crocodile”.',
+        'A giant crocodylian about 8–10 m long with a skull up to 1.5 m long and thick, blunt back teeth suited to crushing turtles. Bite marks on hadrosaur and tyrannosaur bones show it ambushed dinosaurs at the water’s edge. Its name means “terrible crocodile”.',
+        'Deinosuchus lived on both sides of the Western Interior Seaway: this western species on Laramidia, and D. schwimmeri in the east on Appalachia. Fossils from Utah’s Kaiparowits Formation and New Mexico’s Fruitland Formation have not been named to species, but belong to the western form.',
+        'It was long thought to be an early relative of alligators. A 2025 study instead placed it just outside the living crocodylian groups and argued it could live in salt water, which would explain how it crossed the seaway; other researchers dispute parts of this.',
       ],
       facts: [
         { label: 'Named', value: 'Edwin Colbert and Roland Bird, 1954' },
@@ -553,7 +555,11 @@ export const MEDIA_LATE_CRETACEOUS: DataSet = {
         { label: 'Diet', value: 'Turtles, fish and dinosaurs' },
         { label: 'On screen', value: 'Prehistoric Park (2006)' },
       ],
-      keywords: ['deinosuchus', 'giant crocodile', 'alligator', 'cretaceous'],
+      related: [
+        { id: 'deinosuchus-schwimmeri', note: 'The eastern species, from Appalachia.' },
+        { id: 'deinosuchus-hatcheri', note: 'The first-named species, from Montana; it may be the same as this one.' },
+      ],
+      keywords: ['deinosuchus', 'giant crocodile', 'alligator', 'laramidia', 'cretaceous'],
     },
     {
       id: 'agujaceratops-mariscalensis',
