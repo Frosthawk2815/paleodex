@@ -80,6 +80,24 @@ export const FORMATION_GAPS: DataSet = {
       related: [{ id: 'deinosuchus-riograndensis', note: 'The better-known western species; possibly the same animal.' }],
       keywords: ['deinosuchus', 'hatcheri', 'giant crocodile', 'montana', 'cretaceous'],
     },
+    // ---- Nemegt ----
+    {
+      id: 'avimimus-nemegtensis',
+      name: 'Avimimus nemegtensis',
+      common: 'Avimimus nemegtensis',
+      clade: 'oviraptorosauria',
+      status: 'full',
+      ageText: 'About 70 million years ago (Late Cretaceous, Maastrichtian)',
+      placeText: 'Nemegt Basin, Gobi Desert, Mongolia',
+      formations: ['nemegt'],
+      summary: [
+        'A second species of the small, long-legged, bird-like oviraptorosaur Avimimus, named from a skull and skeleton and from a bonebed in the lower Nemegt Formation first found by poachers in 2006.',
+        'The bonebed holds many individuals that died together, nearly all young adults rather than babies. It was the first oviraptorosaur bonebed found, and suggests these animals lived in flocks, perhaps grouping by age outside the nesting season.',
+      ],
+      facts: [{ label: 'Named', value: 'Gregory Funston and colleagues, 2018' }],
+      related: [{ id: 'avimimus-portentosus', note: 'The first-named species of Avimimus.' }],
+      keywords: ['avimimus', 'oviraptorosaur', 'bonebed', 'flock', 'nemegt', 'mongolia', 'cretaceous'],
+    },
     // ---- Antarctica ----
     {
       id: 'trinisaura-santamartaensis',
@@ -349,5 +367,23 @@ export const FORMATION_GAPS: DataSet = {
     'stenonychosaurus-inequalis': { formations: ['two-medicine', 'dinosaur-park', 'prince-creek', 'judith-river'] },
     'varanus-komodoensis': { formations: ['liang-bua'] },
     'mammuthus-columbi': { formations: ['la-brea', 'santa-rosa-island'] },
+    // Widespread animals added to more of the formations they are known from.
+    // Cretoxyrhina was named from teeth from the English Chalk at Lewes.
+    'cretoxyrhina-mantelli': { formations: ['niobrara', 'greenhorn-carlile', 'pierre-shale', 'chalk'] },
+    'squalicorax-falcatus': { formations: ['niobrara', 'pierre-shale', 'chalk'] },
+    'xiphactinus-audax': { formations: ['niobrara', 'pierre-shale'] },
+    'clidastes-propython': { formations: ['demopolis', 'niobrara', 'pierre-shale'] },
+    'edmontosaurus-annectens': { formations: ['hell-creek', 'lance', 'frenchman', 'scollard'] },
+    // Both were named from Dockum fossils from Texas (Post Quarry and near Spur).
+    'postosuchus-kirkpatricki': { formations: ['dockum', 'chinle'] },
+    'desmatosuchus-spurensis': { formations: ['dockum', 'chinle'] },
+    // Named from a skull from the John Day Formation.
+    'daeodon-shoshonensis': { formations: ['john-day', 'agate'] },
+    'pogonodon-davisi': { formations: ['john-day', 'white-river'] },
+    'arctodus-simus': { formations: ['la-brea'] },
+    'camelops-hesternus': { formations: ['la-brea'] },
+    'ursus-arctos': { formations: ['harbin'] },
+    'equus-ferus-przewalskii': { formations: ['harbin'] },
+    'homo-erectus': { formations: ['olduvai', 'chongzuo-caves'] },
   },
 };

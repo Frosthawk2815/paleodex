@@ -23,7 +23,7 @@ export const FW_5: DataSet = {
       placeText: 'Gobi Desert, Mongolia',
       formations: BG,
       summary: [
-        'A small, long-legged oviraptorosaur about 1.5 m long with a short, toothless, bird-like beak, named “bird mimic” for its many bird-like features. Sergei Kurzanov, who named it in 1981, thought a ridge on its forearm anchored feathers, one of the first such suggestions for a non-bird dinosaur; feathered oviraptorosaurs found since make that very likely. A bonebed in the Nemegt Formation suggests it lived in flocks.',
+        'A small, long-legged oviraptorosaur about 1.5 m long with a short, toothless, bird-like beak, named “bird mimic” for its many bird-like features. Sergei Kurzanov, who named it in 1981, thought a ridge on its forearm anchored feathers, one of the first such suggestions for a non-bird dinosaur; feathered oviraptorosaurs found since make that very likely. A bonebed of its close relative A. nemegtensis in the Nemegt Formation suggests these animals lived in flocks.',
       ],
       facts: [
         { label: 'Named', value: 'Sergei Kurzanov, 1981' },
