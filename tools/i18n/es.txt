@@ -605,3 +605,4 @@
 604|🔀 ¿A quién cambiarle la pregunta?
 605|🔒 Cómo funciona la conexión
 606|🔒 Tu ubicación se queda contigo
+607|Familias presentes solo por restos escasos

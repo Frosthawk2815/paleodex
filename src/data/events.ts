@@ -32,6 +32,11 @@ export type EventPoint = {
 //   pleb        just a mention that they were there
 export type InvertebrateNote = { tier: 'superstar' | 'microceleb' | 'pleb'; title: string; text: string };
 
+// A family known at a formation only from remains too scrappy to name a species. `clade` is the
+// group page it links to; `name` is shown instead when the family has no page of its own, in which
+// case `clade` is the nearest larger group that does.
+export type ScantFamily = { clade: string; name?: string };
+
 // A picture for an event page, with its credit.
 export type EventImage = { thumb: string; width: number; height: number; artist: string; license: string; licenseUrl?: string; source: string; caption?: string };
 
@@ -51,6 +56,8 @@ export type HistoryEvent = {
   // Very species-rich vertebrate groups (bats, rodents and the like), noted in the same three
   // tiers as invertebrates rather than given species entries.
   groupNotes?: InvertebrateNote[];
+  // Families present only from scant remains (e.g. isolated teeth), linked to their group pages.
+  scantFamilies?: ScantFamily[];
   // For trackways: the species that made the prints, if known.
   trackmakers?: Trackmaker[];
   // Extra words the search should match.
@@ -432,5 +439,6 @@ export const EVENTS: HistoryEvent[] = [...BASE_EVENTS, ...SETS.flatMap((d) => d.
     ...e,
     invertebrates: [...(e.invertebrates ?? []), ...extra.flatMap((n) => n.invertebrates ?? [])],
     groupNotes: [...(e.groupNotes ?? []), ...extra.flatMap((n) => n.groupNotes ?? [])],
+    scantFamilies: [...(e.scantFamilies ?? []), ...extra.flatMap((n) => n.scantFamilies ?? [])],
   };
 });

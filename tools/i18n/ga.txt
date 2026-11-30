@@ -605,3 +605,4 @@
 604|🔀 Ceist cé a athrú?
 605|🔒 Conas a oibríonn an ceangal
 606|🔒 Fanann do shuíomh leat
+607|Teaghlaigh nach bhfuil ach iarsmaí gann díobh

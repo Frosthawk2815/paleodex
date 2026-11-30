@@ -8,7 +8,7 @@ import { CreditedImage } from '@/components/species-image';
 import { InfoNav } from '@/components/info-nav';
 import { useInfoStyles } from '@/components/info-styles';
 import type { Clade, Species } from '@/data/life';
-import { familyOf, speciesAtEvent, speciesById, speciesInFormation } from '@/lib/life';
+import { cladeById, familyOf, speciesAtEvent, speciesById, speciesInFormation } from '@/lib/life';
 import { useUnitText } from '@/lib/profile';
 import { useT } from '@/lib/i18n';
 import { useLocalized } from '@/lib/content';
@@ -42,6 +42,12 @@ export function EventInfo({ event: eventEn, timeMa, onBack, onPrevious, previous
     if (group) group.members.push(s);
     else families.push({ family, members: [s] });
   }
+
+  // Families known here only from scraps, each linked to its group page (or the nearest larger group).
+  const scant = (eventEn.scantFamilies ?? []).flatMap((f) => {
+    const clade = cladeById(f.clade);
+    return clade ? [{ clade, label: f.name ?? clade.common }] : [];
+  });
 
   return (
     <View style={info.wrap}>
@@ -139,6 +145,24 @@ export function EventInfo({ event: eventEn, timeMa, onBack, onPrevious, previous
               </View>
             </View>
           ))}
+        </>
+      )}
+
+      {scant.length > 0 && (
+        <>
+          <Text style={info.heading}>{t('Families present from scant remains')}</Text>
+          <View style={info.chips}>
+            {scant.map(({ clade, label }) => (
+              <Pressable
+                key={label}
+                onPress={() => onOpenClade(clade.id)}
+                accessibilityRole="button"
+                accessibilityLabel={t('All {group}', { group: label.toLowerCase() })}
+                style={({ pressed }) => [info.chip, pressed && info.pressed]}>
+                <Text style={info.chipText}>{label} ›</Text>
+              </Pressable>
+            ))}
+          </View>
         </>
       )}
 

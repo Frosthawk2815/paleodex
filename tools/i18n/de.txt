@@ -605,3 +605,4 @@
 604|🔀 Wessen Frage tauschen?
 605|🔒 So funktioniert die Verbindung
 606|🔒 Dein Standort bleibt bei dir
+607|Familien, nur durch spärliche Reste belegt
