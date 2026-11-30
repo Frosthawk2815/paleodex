@@ -772,7 +772,7 @@ export const PALEOZOIC: DataSet = {
     },
     {
       id: 'ichthyostega-stensioi',
-      name: 'Ichthyostega stensioi',
+      name: 'Ichthyostega stensioei',
       common: 'Ichthyostega',
       clade: 'tetrapodomorpha',
       status: 'full',

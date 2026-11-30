@@ -167,7 +167,7 @@ export const FAMILIES_2: DataSet = {
     { id: 'dolichorhynchops-osborni', name: 'Dolichorhynchops osborni', common: 'Dolichorhynchops', clade: 'polycotylidae', status: 'full', ageText: 'About 85 million years ago', placeText: 'Kansas and the Western Interior, USA', formations: ['niobrara'],
       summary: ['A polycotylid plesiosaur about 4–5 m long with a long, narrow snout full of small teeth for catching fish and squid.'],
       facts: [{ label: 'Named', value: 'Samuel Williston, 1902' }], keywords: ['dolichorhynchops', 'plesiosaur', 'cretaceous'] },
-    { id: 'polycotylus-latippinus', name: 'Polycotylus latippinus', common: 'Polycotylus', clade: 'polycotylidae', status: 'full', ageText: 'About 78 million years ago', placeText: 'Kansas, USA', formations: ['pierre-shale'],
+    { id: 'polycotylus-latippinus', name: 'Polycotylus latipinnis', common: 'Polycotylus', clade: 'polycotylidae', status: 'full', ageText: 'About 78 million years ago', placeText: 'Kansas, USA', formations: ['pierre-shale'],
       summary: ['A polycotylid plesiosaur. A 4.7 m adult found with a single large fetus inside, described in 2011, showed that plesiosaurs gave birth to live young, probably one big baby at a time.'],
       facts: [{ label: 'Named', value: 'Edward Drinker Cope, 1869' }], keywords: ['polycotylus', 'plesiosaur', 'live birth', 'cretaceous'] },
     { id: 'eromangasaurus-australis', name: 'Eromangasaurus australis', common: 'Eromangasaurus', clade: 'sauropterygia', status: 'full', ageText: 'About 105 to 100 million years ago', placeText: 'Queensland, Australia', formations: ['toolebuc'],

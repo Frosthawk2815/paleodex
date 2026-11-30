@@ -552,7 +552,7 @@ export const FW_14: DataSet = {
     },
     {
       id: 'achoania-jarviki',
-      name: 'Achoania jarviki',
+      name: 'Achoania jarvikii',
       common: 'Achoania',
       clade: 'vertebrata',
       status: 'full',

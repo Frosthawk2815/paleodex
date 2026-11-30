@@ -89,7 +89,7 @@ export const FAMILIES_1: DataSet = {
     { id: 'compagopiscis-croucheri', name: 'Compagopiscis croucheri', common: 'Compagopiscis', clade: 'placodermi', status: 'full', ageText: 'About 380 million years ago', placeText: 'Western Australia', formations: ['gogo'],
       summary: ['A small arthrodire placoderm preserved in three dimensions in Gogo limestone nodules. CT scans of specimens have shown details of its teeth and jaw joints.'],
       facts: [{ label: 'Named', value: 'Brian Gardiner and Roger Miles, 1994' }], keywords: ['compagopiscis', 'arthrodire', 'placoderm', 'devonian'] },
-    { id: 'titanichthys-agassizii', name: 'Titanichthys agassizii', common: 'Titanichthys', clade: 'placodermi', status: 'full', ageText: 'About 372 to 359 million years ago', placeText: 'Ohio, USA, and Morocco', formations: ['cleveland-shale'],
+    { id: 'titanichthys-agassizii', name: 'Titanichthys agassizi', common: 'Titanichthys', clade: 'placodermi', status: 'full', ageText: 'About 372 to 359 million years ago', placeText: 'Ohio, USA, and Morocco', formations: ['cleveland-shale'],
       summary: ['A giant arthrodire as large as Dunkleosteus or larger, but with weak, toothless jaws. A 2020 study of its jaw found it was poor at biting and suggested it fed by filtering small prey, like a basking shark.'],
       facts: [{ label: 'Named', value: 'John Strong Newberry, 1885' }], keywords: ['titanichthys', 'placoderm', 'filter feeder', 'devonian'] },
     // Sharks and relatives
