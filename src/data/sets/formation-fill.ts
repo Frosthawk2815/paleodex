@@ -1,5 +1,5 @@
-// Named animals added to formations that had few, from their fauna lists and the animals' own
-// Wikipedia articles (2026), with names and authors checked against a second source.
+// Named animals added to formations that had few, from their fauna lists, the animals' own
+// Wikipedia articles and the research literature (2026), checked against a second source.
 
 import type { DataSet } from '@/data/sets/types';
 
@@ -165,5 +165,45 @@ export const FORMATION_FILL: DataSet = {
       summary: ['A trematosaurid, a long-snouted amphibian that lived in the sea, unusual for an amphibian.'],
       facts: [{ label: 'Named', value: 'Carl Wiman, 1914 (as Lyrocephalus euri)' }],
       keywords: ['lyrocephaliscus', 'trematosaurid', 'temnospondyl', 'amphibian', 'svalbard', 'triassic'] },
+    { id: 'caloneura-dawsoni', name: 'Caloneura dawsoni', common: 'Caloneura', clade: 'hexapoda', status: 'full', ageText: 'About 300 million years ago (late Carboniferous)', placeText: 'Commentry, Allier, France', formations: ['commentry'],
+      summary: ['A winged insect of the extinct order Caloneurodea, one of the first species Charles Brongniart described from the Commentry shales.'],
+      facts: [{ label: 'Named', value: 'Charles Brongniart, 1885' }],
+      keywords: ['caloneura', 'caloneurodean', 'insect', 'france', 'carboniferous'] },
+    { id: 'spilaptera-libelluloides', name: 'Spilaptera libelluloides', common: 'Spilaptera', clade: 'hexapoda', status: 'full', ageText: 'About 300 million years ago (late Carboniferous)', placeText: 'Commentry, Allier, France', formations: ['commentry'],
+      summary: ['A palaeodictyopteran, one of an extinct group of early winged insects with beak-like mouthparts, probably for piercing plants and sucking their juices. Its species name means “dragonfly-like”.'],
+      facts: [{ label: 'Named', value: 'Charles Brongniart, 1885' }],
+      keywords: ['spilaptera', 'palaeodictyopteran', 'insect', 'france', 'carboniferous'] },
+    { id: 'kolpochoerus-afarensis', name: 'Kolpochoerus afarensis', common: 'Kolpochoerus', clade: 'suidae', status: 'full', ageText: 'About 3.4 to 2.9 million years ago (Pliocene)', placeText: 'Hadar, Afar, Ethiopia', formations: ['hadar'],
+      summary: ['A small wild pig found throughout the Hadar Formation, the rocks that gave Lucy. It was smaller than its relative Kolpochoerus limnetes, with simpler molars and more Sus-like premolars.'],
+      facts: [{ label: 'Named', value: 'Basil Cooke, 1978' }],
+      keywords: ['kolpochoerus', 'pig', 'suid', 'ethiopia', 'pliocene'] },
+    { id: 'camerochelys-vilanovai', name: 'Camerochelys vilanovai', common: 'Camerochelys', clade: 'testudines', status: 'full', ageText: 'About 120 million years ago (Early Cretaceous)', placeText: 'La Rioja, Spain', formations: ['enciso'],
+      summary: ['A turtle of the pan-cryptodire lineage, the group that includes most living turtles, known from its shell. Its closest relatives seem to be the European xinjiangchelyids.'],
+      facts: [{ label: 'Named', value: 'Adán Pérez-García and Xabier Murelaga, 2013' }],
+      keywords: ['camerochelys', 'turtle', 'pan-cryptodire', 'spain', 'cretaceous'] },
+    { id: 'cryptolithus-bellulus', name: 'Cryptolithus bellulus', common: 'Cryptolithus', clade: 'trilobita', status: 'full', ageText: 'About 450 million years ago (Late Ordovician)', placeText: 'Oneida County, New York, USA', formations: ['beechers'],
+      summary: ['A small trilobite with a broad, pitted fringe around its head. In Beecher’s Trilobite Bed its legs are preserved in pyrite along with those of Triarthrus.'],
+      facts: [{ label: 'Named', value: 'Edward Ulrich' }],
+      keywords: ['cryptolithus', 'trinucleid', 'trilobite', 'new york', 'ordovician'] },
+    { id: 'traskasaura-sandrae', name: 'Traskasaura sandrae', common: 'Traskasaura', clade: 'sauropterygia', status: 'full', ageText: 'About 86 to 83 million years ago (Late Cretaceous)', placeText: 'Vancouver Island, British Columbia, Canada', formations: ['nanaimo'],
+      summary: ['An elasmosaur, a long-necked plesiosaur, known from three partial skeletons. The first was found on the Puntledge River in 1988 by Mike Trask and his daughter; these elasmosaur bones became British Columbia’s provincial fossil in 2023.'],
+      facts: [{ label: 'Named', value: 'Robin O’Keefe and colleagues, 2025' }],
+      keywords: ['traskasaura', 'elasmosaur', 'plesiosaur', 'british columbia', 'cretaceous'] },
+    { id: 'kourisodon-puntledgensis', name: 'Kourisodon puntledgensis', common: 'Kourisodon', clade: 'mosasauridae', status: 'full', ageText: 'About 85 million years ago (Late Cretaceous, Santonian)', placeText: 'Puntledge River, Vancouver Island, British Columbia, Canada', formations: ['nanaimo'],
+      summary: ['A small mosasaur with blade-like teeth, named after the Puntledge River where it was found. Similar fossils from Japan may belong to a second species.'],
+      facts: [{ label: 'Named', value: 'Elizabeth Nicholls and Dirk Meckert, 2002' }],
+      keywords: ['kourisodon', 'mosasaur', 'british columbia', 'cretaceous'] },
+    { id: 'asaphus-expansus', name: 'Asaphus expansus', common: 'Asaphus', clade: 'trilobita', status: 'full', ageText: 'About 465 million years ago (Middle Ordovician)', placeText: 'Öland and southern Sweden', formations: ['orthoceratite-limestone'],
+      summary: ['A large trilobite, the type species of Asaphus, so common in one layer of the Swedish limestone that the layer is named after it.'],
+      facts: [{ label: 'Named', value: 'Göran Wahlenberg, 1818 (as Entomostracites expansus)' }],
+      keywords: ['asaphus', 'asaphid', 'trilobite', 'sweden', 'ordovician'] },
+    { id: 'tungurictis-spocki', name: 'Tungurictis spocki', common: 'Tungurictis', clade: 'hyaenidae', status: 'full', ageText: 'About 13 million years ago (middle Miocene)', placeText: 'Inner Mongolia, China', formations: ['tunggur'],
+      summary: ['An early, lightly built member of the hyena family, known from a nearly complete skull found by the American Museum’s expeditions to Mongolia.'],
+      facts: [{ label: 'Named', value: 'Edwin Colbert, 1939' }],
+      keywords: ['tungurictis', 'hyena', 'hyaenid', 'mongolia', 'miocene'] },
+    { id: 'leithia-melitensis', name: 'Leithia melitensis', common: 'Leithia', clade: 'rodentia', status: 'full', ageText: 'Middle Pleistocene', placeText: 'Sicily and Malta', formations: ['spinagallo'],
+      summary: ['The largest dormouse that ever lived, about twice the size of the living edible dormouse, an example of island gigantism. It lived on Sicily and Malta alongside the dwarf elephants.'],
+      facts: [{ label: 'Named', value: 'Andrew Leith Adams, 1863 (as Myoxus melitensis)' }],
+      keywords: ['leithia', 'giant dormouse', 'dormouse', 'rodent', 'sicily', 'malta', 'pleistocene'] },
   ],
 };
