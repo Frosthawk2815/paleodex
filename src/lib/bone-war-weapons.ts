@@ -368,7 +368,6 @@ const BY_SPECIES: Record<string, Weapon> = {
   'moschops-capensis': bash('dome'),
   'monodon-monoceros': bash('lance'),
   'elasmotherium-sibiricum': bash('lance'),
-  'myrmecophaga-tridactyla': slash(2),
   'paraceratherium-bugtiense': stomp('rhino'),
   'helicoprion-davisii': bite('whorl'),
   'hippopotamus-amphibius': bite('fangs'),

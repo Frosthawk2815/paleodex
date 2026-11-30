@@ -98,7 +98,7 @@ const KIND_OF: Record<string, KindId> = {
 const APEX = new Set([
   'panthera-onca', 'panthera-uncia', 'puma-concolor', 'canis-lupus', 'orcinus-orca', 'carcharodon-carcharias', 'crocodylus-porosus', 'crocodylus-niloticus',
   'varanus-komodoensis', 'ursus-maritimus', 'otodus-megalodon', 'livyatan-melvillei', 'dunkleosteus-terrelli', 'anomalocaris-canadensis', 'smilodon-fatalis',
-  'smilodon-populator', 'thylacoleo-carnifex', 'hieraaetus-moorei', 'deinosuchus-riograndensis', 'sarcosuchus-imperator', 'purussaurus-brasiliensis',
+  'smilodon-populator', 'thylacoleo-carnifex', 'hieraaetus-moorei', 'deinosuchus-riograndensis', 'sarcosuchus-imperator', 'purussaurus-mirandai',
   'utahraptor-ostrommaysi', 'inostrancevia-alexandri', 'dimetrodon-limbatus', 'kelenken-guillermoi', 'titanoboa-cerrejonensis', 'harpia-harpyja',
 ]);
 
