@@ -294,7 +294,7 @@ export const CRETACEOUS: DataSet = {
       icon: 'river',
       summary: [
         'Sands and muds from a warm, wet coastal plain crossed by rivers, near the edge of the Western Interior Seaway. Forests of conifers and flowering plants grew along the channels, and floods buried huge herds in bonebeds.',
-        'It may be the richest dinosaur site in the world: more than 50 kinds have been found, over 150 complete skeletons are in museums, and new ones erode out of the badlands every year. Hadrosaurs and horned dinosaurs lived here in great variety, hunted by Gorgosaurus and Daspletosaurus.',
+        'It may be the richest dinosaur site in the world: more than 50 kinds have been found, over 150 complete skeletons are in museums, and new ones erode out of the badlands every year. Hadrosaurs and horned dinosaurs lived here in great variety, hunted by Gorgosaurus and a Daspletosaurus that has not yet been named as a species.',
       ],
       facts: [
         { label: 'Age', value: 'About 75.5 million years ago' },

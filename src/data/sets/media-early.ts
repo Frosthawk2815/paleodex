@@ -124,7 +124,7 @@ export const MEDIA_EARLY: DataSet = {
       icon: 'sea',
       summary: [
         'A thin, black, copper-rich shale from the floor of the Zechstein Sea, a shallow, salty inland sea that flooded a basin in the hot, desert interior of Pangaea. Mined for copper since the Middle Ages, it is full of beautifully preserved fish.',
-        'Reptiles washed in from the shores, including Coelurosauravus, the first vertebrate to glide, on skin wings held out on rod-like bones from its body.',
+        'Reptiles washed in from the shores, including Weigeltisaurus (long called Coelurosauravus), the first vertebrate known to glide, on skin wings held out on rod-like bones from its body.',
       ],
       facts: [
         { label: 'Age', value: 'About 258 million years ago' },

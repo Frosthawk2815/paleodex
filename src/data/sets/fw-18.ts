@@ -122,7 +122,7 @@ export const FW_18: DataSet = {
       icon: 'river',
       summary: [
         'River and floodplain deposits uncovered in an open-cast bauxite mine at Iharkút, found in 2000 by Attila Ősi. At the time, Hungary was part of an island in the European archipelago of the Tethys Ocean.',
-        'It is one of the richest Late Cretaceous sites in Europe, with the nodosaur Hungarosaurus, the ornithopod Mochlodon, the possible ceratopsian Ajkaceratops, the pterosaur Bakonydraco, the freshwater mosasaur Pannoniasaurus, crocodiles, turtles, lizards, frogs and fish.',
+        'It is one of the richest Late Cretaceous sites in Europe, with the nodosaur Hungarosaurus, the small horned dinosaur Ajkaceratops (whose jaws were also named as the ornithopod Mochlodon vorosi, until a 2026 study showed they were the same animal), the pterosaur Bakonydraco, the freshwater mosasaur Pannoniasaurus, crocodiles, turtles, lizards, frogs and fish.',
       ],
       facts: [
         { label: 'Age', value: 'About 85 million years ago (Santonian)' },
@@ -336,10 +336,10 @@ export const FW_18: DataSet = {
     { id: 'ajkaceratops-kozmai', name: 'Ajkaceratops kozmai', common: 'Ajkaceratops', clade: 'ceratopsia', status: 'full', ageText: CB_AGE, placeText: CB_PLACE, formations: CB,
       summary: [
         'A small, parrot-beaked dinosaur described in 2010 as the first ceratopsian from Europe, related to Asian forms that may have reached Europe by island-hopping.',
-        'Later studies questioned whether it was a ceratopsian at all, but more complete skull material described in 2026 supports its placement as one.',
+        'Later studies questioned whether it was a ceratopsian at all, but more complete skull material described in 2026 supports its placement as one. The same study found that jaws named in 2012 as a new ornithopod, Mochlodon vorosi, belong to Ajkaceratops; as the older name, Ajkaceratops stands.',
       ],
       facts: [{ label: 'Named', value: 'Attila Ősi and colleagues, 2010' }],
-      keywords: ['ajkaceratops', 'ceratopsian', 'europe', 'hungary', 'cretaceous'] },
+      keywords: ['ajkaceratops', 'ceratopsian', 'mochlodon vorosi', 'europe', 'hungary', 'cretaceous'] },
     { id: 'bakonydraco-galaczi', name: 'Bakonydraco galaczi', common: 'Bakonydraco', clade: 'azhdarchidae', status: 'full', ageText: CB_AGE, placeText: CB_PLACE, formations: CB,
       summary: ['A toothless azhdarchoid pterosaur with a wingspan of perhaps about 3.5 m, known from a complete lower jaw and many other jaw pieces. It may have eaten fruit or small prey.'],
       facts: [{ label: 'Named', value: 'Attila Ősi, David Weishampel and Coralia Jianu, 2005' }],
