@@ -115,5 +115,11 @@ export const FORMATION_LINKS: DataSet = {
     'ursus-arctos': { formations: ['harbin', 'la-brea'] },
     'wiwaxia-corrugata': { formations: ['burgess-shale', 'wheeler-shale'] },
     'zenaida-macroura': { formations: ['la-brea'] },
+    // Ice Age giants of the Pampas, linked to the Luján Formation added with Glyptodon.
+    'megatherium-americanum': { formations: ['lujan'] },
+    'toxodon-platensis': { formations: ['lujan'] },
+    'doedicurus-clavicaudatus': { formations: ['lujan'] },
+    'macrauchenia-patachonica': { formations: ['lujan'] },
+    'smilodon-populator': { formations: ['lujan'] },
   },
 };
