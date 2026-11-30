@@ -139,7 +139,7 @@ export const NEWS_2026: DataSet = {
       formations: [],
       summary: [
         'A stocky, dun-coloured horse with a stiff, upright mane, named after the Russian explorer Nikolai Przhevalsky, who brought a skull to Europe in 1881. Often called the last truly wild horse, though ancient DNA suggests it descends from horses herded at Botai in Kazakhstan about 5,500 years ago.',
-        'It was last seen in the wild in Mongolia in 1969. Every one alive today descends from about a dozen horses caught around 1900 and bred in zoos. Prague Zoo has kept the world studbook since 1959, and horses bred in zoos have been returned to Mongolia since 1992, to China, and in 2024 to Kazakhstan. It went from Extinct in the Wild to Endangered.',
+        'It was last seen in the wild in Mongolia in 1969. Every one alive today descends from about a dozen horses caught around 1900 and bred in zoos. Prague Zoo has kept the world studbook since 1959, and horses bred in zoos have been returned to Mongolia since 1992, to China, and in 2024 to Kazakhstan. It went from Extinct in the Wild to Endangered. Some researchers count it as its own species, Equus przewalskii, rather than a subspecies of the wild horse.',
       ],
       facts: [
         { label: 'Height', value: 'About 1.2–1.4 m at the shoulder' },

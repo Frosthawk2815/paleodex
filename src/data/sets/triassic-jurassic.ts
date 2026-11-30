@@ -1261,7 +1261,7 @@ export const TRIASSIC_JURASSIC: DataSet = {
       formations: ['morrison'],
       phylo: 3,
       summary: [
-        'The “thunder lizard”, a huge diplodocid about 22 m long. In 1903 it was declared the same as Apatosaurus and the name officially dropped, though the public never gave it up. A 2015 study of diplodocid skeletons found enough differences to bring Brontosaurus back as its own genus.',
+        'The “thunder lizard”, a huge diplodocid about 22 m long. In 1903 it was declared the same as Apatosaurus and the name officially dropped, though the public never gave it up. A 2015 study of diplodocid skeletons found enough differences to bring Brontosaurus back as its own genus. This is contentious: not all palaeontologists accept the split, and some still call it Apatosaurus excelsus.',
       ],
       facts: [
         { label: 'Named', value: 'Othniel Marsh, 1879' },

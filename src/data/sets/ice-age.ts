@@ -62,7 +62,7 @@ export const ICE_AGE: DataSet = {
       placeText: 'Europe, northern Asia, Alaska and the Yukon',
       formations: [],
       summary: [
-        'A lion about 10% bigger than today’s, closely related but separate, which hunted reindeer, horses and young mammoths across the mammoth steppe. Cave paintings at Chauvet show lions without manes. Frozen cubs, Boris and Sparta, were found in the Siberian permafrost in 2017–2018.',
+        'A lion about 10% bigger than today’s, closely related but separate, which hunted reindeer, horses and young mammoths across the mammoth steppe. Cave paintings at Chauvet show lions without manes. Frozen cubs, Boris and Sparta, were found in the Siberian permafrost in 2017–2018. Some researchers count it as a subspecies of the modern lion, Panthera leo spelaea, rather than a species of its own.',
       ],
       facts: [
         { label: 'Named', value: 'Georg August Goldfuss, 1810' },

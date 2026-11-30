@@ -669,7 +669,7 @@ export const CENOZOIC: DataSet = {
       placeText: 'North America, from Alaska to Mexico',
       formations: ['la-brea'],
       summary: [
-        'A huge lion-like cat, about 25% bigger than an African lion, that hunted horses, bison and camels across North America. It is much rarer than Smilodon at La Brea.',
+        'A huge lion-like cat, about 25% bigger than an African lion, that hunted horses, bison and camels across North America. It is much rarer than Smilodon at La Brea. Some researchers count it as a subspecies of the lion, Panthera leo atrox; ancient DNA shows it branched off from the cave lion.',
       ],
       facts: [
         { label: 'Named', value: 'Joseph Leidy, 1853' },

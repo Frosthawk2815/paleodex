@@ -879,7 +879,7 @@ export const MEDIA_CENOZOIC: DataSet = {
       placeText: 'Oceans worldwide',
       formations: ['pisco'],
       summary: [
-        'The largest shark ever, with teeth up to 18 cm long. Estimates of its size range from about 14 to over 20 m; recent studies suggest it was more slender than a scaled-up great white. Bite marks on fossil whale bones show it ate whales. It died out about 3.6 million years ago, perhaps outcompeted by the great white as the oceans cooled.',
+        'The largest shark ever, with teeth up to 18 cm long. Estimates of its size range from about 14 to over 20 m; recent studies suggest it was more slender than a scaled-up great white. Bite marks on fossil whale bones show it ate whales. It died out about 3.6 million years ago, perhaps outcompeted by the great white as the oceans cooled. Its genus is debated: it has also been placed in Carcharocles and, in older works, in Carcharodon with the great white.',
       ],
       facts: [
         { label: 'Named', value: 'Louis Agassiz, 1835' },

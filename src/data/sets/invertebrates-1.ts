@@ -109,7 +109,7 @@ export const INVERTEBRATES_1: DataSet = {
       summary: ['A sea scorpion preserved with its legs, gills and even muscles, showing how it swam with its paddle-shaped back legs. It lived in cold water during the end-Ordovician ice age.'],
       facts: [{ label: 'Named', value: 'Simon Braddy, Richard Aldridge and Johannes Theron, 1995' }], keywords: ['onychopterella', 'sea scorpion', 'ordovician'] },
     { id: 'mucronaspis-olini', name: 'Mucronaspis olini', common: 'Mucronaspis', clade: 'trilobita', status: 'full', ageText: 'About 444 million years ago', placeText: 'South Africa and worldwide', formations: ['soom-shale'],
-      summary: ['A cold-water trilobite that spread worldwide during the end-Ordovician ice age, one of the survivors of the first wave of that mass extinction.'],
+      summary: ['A cold-water trilobite that spread worldwide during the end-Ordovician ice age, one of the survivors of the first wave of that mass extinction. Its genus is debated: some researchers place it in Dalmanitina instead.'],
       facts: [{ label: 'Named', value: 'Temple, 1952' }], keywords: ['mucronaspis', 'trilobite', 'ordovician'] },
     // Silurian
     { id: 'aquilonifer-spinosus', name: 'Aquilonifer spinosus', common: 'Aquilonifer', clade: 'arthropoda', status: 'full', ageText: 'About 430 million years ago', placeText: 'Herefordshire, England', formations: ['herefordshire'],
