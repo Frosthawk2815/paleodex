@@ -697,7 +697,7 @@ export const MEDIA_LATE_CRETACEOUS: DataSet = {
       placeText: 'Chubut, Argentina',
       formations: ['la-colonia'],
       summary: [
-        'An abelisaur about 7.5–8 m long with two thick horns over its eyes, a short, deep skull and tiny, almost useless arms. Its skin was covered in small scales with rows of larger bumps. Powerful tail muscles may have made it one of the fastest large theropods. Its name means “meat-eating bull”.',
+        'An abelisaur about 7.5–8 m long with two thick horns over its eyes, a short, deep skull and tiny, almost useless arms. Its skin was covered in small scales with rows of larger bumps. One study suggested its big tail muscles made it one of the fastest large theropods, but this is contested: its lower legs and feet were never found, and other abelisaurs had stocky, muscular legs not built for fast running. A 2026 study of its skull found that big abelisaurs filled a role like the tyrannosaurs of the north. Its name means “meat-eating bull”.',
       ],
       facts: [
         { label: 'Named', value: 'José Bonaparte, 1985' },
