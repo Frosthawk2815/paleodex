@@ -111,7 +111,8 @@ export const TRACKWAYS: DataSet = {
       trackmakers: [
         { id: 'titanosauria', certainty: 'likely', note: 'Titanosaurs were the only sauropods left at this time.' },
         { id: 'ankylosauria', certainty: 'likely', note: 'Armoured dinosaur tracks, species unknown.' },
-        { id: 'abelisauridae', certainty: 'possible', note: 'Abelisaurs were the main large theropods in South America at this time.' },
+        { id: 'abelisauridae', certainty: 'possible', note: 'Abelisaurs were one of the two groups of large theropods in South America at this time.' },
+        { id: 'megaraptoridae', certainty: 'possible', note: 'After the carcharodontosaurs died out in the mid-Cretaceous, megaraptorids were the other top predators of South America, some as large as the biggest abelisaurs, such as Maip at about 9–10 m.' },
       ],
       keywords: ['cal orcko', 'sucre', 'bolivia', 'cretaceous', 'dinosaur wall'],
     }),
