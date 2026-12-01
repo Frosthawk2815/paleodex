@@ -23,17 +23,30 @@ type SeaLevelStep = { minSeaLevel: number; land: Layer; shelf: Layer };
 const DATA = paleoData as unknown as { slices: Slice[]; quaternary: SeaLevelStep[] };
 const SEA_LEVEL = seaLevelData as { stepKa: number; metres: number[] };
 
-// Land cover, drawn over the land: thick forest, desert and ice cap; other land is open country.
+// Land cover, drawn over the land: thick forest, desert and ice; other land is open country.
 // Today (and through the Quaternary) from the RESOLVE Ecoregions 2017 map (Dinerstein et al. 2017,
 // CC BY 4.0). Before that, one map every 20 million years from 540 million years ago, from the
 // Köppen climate zones of a climate model run on the PALEOMAP continents (Pohl et al. 2022,
 // CC BY 4.0): forest is a fully humid climate (from 380 million years ago, after the first forests),
-// desert a hot or cold desert climate, ice an ice-cap climate. Ice sheets (`sheet`) are drawn at
-// their own outline, as they sit on rock partly below sea level: today's from the ecoregion map
-// (all of Antarctica), and since the climate model has none, the Antarctic ice sheet from 34 million
-// years ago. Older than 540 million years: no cover.
-type BiomeSet = { forest: Layer; desert: Layer; ice: Layer; sheet: Layer };
-const BIOMES = biomeData as unknown as { present: BiomeSet; slices: (BiomeSet & { age: number })[] };
+// desert a hot or cold desert climate. Older than 540 million years: no cover.
+//
+// Ice:
+// - Ice sheets (`sheet`) are drawn at their own outline, as they sit on rock partly below sea
+//   level. Today's come from the ecoregion map (all of Antarctica). In the Quaternary the Northern
+//   Hemisphere ice sheets of Batchelor et al. (2019, CC BY 4.0) are added: each outline stands for a
+//   window of time and shows while sea level is near that window's low point, the ice-age peak.
+// - Before the Quaternary (`ice`, kept within the coastline), one map per stage from 5 to 540 million
+//   years ago: land whose mean annual temperature was below -18 °C on the Scotese et al. (2021,
+//   CC BY 4.0) temperature maps, a threshold that picks out 91% of today's ice sheets.
+// - Snowball Earth (Sturtian and Marinoan glaciations): the whole globe.
+type CoverSet = { forest: Layer; desert: Layer };
+type QuaternaryIce = { key: string; fromKa: number; toKa: number; minSeaLevel: number; warm: boolean; ice: Layer };
+const BIOMES = biomeData as unknown as {
+  present: CoverSet & { sheet: Layer };
+  slices: (CoverSet & { age: number })[];
+  iceSlices: { age: number; ice: Layer }[];
+  quaternaryIce: QuaternaryIce[];
+};
 export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[] };
 
 export type Ring = [number, number][]; // [lon, lat]
@@ -148,18 +161,50 @@ export type Geography = {
   // Age of the PaleoDEM map used before the Quaternary.
   mapAge?: number;
   biomes?: Biomes;
+  // Set during the Snowball Earth glaciations, when ice reached the equator.
+  snowball?: boolean;
 };
 
-function biomesAt(timeMa: number, cache: Map<number, Quat>): Biomes | undefined {
-  let set: BiomeSet | undefined;
-  if (timeMa <= QUATERNARY_MA) set = BIOMES.present;
-  else if (timeMa <= BIOMES.slices[BIOMES.slices.length - 1]!.age + 10) {
-    let best = BIOMES.slices[0]!;
-    for (const s of BIOMES.slices) if (Math.abs(s.age - timeMa) < Math.abs(best.age - timeMa)) best = s;
-    set = best;
+// Snowball Earth glaciations (million years ago): Sturtian and Marinoan (Rooney et al. 2015).
+const SNOWBALLS: [number, number][] = [
+  [717, 660],
+  [650, 635],
+];
+export const isSnowball = (timeMa: number) => SNOWBALLS.some(([from, to]) => timeMa <= from && timeMa >= to);
+
+const nearest = <T extends { age: number }>(list: T[], timeMa: number): T => {
+  let best = list[0]!;
+  for (const s of list) if (Math.abs(s.age - timeMa) < Math.abs(best.age - timeMa)) best = s;
+  return best;
+};
+
+// The Quaternary Northern Hemisphere ice outline for a time: the one whose window holds it (or
+// the nearest in time), while sea level is at least 60% of the way down to that window's low
+// point; otherwise the smallest ice-age outline (MIS 5a) while sea level is 20 m or more below
+// today's; otherwise none.
+function quaternaryIceAt(timeMa: number, seaLevel: number): QuaternaryIce | undefined {
+  const ka = timeMa * 1000;
+  const list = BIOMES.quaternaryIce;
+  const gap = (q: QuaternaryIce) => (ka < q.toKa && ka > q.fromKa ? 0 : Math.min(Math.abs(ka - q.fromKa), Math.abs(ka - q.toKa)));
+  let primary = list[0]!;
+  for (const q of list) if (gap(q) < gap(primary)) primary = q;
+  if (!primary.warm && seaLevel <= 0.6 * primary.minSeaLevel) return primary;
+  if (seaLevel <= -20) return primary.warm && gap(primary) === 0 ? primary : list.find((q) => q.key === 'mis5a');
+  return undefined;
+}
+
+function biomesAt(timeMa: number, cache: Map<number, Quat>, seaLevel?: number): Biomes | undefined {
+  const r = (layer: Layer) => reconstruct(layer, timeMa, cache);
+  if (timeMa <= QUATERNARY_MA) {
+    const q = seaLevel === undefined ? undefined : quaternaryIceAt(timeMa, seaLevel);
+    const set = BIOMES.present;
+    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])] };
   }
-  if (!set) return undefined;
-  return { forest: reconstruct(set.forest, timeMa, cache), desert: reconstruct(set.desert, timeMa, cache), ice: reconstruct(set.ice, timeMa, cache), sheet: reconstruct(set.sheet, timeMa, cache) };
+  const last = BIOMES.slices[BIOMES.slices.length - 1]!.age;
+  if (timeMa > last + 10) return undefined;
+  const set = nearest(BIOMES.slices, timeMa);
+  const ice = nearest(BIOMES.iceSlices, timeMa);
+  return { forest: r(set.forest), desert: r(set.desert), ice: r(ice.ice), sheet: [] };
 }
 
 export function geographyAt(timeMa: number): Geography {
@@ -167,11 +212,11 @@ export function geographyAt(timeMa: number): Geography {
   if (timeMa <= QUATERNARY_MA) {
     const seaLevel = seaLevelAt(timeMa);
     const step = DATA.quaternary.find((s) => seaLevel >= s.minSeaLevel) ?? DATA.quaternary[DATA.quaternary.length - 1];
-    return { land: reconstruct(step.land, timeMa, cache), shelf: reconstruct(step.shelf, timeMa, cache), seaLevel, biomes: biomesAt(timeMa, cache) };
+    return { land: reconstruct(step.land, timeMa, cache), shelf: reconstruct(step.shelf, timeMa, cache), seaLevel, biomes: biomesAt(timeMa, cache, seaLevel) };
   }
   let slice = DATA.slices[0];
   for (const s of DATA.slices) if (Math.abs(s.age - timeMa) < Math.abs(slice.age - timeMa)) slice = s;
-  return { land: reconstruct(slice.land, timeMa, cache), shelf: reconstruct(slice.shelf, timeMa, cache), mapAge: slice.age, biomes: biomesAt(timeMa, cache) };
+  return { land: reconstruct(slice.land, timeMa, cache), shelf: reconstruct(slice.shelf, timeMa, cache), mapAge: slice.age, biomes: biomesAt(timeMa, cache), snowball: isSnowball(timeMa) };
 }
 
 // Average position of the land, used to turn the globe towards the continents.

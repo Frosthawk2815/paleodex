@@ -8,7 +8,9 @@ Sources (both CC BY 4.0)
 Usage: put the unzipped files in WORK/eco/ and WORK/clim/nc/, then
   PYTHONPATH=<pyshp> python3 1_grids.py WORK
   npx esbuild tools/globe-data/biomes/2_cells.ts --bundle --platform=node --alias:@=./src --outfile=WORK/biome/b.js && node WORK/biome/b.js WORK
-  python3 3_polygons.py WORK src/data/globe/biomes.json
+  python3 5_temperature.py WORK src/data/globe/temperature.json
+  npx esbuild tools/globe-data/biomes/4_ice_cells.ts --bundle --platform=node --alias:@=./src --outfile=WORK/biome/ice.js && node WORK/biome/ice.js WORK
+  python3 3_polygons.py WORK src/data/globe/biomes.json src/data/globe/sealevel.json
 """
 # Present-day biome classes (1 forest, 2 desert, 3 ice, 4 other land) on a 0.5 degree grid from RESOLVE Ecoregions 2017 (CC BY 4.0),
 # and the Pohl et al. 2022 Koppen grids, saved as JSON for the TypeScript step.

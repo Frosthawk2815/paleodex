@@ -18,6 +18,9 @@ import { speciesById } from '@/lib/life';
 import { declutter, type Group } from '@/lib/declutter';
 import type { UserPlace } from '@/lib/user-places';
 import { useT } from '@/lib/i18n';
+import { useUnitText } from '@/lib/profile';
+import { globalTemperatureAt } from '@/lib/temperature';
+import { CrocEye } from '@/components/bone-war-fx';
 
 const GRATICULE = geoGraticule10();
 // SVG text defaults to a serif font on the web; match the app's sans-serif.
@@ -274,6 +277,9 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   // A group of overlapping markers the user tapped while fully zoomed in: pick one from a list.
   const [chooser, setChooser] = useState<Marker[] | null>(null);
   const container = useRef<HostInstance>(null);
+  // The eye: hide the site markers to see the land underneath.
+  const [hideSites, setHideSites] = useState(false);
+  const u = useUnitText();
 
   if (seenFocus !== focus) {
     setSeenFocus(focus);
@@ -404,6 +410,14 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   }
 
   const kmAcross = (w / rPx) * EARTH_RADIUS_KM;
+  const temp = globalTemperatureAt(timeMa);
+  const tempText = temp.kind === 'value' ? u(`${temp.celsius.toFixed(temp.celsius < 10 ? 1 : 0)}°C`) : temp.kind === 'snowball' ? t('Snowball Earth') : '?';
+  const tempA11y =
+    temp.kind === 'value'
+      ? t('Global average temperature about {value}', { value: tempText })
+      : temp.kind === 'snowball'
+        ? t('Snowball Earth: ice reached the equator')
+        : t('Global average temperature unknown');
   const seaLevel = geo.seaLevel !== undefined ? t('Sea level {n} m', { n: `${geo.seaLevel > 0 ? '+' : ''}${Math.round(geo.seaLevel)}` }) : '';
   const scale = zoom > 1.5 ? t('About {n} km across', { n: fmtKm(Number(kmAcross.toPrecision(2))) }) : '';
   const readout = moonOnScreen
@@ -438,6 +452,8 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   const markers: Marker[] = (moonMode ? visiblePoints('moon', timeMa) : earthR > 40 ? [...visiblePoints('earth', timeMa), ...placePoints] : []).flatMap(
     (v) => {
       if (showingRange && v.event.kind === 'Rock formation') return [];
+      // With sites hidden, only the one the camera is following stays.
+      if (hideSites && !moonMode && camera.anchor !== `event:${v.event.id}:${v.index}`) return [];
       if (moonMode) {
         const xy = moonSurface.project(v.point.lon, v.point.lat);
         return xy ? [{ ...v, xy }] : [];
@@ -452,6 +468,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   const skulls =
     !moonMode && earthR > 40
       ? visibleSkulls(timeMa, rangeId).flatMap(({ id, lastSeen }) => {
+          if (hideSites && camera.anchor !== `skull:${id}`) return [];
           if (showingRange && id !== rangeId && !EXTINCTION_DRIVERS.has(rangeId)) return [];
           const pos: [number, number] = [lastSeen.lon, lastSeen.lat];
           const xy = projection(pos);
@@ -596,6 +613,8 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
           )}
           {/* Ice sheets at their own outline: they rest on rock that is partly below sea level. */}
           {sheet !== '' && <Path d={sheet} fill="#F3F6F8" stroke="#F3F6F8" strokeWidth={0.6} strokeLinejoin="round" />}
+          {/* Snowball Earth: ice from pole to equator, over land and sea. */}
+          {geo.snowball && <Circle cx={ex} cy={ey} r={earthR} fill="#EEF3F6" fillOpacity={0.9} />}
           {rangeD !== '' && (
             <Path d={rangeD} fill="#FF7043" fillOpacity={0.45} stroke="#FFCCBC" strokeWidth={1.2} strokeLinejoin="round" />
           )}
@@ -835,6 +854,23 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
         </Pressable>
       )}
 
+      {!moonMode && (
+        <View style={styles.leftControls}>
+          <View style={styles.tempChip} accessible accessibilityLabel={tempA11y}>
+            <Text style={styles.tempValue}>{tempText}</Text>
+            <Text style={styles.tempLabel}>{t('Global average')}</Text>
+          </View>
+          <Pressable
+            onPress={() => setHideSites((v) => !v)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: hideSites }}
+            accessibilityLabel={hideSites ? t('Show sites') : t('Hide sites')}
+            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
+            <CrocEye open={!hideSites} size={26} badge={false} />
+          </Pressable>
+        </View>
+      )}
+
       <View style={styles.controls}>
         <ZoomButton label="+" a11y="Zoom in" onPress={() => zoomBy(2)} />
         <ZoomButton label="−" a11y="Zoom out" onPress={() => zoomBy(0.5)} />
@@ -873,6 +909,32 @@ function ZoomButton({ label, a11y, onPress }: { label: string; a11y: string; onP
 }
 
 const styles = StyleSheet.create({
+  leftControls: {
+    position: 'absolute',
+    left: 12,
+    top: 8,
+    gap: 8,
+    alignItems: 'flex-start',
+  },
+  tempChip: {
+    minWidth: 40,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 12,
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  tempValue: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  tempLabel: {
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 10,
+  },
   controls: {
     position: 'absolute',
     right: 12,

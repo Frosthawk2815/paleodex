@@ -32,6 +32,9 @@ export default function CreditsScreen() {
       <Text style={[styles.body, { color: palette.text }]}>
         {t('Forests, deserts and ice today: RESOLVE Ecoregions 2017, Dinerstein et al. (2017), CC BY 4.0. In the past: modelled climate zones from Pohl, Wong Hearing, Franc, Sepulchre & Scotese (2022), CC BY 4.0.')}
       </Text>
+      <Text style={[styles.body, { color: palette.text }]}>
+        {t('Ice-age ice sheets: Batchelor et al. (2019), CC BY 4.0, via Hotham (2026). Older ice sheets and global average temperature: Scotese, Song, Mills & van der Meer (2021) temperature maps, CC BY 4.0. Ice-age temperatures scaled from sea level to Tierney et al. (2020). Snowball Earth dates: Rooney et al. (2015).')}
+      </Text>
       <Text style={[styles.heading, { color: palette.text }]}>{t('Species pictures ({n})', { n: rows.length })}</Text>
       <Text style={[styles.body, { color: palette.muted }]}>
         {t('Freely licensed images from Wikimedia Commons and Wikipedia. Each is credited to its artist or photographer under the licence shown. Tap a licence or source to open it. Artists’ restorations are interpretations and may not match the latest science.')}

@@ -1,4 +1,9 @@
-"""Step 3 of 3 for src/data/globe/biomes.json: merge cells into polygons per plate, encoded like paleogeography.json."""
+"""Step 3 of 3 for src/data/globe/biomes.json: merge cells into polygons per plate, encoded like paleogeography.json.
+
+Also needs WORK/ice/ice_outlines.geojson (Batchelor et al. 2019 outlines, from https://doi.org/10.5281/zenodo.24136563)
+and WORK/biome/ice_cells.json from 4_ice_cells.ts (run before this step). Usage:
+  python3 3_polygons.py WORK src/data/globe/biomes.json src/data/globe/sealevel.json
+"""
 # Merge grid cells into polygons per plate and kind, encode like paleogeography.json.
 import sys, json, base64, struct
 import numpy as np
@@ -58,24 +63,45 @@ for k, name in KINDS.items():
     # Ice sheets are drawn at their own outline (they sit on rock partly below sea level).
     present['sheet' if name == 'ice' else name] = layer(by, 0.5, 720, 90, -180, 0.12)
 present['ice'] = []
-# Past slices (1 degree, Pohl et al.)
+# Past slices (1 degree, Pohl et al.): forest and desert.
 past = json.load(open(f'{SP}/biome/past.json'))
-p1 = {}
-for r, c in ice_ant: pass
 slices = []
 for age in sorted(past, key=int):
     s = {'age': int(age)}
-    for k, name in KINDS.items():
+    for k, name in ((1, 'forest'), (2, 'desert')):
         by = {int(p): {(i // 360, i % 360) for i in cells} for p, cells in past[age][str(k)].items()}
-        sheet = {}
-        if name == 'ice' and int(age) < 34:
-            # The Antarctic ice sheet, from about 34 million years ago; the climate model has no ice sheets.
-            for r, c in ice_ant:
-                lat, lon = 89.5 - r, -179.5 + c
-                plate = int(pl[int((90 - lat) / 0.5), int((lon + 180) / 0.5)])
-                sheet.setdefault(plate, set()).add((r, c))
         s[name] = layer(by, 1.0, 360, 90, -180, 0.25, 1.2)
-        if name == 'ice': s['sheet'] = layer(sheet, 1.0, 360, 90, -180, 0.25)
     slices.append(s)
-json.dump({'present': present, 'slices': slices}, open(OUT, 'w'), separators=(',', ':'))
-import os; print(os.path.getsize(OUT), {k: len(v) for k, v in present.items()}, [(s['age'], len(s['forest']), len(s['desert']), len(s['ice'])) for s in slices][:6])
+# Ice sheets before the Quaternary (1 degree, Scotese et al. 2021 temperatures below -18 C).
+icecells = json.load(open(f'{SP}/biome/ice_cells.json'))
+ice_slices = []
+for age in sorted(icecells, key=int):
+    by = {int(p): {(i // 360, i % 360) for i in cells} for p, cells in icecells[age].items()}
+    ice_slices.append({'age': int(age), 'ice': layer(by, 1.0, 360, 90, -180, 0.25, 1.2)})
+# Quaternary Northern Hemisphere ice sheets (Batchelor et al. 2019, best estimates), with the
+# window each represents (thousand years ago) and the lowest sea level in it.
+from shapely.geometry import shape
+WIN = {'emat': (1780, 2600), 'mis20': (790, 928), 'mis16': (622, 677), 'mis12': (429, 477), 'mis10': (337, 365), 'mis8': (243, 279),
+       'mis6': (132, 190), 'mis5d': (108, 117), 'mis5c': (92, 108), 'mis5b': (86, 92), 'mis5a': (72, 86), 'mis4': (58, 72),
+       'ka45': (42.5, 47.5), 'ka40': (37.5, 42.5), 'ka35': (32.5, 37.5), 'ka30': (28, 32.5), 'lgm': (19, 28)}
+WARM = {'mis5c', 'mis5a', 'ka45'}
+sl = json.load(open(sys.argv[3]))
+quat = []
+for f in json.load(open(f'{SP}/ice/ice_outlines.geojson'))['features']:
+    key = f['properties']['key']
+    if key not in WIN: continue
+    a, b = WIN[key]
+    minsl = min(sl['metres'][int(a / sl['stepKa']):int(b / sl['stepKa']) + 1])
+    g = shape(f['geometry']).buffer(0).simplify(0.06, preserve_topology=True)
+    gs = list(g.geoms) if isinstance(g, MultiPolygon) else [g]
+    L = []
+    for p in gs:
+        if p.area < 0.05: continue
+        c = p.representative_point()
+        plate = int(pl[min(359, max(0, int((90 - c.y) / 0.5))), int((c.x + 180) / 0.5) % 720])
+        p = orient(p, sign=-1.0)
+        L.append([plate, enc(list(p.exterior.coords))] + [enc(list(h.coords)) for h in p.interiors if Polygon(h).area > 0.05])
+    quat.append({'key': key, 'fromKa': a, 'toKa': b, 'minSeaLevel': round(minsl, 1), 'warm': key in WARM, 'ice': L})
+quat.sort(key=lambda q: q['fromKa'])
+json.dump({'present': present, 'slices': slices, 'iceSlices': ice_slices, 'quaternaryIce': quat}, open(OUT, 'w'), separators=(',', ':'))
+import os; print(os.path.getsize(OUT), len(ice_slices), [(q['key'], q['minSeaLevel'], len(q['ice'])) for q in quat])
