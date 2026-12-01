@@ -342,51 +342,56 @@ function Slash({ claws, w, h, v }: { claws: number; w: number; h: number; v: Ani
   );
 }
 
-// Footprints, in a 100 × 100 box, toes at the top.
+// Footprints, in a 100 × 100 box, toes at the top: a front foot for four-legged animals, a hind
+// foot for two-legged ones. Every toe joins the sole, as in a real print.
+// Toes (or nails) of radius r, spread over the given angles (degrees from straight ahead) at a
+// distance d from a centre point.
+const toesRound = (cx: number, cy: number, d: number, angles: number[], r: number, ry = r) =>
+  angles.map((a) => {
+    const t = (a * Math.PI) / 180;
+    const x = cx + Math.sin(t) * d;
+    const y = cy - Math.cos(t) * d;
+    return <Ellipse key={a} cx={x} cy={y} rx={r} ry={ry} rotation={a} origin={`${x},${y}`} />;
+  });
 function footprint(foot: Foot): ReactNode {
   const ink = '#3E2A1E';
   switch (foot) {
-    case 'sauropodiform':
-      // A hind foot: a broad sole with blunt claw marks at the front.
-      return (
-        <G fill={ink}>
-          <Ellipse cx={52} cy={60} rx={36} ry={30} />
-          <Ellipse cx={24} cy={26} rx={6} ry={10} rotation={-30} origin="24,26" />
-          <Ellipse cx={40} cy={18} rx={6} ry={10} rotation={-10} origin="40,18" />
-          <Ellipse cx={57} cy={18} rx={6} ry={10} />
-        </G>
-      );
     case 'sauropod':
     case 'titanosaur':
-      // A track pair: the big hind foot, its claw marks turned outwards, and in front of it the
-      // horseshoe-shaped print of the hand, open at the back. Most sauropods kept a thumb claw,
-      // which leaves a mark at the inner end; titanosaurs had lost their fingers and claws.
+      // The hand print: a horseshoe, open at the back, as the hand stood on its column of finger
+      // bones. Most sauropods kept a thumb claw, which marks the inner side; titanosaurs had lost
+      // their fingers and claws altogether.
       return (
         <G fill={ink}>
-          <Ellipse cx={48} cy={76} rx={28} ry={20} />
-          <Ellipse cx={60} cy={54} rx={3.5} ry={8} rotation={20} origin="60,54" />
-          <Ellipse cx={70} cy={57} rx={3.5} ry={8} rotation={40} origin="70,57" />
-          <Ellipse cx={78} cy={64} rx={3.5} ry={7} rotation={60} origin="78,64" />
-          <Path d="M32 30 Q50 -2 68 30" stroke={ink} strokeWidth={10} strokeLinecap="round" fill="none" />
-          {foot === 'sauropod' && <Path d="M31 26 L19 34 L32 35 Z" />}
+          <Path d="M26 84 Q20 22 50 18 Q80 22 74 84" stroke={ink} strokeWidth={17} strokeLinecap="round" fill="none" />
+          {foot === 'sauropod' && <Path d="M24 38 L4 54 L26 58 Z" />}
+        </G>
+      );
+    case 'sauropodiform':
+      // A broad hand with five short fingers, the thumb with a big claw turned inwards.
+      return (
+        <G fill={ink}>
+          <Ellipse cx={52} cy={66} rx={28} ry={22} />
+          {toesRound(52, 64, 24, [-30, 0, 30, 58], 6, 11)}
+          <Path d="M38 64 L8 34 L44 48 Z" />
         </G>
       );
     case 'elephant':
+      // A round pad with the toenails along its front edge.
       return (
         <G fill={ink}>
-          <Circle cx={50} cy={56} r={34} />
-          {[-60, -30, 0, 30, 60].map((a) => (
-            <Ellipse key={a} cx={50 + Math.sin((a * Math.PI) / 180) * 38} cy={56 - Math.cos((a * Math.PI) / 180) * 38} rx={6} ry={5} />
-          ))}
+          <Circle cx={50} cy={56} r={36} />
+          {toesRound(50, 56, 34, [-60, -30, 0, 30, 60], 7, 6)}
         </G>
       );
     case 'ornithopod':
+      // Three broad, blunt toes on a fleshy heel.
       return (
         <G fill={ink}>
-          <Ellipse cx={50} cy={72} rx={22} ry={17} />
-          <Ellipse cx={26} cy={42} rx={10} ry={22} rotation={-25} origin="26,42" />
-          <Ellipse cx={50} cy={30} rx={11} ry={26} />
-          <Ellipse cx={74} cy={42} rx={10} ry={22} rotation={25} origin="74,42" />
+          <Ellipse cx={50} cy={70} rx={22} ry={18} />
+          <Ellipse cx={30} cy={44} rx={10} ry={22} rotation={-25} origin="30,44" />
+          <Ellipse cx={50} cy={34} rx={11} ry={26} />
+          <Ellipse cx={70} cy={44} rx={10} ry={22} rotation={25} origin="70,44" />
         </G>
       );
     case 'bird':
@@ -409,10 +414,22 @@ function footprint(foot: Foot): ReactNode {
     case 'rhino':
       return (
         <G fill={ink}>
-          <Ellipse cx={50} cy={66} rx={27} ry={22} />
-          <Circle cx={24} cy={32} r={11} />
-          <Circle cx={50} cy={22} r={12} />
-          <Circle cx={76} cy={32} r={11} />
+          <Ellipse cx={50} cy={64} rx={28} ry={22} />
+          {toesRound(50, 62, 28, [-55, 0, 55], 12)}
+        </G>
+      );
+    case 'fourtoe':
+      return (
+        <G fill={ink}>
+          <Ellipse cx={50} cy={66} rx={28} ry={21} />
+          {toesRound(50, 64, 27, [-54, -18, 18, 54], 10)}
+        </G>
+      );
+    case 'fivetoe':
+      return (
+        <G fill={ink}>
+          <Ellipse cx={50} cy={66} rx={30} ry={22} />
+          {toesRound(50, 64, 28, [-64, -32, 0, 32, 64], 8, 10)}
         </G>
       );
     case 'horse':
@@ -422,42 +439,54 @@ function footprint(foot: Foot): ReactNode {
       return (
         <G fill={ink}>
           <Path d="M30 46 Q50 4 70 46 L70 86 L58 86 L58 54 Q50 42 42 54 L42 86 L30 86 Z" />
-          <Ellipse cx={17} cy={66} rx={7} ry={12} rotation={-12} origin="17,66" />
-          <Ellipse cx={83} cy={66} rx={7} ry={12} rotation={12} origin="83,66" />
+          <Ellipse cx={26} cy={66} rx={8} ry={14} rotation={-12} origin="26,66" />
+          <Ellipse cx={74} cy={66} rx={8} ry={14} rotation={12} origin="74,66" />
+        </G>
+      );
+    case 'cloven':
+      // Two hooves, split at the front and joined at the back.
+      return (
+        <G fill={ink}>
+          <Path d="M47 10 Q16 30 22 90 L50 90 L50 56 Z" />
+          <Path d="M53 10 Q84 30 78 90 L50 90 L50 56 Z" />
+        </G>
+      );
+    case 'cloven4':
+      // Two main hooves with a smaller side toe on each side, all touching the ground.
+      return (
+        <G fill={ink}>
+          <Path d="M47 8 Q22 24 27 76 L50 76 L50 48 Z" />
+          <Path d="M53 8 Q78 24 73 76 L50 76 L50 48 Z" />
+          <Ellipse cx={26} cy={80} rx={8} ry={12} rotation={-20} origin="26,80" />
+          <Ellipse cx={74} cy={80} rx={8} ry={12} rotation={20} origin="74,80" />
         </G>
       );
     case 'camel':
       // Two broad, soft pads side by side, each with a small nail at the front.
       return (
         <G fill={ink}>
-          <Ellipse cx={35} cy={58} rx={17} ry={30} rotation={-6} origin="35,58" />
-          <Ellipse cx={65} cy={58} rx={17} ry={30} rotation={6} origin="65,58" />
-          <Ellipse cx={37} cy={16} rx={5} ry={6} />
-          <Ellipse cx={63} cy={16} rx={5} ry={6} />
-        </G>
-      );
-    case 'cloven':
-      return (
-        <G fill={ink}>
-          <Path d="M47 10 Q16 30 22 90 L46 90 Z" />
-          <Path d="M53 10 Q84 30 78 90 L54 90 Z" />
+          <Ellipse cx={36} cy={58} rx={18} ry={30} rotation={-6} origin="36,58" />
+          <Ellipse cx={64} cy={58} rx={18} ry={30} rotation={6} origin="64,58" />
+          <Ellipse cx={38} cy={27} rx={5} ry={7} />
+          <Ellipse cx={62} cy={27} rx={5} ry={7} />
         </G>
       );
     case 'wombat':
+      // A broad padded hand with five short toes, the outer one the largest (Diprotodon).
       return (
         <G fill={ink}>
-          <Ellipse cx={50} cy={64} rx={28} ry={24} />
-          {[18, 34, 50, 66, 82].map((x, i) => (
-            <Circle key={x} cx={x} cy={[34, 22, 18, 22, 34][i]} r={7} />
-          ))}
+          <Ellipse cx={50} cy={64} rx={30} ry={24} />
+          {toesRound(50, 62, 28, [-64, -32, 0, 32], 7, 9)}
+          {toesRound(50, 62, 29, [64], 9, 11)}
         </G>
       );
     case 'kangaroo':
+      // A long, narrow hind foot: the big fourth toe at the tip and the smaller fifth beside it.
       return (
         <G fill={ink}>
-          <Ellipse cx={50} cy={58} rx={14} ry={38} />
-          <Circle cx={50} cy={12} r={9} />
-          <Circle cx={68} cy={28} r={6} />
+          <Ellipse cx={48} cy={58} rx={14} ry={38} />
+          <Ellipse cx={48} cy={18} rx={10} ry={13} />
+          <Ellipse cx={62} cy={34} rx={6} ry={11} rotation={20} origin="62,34" />
         </G>
       );
     case 'sthenurine':
@@ -465,7 +494,7 @@ function footprint(foot: Foot): ReactNode {
       return (
         <G fill={ink}>
           <Ellipse cx={50} cy={60} rx={16} ry={36} />
-          <Ellipse cx={50} cy={16} rx={12} ry={13} />
+          <Ellipse cx={50} cy={18} rx={12} ry={13} />
         </G>
       );
   }

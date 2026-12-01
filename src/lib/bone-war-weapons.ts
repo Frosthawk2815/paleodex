@@ -25,16 +25,16 @@ export type Jaw =
   | 'toothless'
   | 'crusher' | 'serrated' | 'notched' | 'spinosaur' | 'conical' | 'rosette' | 'peg' | 'shark' | 'fangs' | 'sabre' | 'venom' | 'beak' | 'incisors' | 'blades';
 // Footprints for a stomp.
-// bird: three toes forward and one back; ratite: three toes and no back toe (emus, rheas, moa,
-// mihirungs); threetoe: a middle hoof with a smaller toe each side (early horses, hipparions,
-// litopterns); camel: two broad soft pads with small nails; sthenurine: the one big toe of
-// short-faced kangaroos.
-// sauropod: a hind foot with claw marks and, in front, the horseshoe print of the hand with its
-// thumb claw; titanosaur: the same, but the hand had lost its fingers and claws altogether, so its
-// print is a plain horseshoe; sauropodiform: the near-sauropods, whose hands still had separate
-// fingers, shown by the hind foot alone.
+// Footprints. Four-legged animals show the print of a front foot, two-legged ones a hind foot.
+// sauropod: the horseshoe-shaped hand print with its thumb claw; titanosaur: the same without the
+// claw (titanosaurs had lost their fingers); sauropodiform: the hand of the near-sauropods, which
+// still had fingers. bird: three toes forward and one back; ratite: three toes and no back toe;
+// rhino, fourtoe, fivetoe: three, four or five toes round a pad; threetoe: a middle hoof with a
+// smaller toe each side; cloven4: two hooves with two side toes that reach the ground; camel: two
+// broad, soft pads with small nails; sthenurine: the one big toe of short-faced kangaroos.
 export type Foot =
-  | 'sauropod' | 'titanosaur' | 'sauropodiform' | 'elephant' | 'ornithopod' | 'bird' | 'ratite' | 'ostrich' | 'rhino' | 'horse' | 'threetoe' | 'cloven' | 'camel' | 'wombat' | 'kangaroo' | 'sthenurine';
+  | 'sauropod' | 'titanosaur' | 'sauropodiform' | 'elephant' | 'ornithopod' | 'bird' | 'ratite' | 'ostrich'
+  | 'rhino' | 'fourtoe' | 'fivetoe' | 'horse' | 'threetoe' | 'cloven' | 'cloven4' | 'camel' | 'wombat' | 'kangaroo' | 'sthenurine';
 // Weapons for a bash, rising from below (and the spear humans thrust).
 // Tail weapons: the thagomizer, clubs and fish tail fins swing in an arc; whales and manatees
 // slap their flukes down.
@@ -186,14 +186,14 @@ const BY_CLADE: Record<string, Weapon> = {
   pholidota: slash(3),
   tubulidentata: slash(4),
   perissodactyla: stomp('horse'),
-  tapiridae: stomp('rhino'),
+  tapiridae: stomp('fourtoe'), // four toes on the front feet, three behind
   artiodactyla: stomp('cloven'),
   cervidae: bash('antlers'),
   bovidae: bash('bovid'),
   antilocapridae: bash('bovid'),
   suidae: bash('tusks'),
   litopterna: stomp('threetoe'),
-  notoungulata: stomp('rhino'),
+  notoungulata: stomp('rhino'), // toxodonts, leontiniids and notohippids: three toes on each foot
   macropodidae: stomp('kangaroo'),
   rodentia: bite('incisors'),
   lagomorpha: bite('incisors'),
@@ -436,12 +436,12 @@ const BY_SPECIES: Record<string, Weapon> = {
   'ingentia-prima': stomp('sauropodiform'),
   'camelotia-borealis': stomp('sauropodiform'),
   'schleitheimia-schutzi': stomp('sauropodiform'),
-  // Three-toed horses: a middle hoof with a smaller toe each side.
-  'eohippus-angustidens': stomp('threetoe'),
-  'sifrhippus-sandrae': stomp('threetoe'),
-  'protorohippus-venticolum': stomp('threetoe'),
-  'eurohippus-messelensis': stomp('threetoe'),
-  'eurohippus-parvulus': stomp('threetoe'),
+  // The first horses had four toes on each front foot; then three, with the middle one largest.
+  'eohippus-angustidens': stomp('fourtoe'),
+  'sifrhippus-sandrae': stomp('fourtoe'),
+  'protorohippus-venticolum': stomp('fourtoe'),
+  'eurohippus-messelensis': stomp('fourtoe'),
+  'eurohippus-parvulus': stomp('fourtoe'),
   'mesohippus-bairdi': stomp('threetoe'),
   'miohippus-annectens': stomp('threetoe'),
   'hippotherium-primigenium': stomp('threetoe'),
@@ -451,14 +451,101 @@ const BY_SPECIES: Record<string, Weapon> = {
   'pseudhipparion-simpsoni': stomp('threetoe'),
   'pseudhipparion-skinneri': stomp('threetoe'),
   'pseudhipparion-curtivallum': stomp('threetoe'),
-  'thoatherium-minusculum': stomp('horse'), // a litoptern with one toe, even more horse-like than horses
-  // Hyracodonts and amynodonts were early rhinos, three-toed like living ones.
-  'hyracodon-nebraskensis': stomp('rhino'),
-  'hyracodon-medius': stomp('rhino'),
-  'hyracodon-primus': stomp('rhino'),
-  'amynodon-advenus': stomp('rhino'),
-  'rostriamynodon-grangeri': stomp('rhino'),
-  'amynodontopsis-bodei': stomp('rhino'),
+  // Diadiaphorus's side toes were rudimentary and only the middle hoof touched the ground;
+  // Thoatherium had a single hoof, without even splint bones.
+  'diadiaphorus-majusculus': stomp('horse'),
+  'diadiaphorus-caniadensis': stomp('horse'),
+  'thoatherium-minusculum': stomp('horse'),
+  // Hyracodon: three toes, the middle one enlarged. Amynodonts: four toes on the front feet.
+  'hyracodon-nebraskensis': stomp('threetoe'),
+  'hyracodon-medius': stomp('threetoe'),
+  'hyracodon-primus': stomp('threetoe'),
+  'amynodon-advenus': stomp('fourtoe'),
+  'rostriamynodon-grangeri': stomp('fourtoe'),
+  'amynodontopsis-bodei': stomp('fourtoe'),
+  // Isotemnids (Thomashuxleya had four toes on each foot), interatheres (Protypotherium: four
+  // clawed toes), hegetotheres (Pachyrukhos: four) and the small early notoungulates, whose feet
+  // are mostly unknown and given the four toes of their relatives.
+  'thomashuxleya-rostrata': stomp('fourtoe'),
+  'thomashuxleya-externa': stomp('fourtoe'),
+  'pleurostylodon-similis': stomp('fourtoe'),
+  'pleurostylodon-complanatus': stomp('fourtoe'),
+  'pleurostylodon-modicus': stomp('fourtoe'),
+  'periphragnis-exauctus': stomp('fourtoe'),
+  'periphragnis-vicentei': stomp('fourtoe'),
+  'periphragnis-palmeri': stomp('fourtoe'),
+  'periphragnis-harmeri': stomp('fourtoe'),
+  'rhyphodon-lankesteri': stomp('fourtoe'),
+  'protypotherium-australe': stomp('fourtoe'),
+  'protypotherium-antiquum': stomp('fourtoe'),
+  'interatherium-rodens': stomp('fourtoe'),
+  'cochilius-volvens': stomp('fourtoe'),
+  'cochilius-fumensis': stomp('fourtoe'),
+  'pachyrukhos-moyani': stomp('fourtoe'),
+  'pachyrukhos-politus': stomp('fourtoe'),
+  'paedotherium-minor': stomp('fourtoe'),
+  'paedotherium-kakai': stomp('fourtoe'),
+  'paedotherium-typicum': stomp('fourtoe'),
+  'paedotherium-bonaerense': stomp('fourtoe'),
+  'hegetotherium-mirabile': stomp('fourtoe'),
+  'hegetotherium-cerdasensis': stomp('fourtoe'),
+  'prosotherium-garzoni': stomp('fourtoe'),
+  'archaeohyrax-suniensis': stomp('fourtoe'),
+  'archaeohyrax-patagonicus': stomp('fourtoe'),
+  'archaeotypotherium-pattersoni': stomp('fourtoe'),
+  'archaeotypotherium-tinguiriricaense': stomp('fourtoe'),
+  'archaeotypotherium-transitum': stomp('fourtoe'),
+  'pseudhyrax-strangulatus': stomp('fourtoe'),
+  'pseudhyrax-eutrachytheroides': stomp('fourtoe'),
+  'eohyrax-isotemnoides': stomp('fourtoe'),
+  'eohyrax-praerusticus': stomp('fourtoe'),
+  'eohyrax-rusticus': stomp('fourtoe'),
+  'oldfieldthomasia-parvidens': stomp('fourtoe'),
+  'oldfieldthomasia-anfractuosa': stomp('fourtoe'),
+  'oldfieldthomasia-debilitata': stomp('fourtoe'),
+  'colbertia-lumbrerense': stomp('fourtoe'),
+  'colbertia-falui': stomp('fourtoe'),
+  'colbertia-magellanica': stomp('fourtoe'),
+  'ultrapithecus-rutilans': stomp('fourtoe'),
+  'notostylops-appressus': stomp('fourtoe'),
+  'notostylops-pendens': stomp('fourtoe'),
+  'notostylops-pigafettai': stomp('fourtoe'),
+  'notostylops-murinus': stomp('fourtoe'),
+  'henricosbornia-lophodonta': stomp('fourtoe'),
+  'henricosbornia-ampla': stomp('fourtoe'),
+  'simpsonotus-major': stomp('fourtoe'),
+  'simpsonotus-praecursor': stomp('fourtoe'),
+  'notopithecus-adapinus': stomp('fourtoe'),
+  'archaeopithecus-rogeri': stomp('fourtoe'),
+  'campanorco-inauguralis': stomp('fourtoe'),
+  // Mesotheriids had five digits on the front foot, with cleft nails.
+  'mesotherium-cristatum': stomp('fivetoe'),
+  'plesiotypotherium-achirense': stomp('fivetoe'),
+  'plesiotypotherium-casirense': stomp('fivetoe'),
+  'plesiotypotherium-minus': stomp('fivetoe'),
+  'trachytherus-spegazzinianus': stomp('fivetoe'),
+  // Miocochilius ('odd foot') walked on two main toes, like a deer.
+  'miocochilius-anomopodus': stomp('cloven'),
+  'miocochilius-anamopodus': stomp('cloven'),
+  'miocochilius-federicoi': stomp('cloven'),
+  // Oreodonts, Leptomeryx, Hypertragulus, Achaenodon and the earliest even-toed hoofed mammals
+  // still had four toes on the front foot.
+  'merycoidodon-culbertsoni': stomp('cloven4'),
+  'leptauchenia-decora': stomp('cloven4'),
+  'eporeodon-occidentalis': stomp('cloven4'),
+  'indohyus-indirae': stomp('cloven4'),
+  'erlianhyus-primitivus': stomp('cloven4'),
+  'hypertragulus-hesperius': stomp('cloven4'),
+  'achaenodon-insolens': stomp('cloven4'),
+  'achaenodon-uintense': stomp('cloven4'),
+  'achaenodon-robustus': stomp('cloven4'),
+  'achaenodon-fremdi': stomp('cloven4'),
+  'leptomeryx-evansi': stomp('cloven4'),
+  'leptomeryx-mammifer': stomp('cloven4'),
+  'leptomeryx-obliquidens': stomp('cloven4'),
+  'leptomeryx-speciosus': stomp('cloven4'),
+  'leptomeryx-yoderi': stomp('cloven4'),
+  'leptomeryx-blacki': stomp('cloven4'),
   // Early camels walked on hoof tips; the soft pads came later.
   'poebrotherium-wilsoni': stomp('cloven'),
   'poebrotherium-eximium': stomp('cloven'),
