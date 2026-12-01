@@ -29,8 +29,12 @@ export type Jaw =
 // mihirungs); threetoe: a middle hoof with a smaller toe each side (early horses, hipparions,
 // litopterns); camel: two broad soft pads with small nails; sthenurine: the one big toe of
 // short-faced kangaroos.
+// sauropod: a hind foot with claw marks and, in front, the horseshoe print of the hand with its
+// thumb claw; titanosaur: the same, but the hand had lost its fingers and claws altogether, so its
+// print is a plain horseshoe; sauropodiform: the near-sauropods, whose hands still had separate
+// fingers, shown by the hind foot alone.
 export type Foot =
-  | 'sauropod' | 'elephant' | 'ornithopod' | 'bird' | 'ratite' | 'ostrich' | 'rhino' | 'horse' | 'threetoe' | 'cloven' | 'camel' | 'wombat' | 'kangaroo' | 'sthenurine';
+  | 'sauropod' | 'titanosaur' | 'sauropodiform' | 'elephant' | 'ornithopod' | 'bird' | 'ratite' | 'ostrich' | 'rhino' | 'horse' | 'threetoe' | 'cloven' | 'camel' | 'wombat' | 'kangaroo' | 'sthenurine';
 // Weapons for a bash, rising from below (and the spear humans thrust).
 // Tail weapons: the thagomizer, clubs and fish tail fins swing in an arc; whales and manatees
 // slap their flukes down.
@@ -94,6 +98,7 @@ const BY_CLADE: Record<string, Weapon> = {
   avialae: bite('beak'),
   hesperornithes: bite('conical'),
   sauropodomorpha: stomp('sauropod'),
+  titanosauria: stomp('titanosaur'),
   plateosauridae: slash(1), // the big thumb claw
   ornithischia: bite('beak'),
   heterodontosauridae: bite('fangs'),
@@ -419,6 +424,18 @@ const BY_SPECIES: Record<string, Weapon> = {
   'pradhania-gracilis': slash(1),
   'seitaad-ruessi': slash(1),
   'buriolestes-schultzi': bite('serrated'), // a small meat-eater with curved, serrated teeth
+  // Near-sauropods: big and four-legged, but their hands still had fingers.
+  'antetonitrus-ingenipes': stomp('sauropodiform'),
+  'blikanasaurus-cromptoni': stomp('sauropodiform'),
+  'melanorosaurus-readi': stomp('sauropodiform'),
+  'riojasaurus-incertus': stomp('sauropodiform'),
+  'lessemsaurus-sauropoides': stomp('sauropodiform'),
+  'eucnemesaurus-fortis': stomp('sauropodiform'),
+  'eucnemesaurus-entaxonis': stomp('sauropodiform'),
+  'meroktenos-thabanensis': stomp('sauropodiform'),
+  'ingentia-prima': stomp('sauropodiform'),
+  'camelotia-borealis': stomp('sauropodiform'),
+  'schleitheimia-schutzi': stomp('sauropodiform'),
   // Three-toed horses: a middle hoof with a smaller toe each side.
   'eohippus-angustidens': stomp('threetoe'),
   'sifrhippus-sandrae': stomp('threetoe'),

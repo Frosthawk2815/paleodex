@@ -346,13 +346,29 @@ function Slash({ claws, w, h, v }: { claws: number; w: number; h: number; v: Ani
 function footprint(foot: Foot): ReactNode {
   const ink = '#3E2A1E';
   switch (foot) {
-    case 'sauropod':
+    case 'sauropodiform':
+      // A hind foot: a broad sole with blunt claw marks at the front.
       return (
         <G fill={ink}>
           <Ellipse cx={52} cy={60} rx={36} ry={30} />
           <Ellipse cx={24} cy={26} rx={6} ry={10} rotation={-30} origin="24,26" />
           <Ellipse cx={40} cy={18} rx={6} ry={10} rotation={-10} origin="40,18" />
           <Ellipse cx={57} cy={18} rx={6} ry={10} />
+        </G>
+      );
+    case 'sauropod':
+    case 'titanosaur':
+      // A track pair: the big hind foot, its claw marks turned outwards, and in front of it the
+      // horseshoe-shaped print of the hand, open at the back. Most sauropods kept a thumb claw,
+      // which leaves a mark at the inner end; titanosaurs had lost their fingers and claws.
+      return (
+        <G fill={ink}>
+          <Ellipse cx={48} cy={76} rx={28} ry={20} />
+          <Ellipse cx={60} cy={54} rx={3.5} ry={8} rotation={20} origin="60,54" />
+          <Ellipse cx={70} cy={57} rx={3.5} ry={8} rotation={40} origin="70,57" />
+          <Ellipse cx={78} cy={64} rx={3.5} ry={7} rotation={60} origin="78,64" />
+          <Path d="M32 30 Q50 -2 68 30" stroke={ink} strokeWidth={10} strokeLinecap="round" fill="none" />
+          {foot === 'sauropod' && <Path d="M31 26 L19 34 L32 35 Z" />}
         </G>
       );
     case 'elephant':
