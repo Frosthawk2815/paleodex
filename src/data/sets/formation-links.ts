@@ -126,5 +126,18 @@ export const FORMATION_LINKS: DataSet = {
     'doedicurus-clavicaudatus': { formations: ['lujan'] },
     'macrauchenia-patachonica': { formations: ['lujan'] },
     'smilodon-populator': { formations: ['lujan'] },
+    // Sites added with the last research round: the Cromer Forest Bed (Norfolk), Cueva Victoria
+    // (Spain) and the Maltese caves, from their Wikipedia fauna tables.
+    'crocuta-crocuta': { formations: ['cromer'] },
+    'homotherium-latidens': { formations: ['cromer'] },
+    'mammuthus-meridionalis': { formations: ['cromer'] },
+    'palaeoloxodon-antiquus': { formations: ['cromer'] },
+    'sus-scrofa': { formations: ['cromer'] },
+    'castor-fiber': { formations: ['cromer'] },
+    'cervus-elaphus': { formations: ['cromer', 'ghar-dalam'] },
+    'capreolus-capreolus': { formations: ['cromer'] },
+    'martes-martes': { formations: ['cromer'] },
+    'theropithecus-oswaldi': { formations: ['olduvai', 'swartkrans', 'cueva-victoria'] },
+    'leithia-melitensis': { formations: ['spinagallo', 'ghar-dalam'] },
   },
 };
