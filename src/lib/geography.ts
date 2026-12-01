@@ -178,12 +178,29 @@ export type Geography = {
 const DEEP = deepData as unknown as { frames: { age: number; land: Layer }[] };
 export const PLATE_MODEL_LIMIT_MA = 1000;
 
-// Before 1 billion years ago there is no map: an illustration of scattered crust, more of it as
-// the continents grew. Blobs are [lon, lat, radius in degrees].
-const CRATONS: [number, number, number][] = [
-  [20, 10, 9], [-60, -20, 11], [110, 35, 8], [150, -25, 10], [-100, 45, 12], [60, -45, 7], [-20, 55, 8], [80, 0, 6], [-150, 5, 7], [0, -30, 9],
+// Before 1 billion years ago there is no map: an illustration with rough shapes for the ancient
+// cratons (the oldest cores of today's continents), drawn where they are today, each from the age
+// of its oldest known rocks, so the oldest fossil sites sit on their crust. [lon, lat, radius in
+// degrees, oldest rocks in millions of years].
+const CRATONS: [number, number, number, number][] = [
+  [118.5, -27.5, 7, 4400], // Yilgarn (Jack Hills zircons)
+  [-112, 64, 6, 4031], // Slave (Acasta Gneiss)
+  [-82, 52, 12, 3900], // Superior (with the Nuvvuagittuq belt and Lake Superior)
+  [-50, 65, 6, 3850], // North Atlantic craton (Isua)
+  [117, 40, 8, 3800], // North China
+  [119.5, -21.3, 5, 3600], // Pilbara
+  [29.5, -26.5, 7, 3600], // Kaapvaal (Barberton)
+  [28, 64, 8, 3500], // Baltic Shield (Karelia)
+  [-107, 44, 5, 3500], // Wyoming
+  [76, 14, 6, 3400], // Dharwar
+  [-43, -14, 6, 3400], // São Francisco
+  [135, -31, 5, 3150], // Gawler
+  [-95, 68, 8, 3000], // Rae (Somerset Island)
+  [110, 62, 10, 3000], // Siberia (Anabar and Aldan)
+  [18, -2, 9, 3000], // Congo (Francevillian basin)
+  [-58, -4, 10, 3000], // Amazonia
 ];
-function blob([lon, lat, r]: [number, number, number], seed: number): Polygon {
+function blob([lon, lat, r]: [number, number, number, number], seed: number): Polygon {
   const ring: Ring = [];
   for (let k = 0; k < 24; k++) {
     const a = (-k / 24) * 2 * Math.PI;
@@ -193,8 +210,6 @@ function blob([lon, lat, r]: [number, number, number], seed: number): Polygon {
   ring.push(ring[0]!);
   return [ring];
 }
-// How many crustal blocks to draw: the oldest rocks are rare, and crust grew through the Archean.
-const cratonCount = (timeMa: number) => (timeMa > 4031 ? 1 : timeMa > 3600 ? 3 : timeMa > 3200 ? 5 : timeMa > 2800 ? 7 : timeMa > 2500 ? 9 : CRATONS.length);
 const HURONIAN: [number, number] = [2450, 2220];
 
 function deepGeographyAt(timeMa: number): Geography {
@@ -205,7 +220,7 @@ function deepGeographyAt(timeMa: number): Geography {
   }
   // The Moon-forming impact and the magma ocean after it; liquid water by about 4.4 billion years ago.
   if (timeMa > 4400) return { land: [], shelf: [], deep: 'illustration', stage: 'molten' };
-  const land = CRATONS.slice(0, cratonCount(timeMa)).map((c, i) => blob(c, i + 1));
+  const land = CRATONS.flatMap((c, i) => (timeMa <= c[3] ? [blob(c, i + 1)] : []));
   const huronian = timeMa <= HURONIAN[0] && timeMa >= HURONIAN[1];
   return { land, shelf: [], deep: 'illustration', stage: 'water', polarIce: huronian ? 45 : undefined };
 }
