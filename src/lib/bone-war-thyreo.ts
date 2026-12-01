@@ -66,6 +66,20 @@ function spike(x: number, y0: number, y1: number, side: number, tx: number, ty: 
   ];
 }
 
+// A spike drawn under the body: its base runs well inside the outline, so the body always covers
+// the join and the spike can't float clear of it, whatever the outline's curve. The base flares in
+// soft curves where it meets the body.
+function edgeSpike(x: number, y0: number, y1: number, side: number, tx: number, ty: number, fill = SPIKE): Shape {
+  const fl = Math.max(1.5, (y1 - y0) * 0.6);
+  const e0 = [x + (tx - x) * 0.22, y0 + (ty - y0) * 0.22];
+  const e1 = [x + (tx - x) * 0.22, y1 + (ty - y1) * 0.22];
+  const ix = x - side * 7;
+  return {
+    d: `M${f(ix)} ${f(y0 - fl)} L${f(x - side * 2.5)} ${f(y0 - fl)} Q${f(x)} ${f(y0)} ${f(e0[0]!)} ${f(e0[1]!)} L${f(tx)} ${f(ty)} L${f(e1[0]!)} ${f(e1[1]!)} Q${f(x)} ${f(y1)} ${f(x - side * 2.5)} ${f(y1 + fl)} L${f(ix)} ${f(y1 + fl)} Z`,
+    fill,
+  };
+}
+
 // An osteoderm set into the skin: a soft rim of thickened skin round a bony plate.
 function osteoderm(x: number, y: number, rx: number, ry: number, fill = BONE): Shape[] {
   return [
@@ -125,6 +139,8 @@ Object.assign(STEGOS, {
 
 export function stegoShapes(s: StegoSpec): Shape[] {
   const out: Shape[] = [];
+  // Spikes from the body's edge, drawn under it.
+  const under: Shape[] = [];
   // The armour seen from above, on the neck, body and base of the tail (not the head or the tail's
   // end and its spikes), with the line of the back.
   out.push({ d: 'M45 6 Q50 3 55 6 L57 30 Q77 40 79 70 Q77 98 60 108 L54.5 139 L45.5 139 L40 108 Q23 98 21 70 Q23 40 43 30 Z', fill: SKIN });
@@ -133,7 +149,7 @@ export function stegoShapes(s: StegoSpec): Shape[] {
     for (const side of [-1, 1]) {
       // From the shoulder, on the body's edge.
       const x = 50 + side * (edgeX(STEGO_EDGE, 46) - 50.8);
-      if (s.shoulder.kind === 'spine') out.push(...spike(x, 43, 49, side, x + side * s.shoulder.len, 43 - s.shoulder.len * 0.55));
+      if (s.shoulder.kind === 'spine') under.push(edgeSpike(x, 43, 49, side, x + side * s.shoulder.len, 43 - s.shoulder.len * 0.55));
       else out.push({ d: `M${x} 36 Q${x + side * s.shoulder.len} ${30} ${x + side * s.shoulder.len * 0.9} ${48} Q${x + side * 8} 52 ${x} 50 Z`, fill: PLATE });
     }
   }
@@ -153,7 +169,7 @@ export function stegoShapes(s: StegoSpec): Shape[] {
       else out.push({ d: plateD(x, y, side, tall, tall * (p.kind === 'plate' ? 0.9 : p.kind === 'low' ? 1.6 : 0.7)), fill: PLATE });
     }
   });
-  return out;
+  return [...under, ...out];
 }
 
 // ---- Ankylosaurs and their early relatives ----
@@ -265,6 +281,8 @@ export const ANKYS: Record<string, AnkySpec> = {
 
 export function ankyShapes(s: AnkySpec): Shape[] {
   const out: Shape[] = [];
+  // Spikes from the body's edge, drawn under it.
+  const under: Shape[] = [];
   const rx = s.body === 'wide' ? 40 : 30;
   // Just the armour, seen from above: neck and body, without the head or tail.
   out.push({ d: `M36 12 Q50 8 64 12 L66 24 Q${50 + rx} 30 ${50 + rx} 66 Q${50 + rx} 100 58 112 L54 139 L46 139 L42 112 Q${50 - rx} 100 ${50 - rx} 66 Q${50 - rx} 30 34 24 Z`, fill: SKIN });
@@ -306,10 +324,10 @@ export function ankyShapes(s: AnkySpec): Shape[] {
         // On the body's edge at this height.
         const ex = 50 + side * (edgeX(ankyEdge(rx), y + 2) - 50.8);
         if (s.shoulder.kind === 'forked') {
-          out.push(...spike(ex, y - 2, y + 3, side, ex + side * L, y - L * 0.8));
-          out.push(...spike(ex, y + 2, y + 7, side, ex + side * L * 1.05, y - L * 0.2));
-        } else if (s.shoulder.kind === 'blade') out.push(...spike(ex, y - 3, y + 6, side, ex + side * L, y - L * 0.25));
-        else out.push(...spike(ex, y - 2, y + 4, side, ex + side * L, y - L * 0.35));
+          under.push(edgeSpike(ex, y - 2, y + 3, side, ex + side * L, y - L * 0.8));
+          under.push(edgeSpike(ex, y + 2, y + 7, side, ex + side * L * 1.05, y - L * 0.2));
+        } else if (s.shoulder.kind === 'blade') under.push(edgeSpike(ex, y - 3, y + 6, side, ex + side * L, y - L * 0.25));
+        else under.push(edgeSpike(ex, y - 2, y + 4, side, ex + side * L, y - L * 0.35));
       }
   // Rows of osteoderms down the back.
   const rows = s.body === 'wide' ? 8 : 9;
@@ -336,9 +354,10 @@ export function ankyShapes(s: AnkySpec): Shape[] {
   if (s.hipSpikes)
     for (let k = 0; k < s.hipSpikes.n; k++)
       for (const side of [-1, 1]) {
-        const y = 86 + k * 8;
-        const x = 50 + side * (rx * 0.5 + k * 3);
-        out.push(...spike(x, y - 3, y + 3, side, x + side * s.hipSpikes.len, y - s.hipSpikes.len * 0.5));
+        // Jutting out from the body's edge above the hips.
+        const y = 88 + k * 8;
+        const x = 50 + side * (edgeX(ankyEdge(rx), y) - 50.8);
+        under.push(edgeSpike(x, y - 3, y + 3, side, x + side * s.hipSpikes.len, y - s.hipSpikes.len * 0.3));
       }
   // Spikes along the sides.
   for (let i = 0; i < s.flank; i++) {
@@ -346,7 +365,7 @@ export function ankyShapes(s: AnkySpec): Shape[] {
     const w = edgeX(ankyEdge(rx), y + 0.25) - 50;
     for (const side of [-1, 1]) {
       const x = 50 + side * (w - 0.8);
-      out.push(...spike(x, y - 2.5, y + 3, side, x + side * s.flankLen, y + 1.5));
+      under.push(edgeSpike(x, y - 2.5, y + 3, side, x + side * s.flankLen, y + 1.5));
     }
   }
   // The base of the tail: rows of osteoderms down the top, and plates or points along the sides.
@@ -362,11 +381,11 @@ export function ankyShapes(s: AnkySpec): Shape[] {
     if (tailSide === 'none') return;
     for (const side of [-1, 1]) {
       const x = 50 + side * (w - 0.6);
-      if (tailSide === 'triangles') out.push(...spike(x, y - 3.5, y + 2.5, side, x + side * (7 - k * 1.5), y + 4));
-      else out.push(...spike(x, y - 2, y + 2, side, x + side * (3.5 - k * 0.6), y + 2.5));
+      if (tailSide === 'triangles') under.push(edgeSpike(x, y - 3.5, y + 2.5, side, x + side * (7 - k * 1.5), y + 4));
+      else under.push(edgeSpike(x, y - 2, y + 2, side, x + side * (3.5 - k * 0.6), y + 2.5));
     }
   });
-  return out;
+  return [...under, ...out];
 }
 
 // The plain armour of each group, for animals not yet drawn individually.
@@ -378,7 +397,7 @@ const ANKY_PLAIN: AnkySpec = { ...ANKY };
 export function plainOsteoderms(): Shape[] {
   const out: Shape[] = [{ d: 'M26 4 L74 4 Q92 4 92 22 L92 118 Q92 136 74 136 L26 136 Q8 136 8 118 L8 22 Q8 4 26 4 Z', fill: SKIN }];
   for (let r = 0; r < 7; r++) {
-    for (const side of [-1, 1]) out.push(...spike(50 + side * 41.5, 13 + r * 18, 20 + r * 18, side, 50 + side * 50, 18 + r * 18, '#B9A27A'));
+    for (const side of [-1, 1]) out.unshift(edgeSpike(50 + side * 41.5, 13 + r * 18, 20 + r * 18, side, 50 + side * 50, 18 + r * 18, '#B9A27A'));
     for (let c = 0; c < 4; c++) {
       const x = 22 + c * 19 + (r % 2 ? 9 : 0) - (r % 2 && c === 3 ? 76 : 0);
       const y = 16 + r * 18;
