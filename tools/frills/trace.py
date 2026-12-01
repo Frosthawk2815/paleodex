@@ -177,7 +177,13 @@ for k in ('ridge', 'hole', 'horn'):
 # The lines, kept whole but not swollen, so small knobs' colour still shows inside them.
 # The outline round the outside is drawn a little fuller, so it covers the fills' edges.
 rim = nd.binary_dilation(ink, iterations=3) & nd.binary_dilation(outside, iterations=3)
+# (but not over the small knobs drawn as a chain along the outline, which would otherwise vanish)
+rim &= ~tiny
 layers.append(('line', trace(nd.binary_dilation(ink, iterations=1) | rim, grow=None, cut=150)))
+# The knobs drawn as a chain of little closed shapes along the outline are too narrow to show between
+# their lines once traced, so their colour is laid again on top, inside the lines as drawn.
+if tiny.any():
+    layers.append(('horn', trace(tiny, grow=0, speck=1, cut=60)))
 
 entry = f"  '{sid}': [\n" + ''.join(f"    {{ fill: '{k}', d: '{d}' }},\n" for k, d in layers) + '  ],\n'
 try:
