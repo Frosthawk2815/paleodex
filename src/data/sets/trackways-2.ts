@@ -82,6 +82,10 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 290 million years ago' },
         { label: 'Trackmakers', value: 'Diadectids such as Orobates and Diadectes absitus, early reptiles and synapsids' },
       ],
+      trackmakers: [
+        { id: 'diadectes-absitus', certainty: 'known', note: 'Its skeletons, found here, match the Ichniotherium cottae tracks.' },
+        { id: 'seymouria-sanjuanensis', certainty: 'possible', note: 'Rare Amphisauropus tracks here are thought to be from seymouriamorphs like it.' },
+      ],
       keywords: ['bromacker', 'tambach', 'thuringia', 'germany', 'permian', 'orobates', 'ichniotherium'],
     }),
     trackway({
@@ -293,13 +297,71 @@ export const TRACKWAYS_2: DataSet = {
       lon: -105.2, lat: 39.68, plate: 101, fromMa: 102, toMa: 98, jumpMa: 100,
       summary: [
         'Hundreds of footprints exposed in 1937 when a road was cut across the ridge, made on the muddy shore of the advancing Western Interior Seaway. Most are of iguanodont-like ornithopods, with theropod tracks and crocodile traces too.',
+        'A 2025 study by Caldwell Buntin and colleagues mapped 35 scrape marks here from drone photos: broad, shallow bowls and narrower overlapping scrapes, made by theropods about a metre tall at the hip. They read the site as a lek, a display ground where males danced and scraped to impress females, as some ground-nesting birds do today (contested). No eggs have been found with them.',
       ],
       facts: [
         { label: 'Laid', value: 'About 100 million years ago' },
         { label: 'Found', value: 'Road building, 1937' },
         { label: 'Rocks', value: 'Dakota Group sandstone' },
       ],
-      keywords: ['dinosaur ridge', 'morrison', 'colorado', 'dakota', 'cretaceous', 'ornithopod'],
+      trackmakers: [
+        { id: 'acrocanthosaurus-atokensis', certainty: 'possible', note: 'Suggested as a maker of the scrapes from nearby big theropod footprints, alongside ostrich-like ornithomimids; the species is not known.' },
+      ],
+      keywords: ['dinosaur ridge', 'morrison', 'colorado', 'dakota', 'cretaceous', 'ornithopod', 'scrapes', 'lek', 'courtship', 'display'],
+    }),
+    trackway({
+      id: 'roubideau-scrapes', title: 'Colorado theropod scrapes', short: 'Roubideau scrapes',
+      dateText: 'About 100 million years ago (Cretaceous)', placeText: 'Roubideau Creek, Delta County, Colorado, USA',
+      lon: -108.15, lat: 38.67, plate: 101, fromMa: 102, toMa: 98, jumpMa: 100,
+      summary: [
+        'Big double-troughed scrape marks in sandstone, up to about 2 m across, found at several Colorado sites. The largest surface has about 60 scrapes on a stretch some 50 m long. Martin Lockley and colleagues named them Ostendichnus bilobatus in 2016 and read them as display arenas, where large theropods scraped the ground in courtship like some birds do today (contested).',
+        'Later work counted more than 100 scrapes across the sites. Who made them is not known: Lockley called Acrocanthosaurus a “best educated guess”.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'About 100 million years ago' },
+        { label: 'Named', value: 'Ostendichnus bilobatus, Martin Lockley and colleagues, 2016' },
+        { label: 'Rocks', value: 'Dakota Sandstone (now Naturita Formation)' },
+      ],
+      trackmakers: [
+        { id: 'acrocanthosaurus-atokensis', certainty: 'possible', note: 'The researchers’ best guess for a large theropod of this age and size; no bones are found with the scrapes.' },
+      ],
+      keywords: ['roubideau', 'delta county', 'colorado', 'dakota', 'naturita', 'scrapes', 'ostendichnus', 'lek', 'courtship', 'display', 'acrocanthosaurus', 'cretaceous'],
+    }),
+    trackway({
+      id: 'tumbler-ridge-tyrannosaurs', title: 'Tumbler Ridge tyrannosaur trackways', short: 'Tumbler Ridge',
+      dateText: 'About 73 to 70 million years ago (Late Cretaceous)', placeText: 'Near Tumbler Ridge, British Columbia, Canada',
+      lon: -120.99, lat: 55.13, plate: 101, fromMa: 73, toMa: 70, jumpMa: 72,
+      summary: [
+        'Three trackways of big tyrannosaurs walking side by side in the same direction at similar speeds, the first footprint evidence that tyrannosaurs may have moved in groups. Local guide Aaron Fredlund found the first two prints in 2011, and the tracks were named Bellatoripes fredlundi in 2014.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'About 73 to 70 million years ago' },
+        { label: 'Found', value: 'Aaron Fredlund, 2011' },
+        { label: 'Named', value: 'Bellatoripes fredlundi, Richard McCrea and colleagues, 2014' },
+        { label: 'Rocks', value: 'Wapiti Formation' },
+      ],
+      trackmakers: [
+        { id: 'albertosaurus-sarcophagus', certainty: 'possible', note: 'A tyrannosaur of the right size and age from nearby Alberta.' },
+        { id: 'daspletosaurus-torosus', certainty: 'possible', note: 'Another tyrannosaur of the right size suggested as the maker.' },
+      ],
+      keywords: ['tumbler ridge', 'bellatoripes', 'wapiti', 'british columbia', 'canada', 'tyrannosaur', 'pack', 'cretaceous'],
+    }),
+    trackway({
+      id: 'philmont-tyrannosaurus', title: 'Philmont Tyrannosaurus footprint', short: 'Philmont',
+      dateText: 'About 66 million years ago (Late Cretaceous, Maastrichtian)', placeText: 'Philmont Scout Ranch, near Cimarron, New Mexico, USA',
+      lon: -105.0, lat: 36.45, plate: 101, fromMa: 67, toMa: 66, jumpMa: 66.5,
+      summary: [
+        'A single huge three-toed footprint, found by geologist Charles Pillmore in 1983 and named Tyrannosauripus pillmorei. From its size, shape and age it was very likely made by Tyrannosaurus rex, and it was long the only known footprint of one.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'About 66 million years ago' },
+        { label: 'Found', value: 'Charles Pillmore, 1983' },
+        { label: 'Named', value: 'Tyrannosauripus pillmorei, Martin Lockley and Adrian Hunt, 1994' },
+      ],
+      trackmakers: [
+        { id: 'tyrannosaurus-rex', certainty: 'likely', note: 'The only giant theropod known from North America at this time.' },
+      ],
+      keywords: ['philmont', 'tyrannosauripus', 'tyrannosaurus', 't rex footprint', 'new mexico', 'cretaceous'],
     }),
     trackway({
       id: 'el-chocon-tracks', title: 'Villa El Chocón tracks', short: 'El Chocón tracks',
@@ -459,6 +521,27 @@ export const TRACKWAYS_2: DataSet = {
       ],
       trackmakers: [{ id: 'homo-sapiens', certainty: 'known', note: 'Modern humans.' }],
       keywords: ['engare sero', 'lake natron', 'ol doinyo lengai', 'tanzania', 'pleistocene'],
+    }),
+    trackway({
+      id: 'wallys-beach', title: 'Wally’s Beach tracks', short: 'Wally’s Beach',
+      dateText: 'About 13,300 to 13,100 years ago (Late Pleistocene)', placeText: 'St. Mary Reservoir, near Cardston, Alberta, Canada',
+      lon: -113.15, lat: 49.33, plate: 101, fromMa: 0.0133, toMa: 0.0131, jumpMa: 0.0132,
+      summary: [
+        'Ice Age footprints exposed in 1998 when the reservoir was drained and wind stripped away the silt. Mammoths, the extinct camel Camelops, horses, bison and caribou crossed a windswept plain here soon after the ice sheet retreated, and some trackways show herds browsing together. Stone tools show that people hunted horses here too.',
+        'A 2005 study found that only about 30% of the mammoth tracks were of young animals, a sign the herds may have been under stress at the time people arrived.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'About 13,300 to 13,100 years ago' },
+        { label: 'Found', value: 'Reservoir drained for spillway work, 1998' },
+        { label: 'Today', value: 'Under the reservoir, seen only when the water is very low' },
+      ],
+      trackmakers: [
+        { id: 'camelops-hesternus', certainty: 'known', note: 'Its tracks and bones are both found here.' },
+        { id: 'mammuthus-columbi', certainty: 'possible', note: 'Mammoth tracks; which species of mammoth made them is not stated.' },
+        { id: 'bison-antiquus', certainty: 'possible', note: 'Bison tracks; the big ice-age bison of the plains is the likely species.' },
+        { id: 'rangifer-tarandus', certainty: 'likely', note: 'Caribou tracks are reported from the site.' },
+      ],
+      keywords: ['wallys beach', 'st mary reservoir', 'alberta', 'canada', 'mammoth', 'camelops', 'ice age', 'pleistocene'],
     }),
     trackway({
       id: 'pehuen-co', title: 'Pehuen-Có megafauna tracks', short: 'Pehuen-Có',

@@ -78,6 +78,10 @@ export const TRACKWAYS: DataSet = {
         { label: 'Laid', value: 'About 95 million years ago' },
         { label: 'Trackmakers', value: 'Small ornithopods and perhaps theropods; the large tracks are debated' },
       ],
+      trackmakers: [
+        { id: 'muttaburrasaurus-langdoni', certainty: 'possible', note: 'The large tracks were reinterpreted as those of a big plant-eater similar to Muttaburrasaurus (contested).' },
+        { id: 'australovenator-wintonensis', certainty: 'possible', note: 'If the large tracks are a predator’s, as first thought, Australovenator or a relative is the usual suggestion (contested).' },
+      ],
       keywords: ['lark quarry', 'winton', 'queensland', 'stampede', 'cretaceous'],
     }),
     trackway({
@@ -121,6 +125,9 @@ export const TRACKWAYS: DataSet = {
         { label: 'Trackmaker', value: 'Probably Homo antecessor, though no bones have been found at the site' },
         { label: 'Today', value: 'Destroyed by the sea in 2013; known from photographs and 3D models' },
       ],
+      trackmakers: [
+        { id: 'homo-antecessor', certainty: 'likely', note: 'The only human species known from Europe at this time; its tools are found nearby, but no bones at the site.' },
+      ],
       keywords: ['happisburgh', 'norfolk', 'england', 'pleistocene', 'homo antecessor', 'oldest footprints europe'],
     }),
     trackway({
@@ -128,14 +135,20 @@ export const TRACKWAYS: DataSet = {
       dateText: 'About 23,000 to 21,000 years ago (Late Pleistocene)', placeText: 'White Sands National Park, New Mexico, USA',
       lon: -106.3, lat: 32.8, plate: 101, fromMa: 0.023, toMa: 0.021, jumpMa: 0.022,
       summary: [
-        'Thousands of footprints on the shore of an ancient lake, made by people, many of them children and teenagers, along with mammoths, giant ground sloths, camels and wolf-like canids. Some trackways seem to show people and sloths interacting.',
+        'Thousands of footprints on the shore of an ancient lake, made by people, many of them children and teenagers, along with mammoths, giant ground sloths, camels, wolf-like canids and big cats. Some trackways seem to show people and sloths interacting.',
         'Dated in 2021 from seeds and confirmed in 2023 with pollen and quartz, they show that people were in North America during the height of the last Ice Age, thousands of years earlier than long thought. Some researchers still question the dates.',
       ],
       facts: [
         { label: 'Laid', value: 'About 23,000 to 21,000 years ago' },
         { label: 'Dating', value: 'Seeds (2021), confirmed by conifer pollen and quartz (2023)' },
       ],
-      trackmakers: [{ id: 'homo-sapiens', certainty: 'known', note: 'Modern humans, the oldest firm evidence of people in the Americas if the dates hold.' }],
+      trackmakers: [
+        { id: 'homo-sapiens', certainty: 'known', note: 'Modern humans, the oldest firm evidence of people in the Americas if the dates hold.' },
+        { id: 'mammuthus-columbi', certainty: 'likely', note: 'Mammoth tracks cross the human trackways; the Columbian mammoth was the mammoth of this region.' },
+        { id: 'paramylodon-harlani', certainty: 'possible', note: 'Ground sloth tracks, including one followed by people, have been compared with Harlan’s ground sloth.' },
+        { id: 'aenocyon-dirus', certainty: 'possible', note: 'Large wolf-like canid tracks; the dire wolf is one suggested maker.' },
+        { id: 'panthera-atrox', certainty: 'possible', note: 'Big cat tracks have been put down to the American lion.' },
+      ],
       keywords: ['white sands', 'new mexico', 'ice age', 'pleistocene', 'first americans', 'ground sloth'],
     }),
   ],
