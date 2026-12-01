@@ -152,7 +152,9 @@ for r in range(1, n + 1):
         groups[k].append(r)
 # Knobs too small and thin to survive the line thickening above: closed areas between the lines
 # as drawn that no other area reaches into.
-reached = np.unique(llab[(lab > 0) & ~np.isin(lab, list(border))])
+# (A speck of an area left by the thickening, too small to be filled itself, doesn't count.)
+specks = [r for r in range(1, n + 1) if sizes[r] < 10 and r not in kind]
+reached = np.unique(llab[(lab > 0) & ~np.isin(lab, list(border)) & ~np.isin(lab, specks)])
 tiny = (llab > 0) & ~np.isin(llab, reached) & ~np.isin(llab, lborder)
 tiny &= ~clear
 # Openings too small to survive the line thickening are still filled dark.
