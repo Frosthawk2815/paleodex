@@ -52,3 +52,6 @@ tools/images/species-list.js
 tools/images/.api-cache.json
 tools/places/cache.json
 tools/i18n/export_content.js
+
+# Personal Claude Code settings
+.claude/settings.local.json
