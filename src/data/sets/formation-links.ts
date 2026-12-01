@@ -5,6 +5,11 @@ import type { DataSet } from '@/data/sets/types';
 
 export const FORMATION_LINKS: DataSet = {
   upgrades: {
+    // Hominins also found at sites added with the hominin round: Homo habilis's KNM-ER 1813 skull
+    // at Koobi Fora; Paranthropus boisei at Koobi Fora and West Turkana; A. afarensis at Woranso-Mille.
+    'homo-habilis': { formations: ['olduvai', 'koobi-fora'] },
+    'paranthropus-boisei': { formations: ['olduvai', 'koobi-fora', 'nachukui'] },
+    'australopithecus-afarensis': { formations: ['hadar', 'woranso-mille'] },
     'acrocanthosaurus-atokensis': { formations: ['antlers', 'cloverly'] },
     'aelurosaurus-felinus': { formations: ['karoo-cistecephalus', 'karoo-endothiodon'] },
     'agelaius-phoeniceus': { formations: ['la-brea'] },

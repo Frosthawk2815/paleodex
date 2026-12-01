@@ -384,6 +384,6 @@ export const FORMATION_GAPS: DataSet = {
     'camelops-hesternus': { formations: ['la-brea'] },
     'ursus-arctos': { formations: ['harbin'] },
     'equus-ferus-przewalskii': { formations: ['harbin'] },
-    'homo-erectus': { formations: ['olduvai', 'chongzuo-caves'] },
+    'homo-erectus': { formations: ['olduvai', 'chongzuo-caves', 'koobi-fora', 'nachukui'] },
   },
 };
