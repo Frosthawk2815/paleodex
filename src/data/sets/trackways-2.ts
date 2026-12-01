@@ -53,6 +53,9 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Found', value: 'Iwan Stössel, 1992' },
         { label: 'Trackmaker', value: 'An early tetrapod, species unknown' },
       ],
+      trackmakers: [
+        { id: 'tetrapodomorpha', certainty: 'likely', note: 'Made by an early four-legged animal, species unknown.' },
+      ],
       keywords: ['valentia', 'ireland', 'kerry', 'devonian', 'tetrapod'],
     }),
     trackway({
@@ -67,6 +70,10 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 313 million years ago' },
         { label: 'Found', value: 'Allan Krill, 2016; described by Stephen Rowland and colleagues, 2020' },
         { label: 'Trackmaker', value: 'An early amniote, species unknown' },
+      ],
+      trackmakers: [
+        { id: 'reptiliomorpha', certainty: 'possible', note: 'The track shape fits an early amniote or close relative.' },
+        { id: 'synapsida', certainty: 'possible', note: 'An early synapsid is the other suggested kind of maker.' },
       ],
       keywords: ['grand canyon', 'bright angel', 'manakacha', 'arizona', 'carboniferous', 'coconino'],
     }),
@@ -171,6 +178,9 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 175 million years ago' },
         { label: 'Track type', value: 'Polyonyx gomesi' },
       ],
+      trackmakers: [
+        { id: 'sauropodomorpha', certainty: 'likely', note: 'Sauropods made the Polyonyx tracks; no bones of the maker are known from here.' },
+      ],
       keywords: ['pedreira do galinha', 'serra de aire', 'portugal', 'fatima', 'jurassic', 'sauropod'],
     }),
     trackway({
@@ -183,6 +193,11 @@ export const TRACKWAYS_2: DataSet = {
       facts: [
         { label: 'Laid', value: 'About 170 million years ago' },
         { label: 'Trackmakers', value: 'Sauropods, theropods, ornithopods and probably stegosaurs; species unknown' },
+      ],
+      trackmakers: [
+        { id: 'cetiosauridae', certainty: 'possible', note: 'Sauropods like Cetiosaurus lived in England at about this time.' },
+        { id: 'megalosauroidea', certainty: 'possible', note: 'Big theropod tracks fit a megalosaur like Megalosaurus, from England at about this time.' },
+        { id: 'stegosauria', certainty: 'possible', note: 'The Deltapodus tracks are thought to be from stegosaurs.' },
       ],
       keywords: ['skye', 'brothers point', 'scotland', 'jurassic', 'deltapodus'],
     }),
@@ -233,6 +248,10 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 152 million years ago' },
         { label: 'Found', value: 'During motorway building, from 2002' },
       ],
+      trackmakers: [
+        { id: 'sauropodomorpha', certainty: 'likely', note: 'Sauropods of several sizes, species unknown.' },
+        { id: 'megalosauroidea', certainty: 'possible', note: 'The giant theropod tracks fit a megalosaur such as Torvosaurus, known from Late Jurassic Europe.' },
+      ],
       keywords: ['courtedoux', 'jura', 'switzerland', 'a16', 'jurassic', 'sauropod'],
     }),
     trackway({
@@ -245,6 +264,9 @@ export const TRACKWAYS_2: DataSet = {
       facts: [
         { label: 'Laid', value: 'About 150 million years ago' },
         { label: 'Trackmaker', value: 'A small pterodactyloid pterosaur' },
+      ],
+      trackmakers: [
+        { id: 'pterodactylidae', certainty: 'possible', note: 'A small pterodactyloid; Pterodactylus lived at the same time in Germany.' },
       ],
       keywords: ['crayssac', 'pterosaur beach', 'lot', 'france', 'jurassic', 'pterosaur landing'],
     }),
@@ -261,6 +283,11 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 140 million years ago' },
         { label: 'Trackmakers', value: 'Sauropods, iguanodontians and theropods; species unknown' },
       ],
+      trackmakers: [
+        { id: 'sauropodomorpha', certainty: 'likely', note: 'Sauropod tracks, species unknown.' },
+        { id: 'iguanodontia', certainty: 'likely', note: 'The Iguanodontipus tracks are thought to be from iguanodonts.' },
+        { id: 'theropoda', certainty: 'likely', note: 'Theropod tracks, species unknown.' },
+      ],
       keywords: ['munchehagen', 'lower saxony', 'germany', 'cretaceous', 'sauropod'],
     }),
     trackway({
@@ -273,6 +300,11 @@ export const TRACKWAYS_2: DataSet = {
       facts: [
         { label: 'Laid', value: 'About 140 to 125 million years ago' },
         { label: 'Trackmakers', value: 'Theropods, sauropods and ornithopods; species unknown' },
+      ],
+      trackmakers: [
+        { id: 'theropoda', certainty: 'likely', note: 'Theropod tracks are the most common here; no bones are known from these rocks.' },
+        { id: 'sauropodomorpha', certainty: 'likely', note: 'Sauropod tracks, species unknown.' },
+        { id: 'iguanodontia', certainty: 'likely', note: 'Ornithopod tracks, probably iguanodonts.' },
       ],
       keywords: ['sousa', 'paraiba', 'brazil', 'vale dos dinossauros', 'rio do peixe', 'cretaceous'],
     }),
@@ -288,6 +320,11 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 115 million years ago' },
         { label: 'Found', value: 'Charles M. Sternberg, 1930' },
         { label: 'Rocks', value: 'Gething Formation' },
+      ],
+      trackmakers: [
+        { id: 'iguanodontia', certainty: 'likely', note: 'The Amblydactylus tracks are from large ornithopods.' },
+        { id: 'ankylosauria', certainty: 'likely', note: 'The Tetrapodosaurus tracks are thought to be from armoured dinosaurs.' },
+        { id: 'theropoda', certainty: 'likely', note: 'Theropod tracks, species unknown.' },
       ],
       keywords: ['peace river', 'hudsons hope', 'tumbler ridge', 'british columbia', 'canada', 'cretaceous'],
     }),
@@ -427,6 +464,12 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Rocks', value: 'Espichel Formation' },
         { label: 'Protected', value: 'Pedra da Mua and Lagosteiros Natural Monuments' },
       ],
+      trackmakers: [
+        { id: 'sauropodomorpha', certainty: 'known', note: 'Sauropod trackways, including a herd of seven.' },
+        { id: 'dinheirosaurus-lourinhanensis', certainty: 'possible', note: 'A sauropod from the Lourinhã rocks about 90 km north, of the same age.' },
+        { id: 'lusotitan-atalaiensis', certainty: 'possible', note: 'Another sauropod from the Lourinhã rocks of the same age.' },
+        { id: 'zby-atlanticus', certainty: 'possible', note: 'A third sauropod from the Lourinhã rocks of the same age.' },
+      ],
       keywords: ['cape espichel', 'cabo espichel', 'pedra da mua', 'lagosteiros', 'setubal', 'portugal', 'sauropod herd', 'jurassic', 'cretaceous'],
     }),
     trackway({
@@ -440,6 +483,9 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'Probably about 160 to 150 million years ago' },
         { label: 'Found', value: '1979' },
         { label: 'Named', value: 'Breviparopus taghbaloutensis, Jean-Michel Dutuit and Ahmed Ouazzou, 1980' },
+      ],
+      trackmakers: [
+        { id: 'sauropodomorpha', certainty: 'known', note: 'A large sauropod of unknown kind.' },
       ],
       keywords: ['iouaridene', 'demnate', 'breviparopus', 'morocco', 'atlas', 'sauropod', 'jurassic'],
     }),
@@ -470,6 +516,10 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 80 million years ago' },
         { label: 'Track type', value: 'Haenamichnus uhangriensis (pterosaur)' },
       ],
+      trackmakers: [
+        { id: 'azhdarchidae', certainty: 'likely', note: 'The giant Haenamichnus prints fit a large azhdarchid pterosaur.' },
+        { id: 'hadrosauridae', certainty: 'possible', note: 'Many of the dinosaur tracks are from large ornithopods, probably hadrosaurs.' },
+      ],
       keywords: ['uhangri', 'haenam', 'korea', 'cretaceous', 'pterosaur tracks', 'haenamichnus', 'azhdarchid'],
     }),
     trackway({
@@ -483,6 +533,11 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 70 million years ago' },
         { label: 'Rocks', value: 'Cantwell Formation' },
       ],
+      trackmakers: [
+        { id: 'ugrunaaluk-kuukpikensis', certainty: 'possible', note: 'A hadrosaur from northern Alaska at about this time; the tracks themselves cannot be matched to a species.' },
+        { id: 'pachyrhinosaurus-perotorum', certainty: 'possible', note: 'A horned dinosaur from northern Alaska at about this time, a candidate for the ceratopsian tracks.' },
+        { id: 'therizinosauria', certainty: 'likely', note: 'Some tracks are from therizinosaurs, though no bones of them are known from Alaska.' },
+      ],
       keywords: ['denali', 'alaska', 'cantwell', 'cretaceous', 'hadrosaur', 'polar dinosaurs'],
     }),
     trackway({
@@ -495,6 +550,10 @@ export const TRACKWAYS_2: DataSet = {
       facts: [
         { label: 'Laid', value: 'About 67 million years ago' },
         { label: 'Trackmakers', value: 'Titanosaurs, species unknown' },
+      ],
+      trackmakers: [
+        { id: 'titanosauria', certainty: 'likely', note: 'Wide-gauge trackways typical of titanosaurs.' },
+        { id: 'ampelosaurus-atacis', certainty: 'possible', note: 'A titanosaur from just across the Pyrenees in France, a few million years older.' },
       ],
       keywords: ['fumanya', 'catalonia', 'pyrenees', 'spain', 'cretaceous', 'titanosaur'],
     }),
@@ -512,6 +571,9 @@ export const TRACKWAYS_2: DataSet = {
         { label: 'Laid', value: 'About 6.05 million years ago (2021 estimate); others argue about 3 million' },
         { label: 'Found', value: 'Gerard Gierliński, 2002; described 2017' },
         { label: 'Trackmaker', value: 'Unknown; hominin status disputed' },
+      ],
+      trackmakers: [
+        { id: 'hominidae', certainty: 'possible', note: 'The prints were described as from an early human relative or another ape (contested).' },
       ],
       keywords: ['trachilos', 'crete', 'greece', 'miocene', 'hominin', 'disputed'],
     }),

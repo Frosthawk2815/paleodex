@@ -18,6 +18,9 @@ export const TRACKWAYS: DataSet = {
         { label: 'Found', value: 'Described by Grzegorz Niedźwiedzki and colleagues, 2010' },
         { label: 'Trackmaker', value: 'Unknown early tetrapods' },
       ],
+      trackmakers: [
+        { id: 'tetrapodomorpha', certainty: 'likely', note: 'Made by an early four-legged animal; no bones of one this old are known, so only the group can be named.' },
+      ],
       keywords: ['zachelmie', 'poland', 'devonian', 'tetrapod', 'oldest footprints'],
     }),
     trackway({
@@ -30,6 +33,9 @@ export const TRACKWAYS: DataSet = {
       facts: [
         { label: 'Laid', value: 'About 150 million years ago' },
         { label: 'Trackmaker', value: 'A large sauropod, species unknown' },
+      ],
+      trackmakers: [
+        { id: 'sauropodomorpha', certainty: 'likely', note: 'A large sauropod; no bones are found with the tracks.' },
       ],
       keywords: ['plagne', 'france', 'jura', 'jurassic', 'sauropod', 'longest trackway'],
     }),
@@ -45,6 +51,12 @@ export const TRACKWAYS: DataSet = {
         { label: 'Laid', value: 'About 140 to 127 million years ago' },
         { label: 'Largest print', value: 'About 1.7 m long (sauropod)' },
         { label: 'Trackmakers', value: 'Sauropods, theropods, ornithopods and armoured dinosaurs; species unknown' },
+      ],
+      trackmakers: [
+        { id: 'sauropodomorpha', certainty: 'likely', note: 'Several kinds of sauropod, including the maker of the largest known footprint.' },
+        { id: 'theropoda', certainty: 'likely', note: 'Theropod tracks, species unknown.' },
+        { id: 'iguanodontia', certainty: 'likely', note: 'Ornithopod tracks, species unknown.' },
+        { id: 'stegosauria', certainty: 'possible', note: 'Some tracks are thought to be from stegosaurs, the only sign of them in Australia.' },
       ],
       keywords: ['walmadany', 'broome', 'dampier', 'western australia', 'cretaceous', 'largest footprint', 'goolarabooloo'],
     }),
@@ -95,6 +107,11 @@ export const TRACKWAYS: DataSet = {
         { label: 'Laid', value: 'About 68 million years ago' },
         { label: 'Rocks', value: 'El Molino Formation limestone' },
         { label: 'Trackmakers', value: 'Titanosaurs, theropods and ankylosaurs; species unknown' },
+      ],
+      trackmakers: [
+        { id: 'titanosauria', certainty: 'likely', note: 'Titanosaurs were the only sauropods left at this time.' },
+        { id: 'ankylosauria', certainty: 'likely', note: 'Armoured dinosaur tracks, species unknown.' },
+        { id: 'abelisauridae', certainty: 'possible', note: 'Abelisaurs were the main large theropods in South America at this time.' },
       ],
       keywords: ['cal orcko', 'sucre', 'bolivia', 'cretaceous', 'dinosaur wall'],
     }),

@@ -98,14 +98,29 @@ export function EventInfo({ event: eventEn, timeMa, onBack, onPrevious, previous
           <View style={info.list}>
             {event.trackmakers.map((tm) => {
               const s = speciesById(tm.id);
-              return s ? (
+              // A group (e.g. titanosaurs) when no one species can be pinned down.
+              const c = s ? undefined : cladeById(tm.id);
+              if (!s && !c) return null;
+              return (
                 <View key={tm.id}>
-                  <SpeciesRow species={s} onPress={() => onOpenSpecies(tm.id)} />
+                  {s ? (
+                    <SpeciesRow species={s} onPress={() => onOpenSpecies(tm.id)} />
+                  ) : (
+                    <View style={info.chips}>
+                      <Pressable
+                        onPress={() => onOpenClade(c!.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('All {group}', { group: c!.common.toLowerCase() })}
+                        style={({ pressed }) => [info.chip, pressed && info.pressed]}>
+                        <Text style={info.chipText}>{c!.common} ›</Text>
+                      </Pressable>
+                    </View>
+                  )}
                   <Text style={[info.rowNote, styles.trackNote]}>
                     {t(CERTAINTY[tm.certainty])}. {u(tm.note)}
                   </Text>
                 </View>
-              ) : null;
+              );
             })}
           </View>
         </>
