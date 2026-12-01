@@ -8,6 +8,7 @@ export const CAUSE_COLORS: Record<Cause, string> = {
   anoxia: '#7FD1C7',
   volcano: '#FF7043',
   asteroid: '#FFB347',
+  oxygen: '#8EC5FF',
 };
 
 // One axis of a snowflake (a line with a V at each end), rotated by `deg` about the centre.
@@ -56,6 +57,14 @@ export function ExtinctionIcon({ cause, size = 14 }: { cause: Cause; size?: numb
           <Path d="M9 10 L15 10 L13.5 13 L10.5 13 Z" fill={c} />
           <Circle cx={10} cy={6} r={2.4} fill={c} />
           <Circle cx={14.5} cy={4} r={2} fill={c} opacity={0.8} />
+        </G>
+      )}
+      {cause === 'oxygen' && (
+        <G>
+          <SvgText x={10} y={18} fontSize={13} fontWeight="700" fill={c} textAnchor="middle">
+            O₂
+          </SvgText>
+          <Path d="M19 20 L19 5 M15 9 L19 4 L23 9" stroke={c} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </G>
       )}
       {cause === 'asteroid' && (

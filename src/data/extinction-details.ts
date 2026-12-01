@@ -15,6 +15,24 @@ export type ExtinctionDetail = {
 };
 
 export const EXTINCTION_DETAILS: Record<string, ExtinctionDetail> = {
+  'great-oxygenation': {
+    loss: 'Unknown: the life of the time was microbial and left few fossils (contested)',
+    summary: [
+      'Cyanobacteria, microbes that make oxygen by photosynthesis, had been releasing it for hundreds of millions of years, but it was soaked up by iron, sulphur and methane. From about 2.46 to 2.43 billion years ago it began to build up in the air for the first time. Before this, oxygen was about 0.001% of today’s level; afterwards it stayed somewhere between under 1% and about 10% for most of the next 2 billion years.',
+      'Free oxygen is poisonous to many microbes that evolved without it, so the event may have wiped out much of the mostly anaerobic life of the time; it is sometimes called the Oxygen Catastrophe. Because that life was microscopic and its fossils are so old, how many died is not known, and it is not counted among the Big Five. Sulphur chemistry suggests the living world shrank by more than 80% near its end, about 2.06 billion years ago.',
+      'Oxygen also destroyed methane, a powerful greenhouse gas, helping plunge Earth into the Huronian glaciation. In the longer run it made the ozone layer and opened the way for oxygen-breathing life: a microbe that took in an oxygen-using bacterium, which became the mitochondrion, may have given rise to eukaryotes, the cells of all plants, fungi and animals.',
+    ],
+    lost: [{ name: 'Anaerobic microbes', note: 'Mostly archaea and bacteria that could not live with oxygen; many retreated to oxygen-free mud, deep water and rock.' }],
+    survived: [
+      { name: 'Cyanobacteria', note: 'The oxygen makers, ancestors of the chloroplasts in plants.' },
+      { name: 'Oxygen-tolerant microbes', note: 'Including those whose descendants became eukaryotes.' },
+    ],
+    facts: [
+      { label: 'When', value: 'Began about 2.46 to 2.43 billion years ago, ended about 2.06 billion years ago' },
+      { label: 'Cause', value: 'Oxygen from cyanobacteria building up in the air' },
+      { label: 'Big Five?', value: 'No' },
+    ],
+  },
   'end-cambrian': {
     loss: 'Not well measured: several waves that hit trilobites hardest',
     summary: [

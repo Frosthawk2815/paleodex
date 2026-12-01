@@ -1,6 +1,6 @@
 import { IMPACT_MA } from '@/lib/impact';
 
-export type Cause = 'sun' | 'ice' | 'anoxia' | 'volcano' | 'asteroid';
+export type Cause = 'sun' | 'ice' | 'anoxia' | 'volcano' | 'asteroid' | 'oxygen';
 
 // A place on the globe tied to an event: a present-day position and the plate that carries it.
 export type Site = { name: string; lon: number; lat: number; plate: number; zoom: number };
@@ -18,9 +18,19 @@ export type Extinction = {
   site?: Site;
 };
 
-// The Big Five mass extinctions (the Late Devonian as its two pulses), plus the end-Cambrian.
-// Ages are the ICS boundaries the events mark.
+// The Big Five mass extinctions (the Late Devonian as its two pulses), plus the end-Cambrian and
+// the Great Oxygenation Event. Ages are the ICS boundaries the events mark; the Great Oxygenation
+// Event, which marks no boundary, is placed at its onset.
 export const EXTINCTIONS: Extinction[] = [
+  {
+    id: 'great-oxygenation',
+    name: 'Great Oxygenation Event',
+    short: 'GOE',
+    ma: 2430,
+    cause: 'oxygen',
+    causeText: 'oxygen building up in the air (the losses are debated)',
+    bigFive: false,
+  },
   {
     id: 'end-cambrian',
     name: 'End-Cambrian extinctions',
@@ -92,6 +102,9 @@ export const EXTINCTIONS: Extinction[] = [
 
 // How far before each boundary the timeline lands, and the header shows the event.
 export const EVENT_LEAD_MA = 0.3;
+
+// Bone War cards only for extinctions of animals (from the Cambrian on).
+export const hasCard = (e: Extinction) => e.ma < 540;
 const WINDOW_MA = 0.6;
 
 // The extinction whose boundary `timeMa` is just before, if any.

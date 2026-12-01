@@ -7,7 +7,7 @@
 
 import { SPECIES, type Species } from '@/data/life';
 import { LATE_PLEISTOCENE, type Stats, extinctionOf, statsOf } from '@/lib/cards';
-import { EXTINCTIONS, type Extinction } from '@/lib/extinctions';
+import { EXTINCTIONS, type Extinction, hasCard } from '@/lib/extinctions';
 import type { PageRef, Profile } from '@/lib/profile';
 
 export const DECK_SIZE = 30;
@@ -52,7 +52,7 @@ export const extinctionPagesOf = (cardId: string) => (cardId === LATE_DEVONIAN ?
 // Whether an extinction card wipes out an animal lost in `speciesExtinction`.
 export const extinctionHits = (cardId: string, speciesExtinction: string | null) => !!speciesExtinction && extinctionPagesOf(cardId).includes(speciesExtinction);
 // Every extinction card's key.
-export const EXTINCTION_CARD_KEYS = [...new Set(EXTINCTIONS.map((e) => `extinction:${extinctionCardId(e.id)}`))];
+export const EXTINCTION_CARD_KEYS = [...new Set(EXTINCTIONS.filter(hasCard).map((e) => `extinction:${extinctionCardId(e.id)}`))];
 // Older saves kept the two pulses as separate cards.
 export const normalCardKey = (key: string) => (key.startsWith('extinction:') ? `extinction:${extinctionCardId(key.slice(11))}` : key);
 
@@ -90,7 +90,7 @@ export function cardFor(key: string, stars: number): Card | null {
     return { key, kind, id, stars, species, stats: statsOf(id), extinction: extinctionOf(id) };
   }
   if (kind === 'extinction') {
-    const event = id === LATE_DEVONIAN ? LATE_DEVONIAN_EVENT : LATE_DEVONIAN_PULSES.includes(id) ? undefined : EXTINCTIONS.find((e) => e.id === id);
+    const event = id === LATE_DEVONIAN ? LATE_DEVONIAN_EVENT : LATE_DEVONIAN_PULSES.includes(id) ? undefined : EXTINCTIONS.find((e) => e.id === id && hasCard(e));
     return event ? { key, kind, id, stars, event } : null;
   }
   return null;
