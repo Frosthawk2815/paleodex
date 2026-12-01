@@ -364,6 +364,86 @@ export const TRACKWAYS_2: DataSet = {
       keywords: ['philmont', 'tyrannosauripus', 'tyrannosaurus', 't rex footprint', 'new mexico', 'cretaceous'],
     }),
     trackway({
+      id: 'holyoke-footprints', title: 'Dinosaur Footprints Reservation', short: 'Holyoke',
+      dateText: 'About 200 million years ago (Early Jurassic)', placeText: 'Holyoke, Massachusetts, USA',
+      lon: -72.62, lat: 42.24, plate: 101, fromMa: 201.4, toMa: 199.5, jumpMa: 200.5,
+      summary: [
+        'Hundreds of three-toed footprints on a sandstone slab by the Connecticut River, made by as many as four kinds of two-legged dinosaur on the shore of a lake. Tracks from this valley were the first dinosaur footprints found in North America, at first thought to be from giant birds, and those here were among the first described scientifically, in 1836, by Edward Hitchcock.',
+        'Many trackways run side by side in the same direction, among the first evidence used to argue that dinosaurs travelled in groups.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'About 200 million years ago' },
+        { label: 'Described', value: 'Edward Hitchcock, 1836' },
+        { label: 'Rocks', value: 'East Berlin Formation' },
+      ],
+      trackmakers: [
+        { id: 'dilophosaurus-wetherilli', certainty: 'possible', note: 'The large Eubrontes tracks are usually put down to a theropod like Dilophosaurus, though no bones of it are found with them and a few researchers suggest a plant-eating sauropodomorph instead.' },
+      ],
+      keywords: ['holyoke', 'mount tom', 'dinosaur footprints reservation', 'hitchcock', 'connecticut valley', 'massachusetts', 'eubrontes', 'jurassic'],
+    }),
+    trackway({
+      id: 'riker-hill', title: 'Riker Hill Fossil Site', short: 'Riker Hill',
+      dateText: 'About 200 million years ago (Early Jurassic)', placeText: 'Roseland, New Jersey, USA',
+      lon: -74.31, lat: 40.8, plate: 101, fromMa: 201.4, toMa: 199.5, jumpMa: 200.5,
+      summary: [
+        'An old stone quarry where tracks turned up in 1968. Fourteen-year-old Paul Olsen and his friend Tony Lessa dug out more than a thousand dinosaur, reptile and insect tracks, and to save the site from building work they sent a cast of a big Eubrontes footprint to President Richard Nixon. Part of the quarry was saved as a park and became a National Natural Landmark in 1971. Olsen grew up to be a leading palaeontologist.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'About 200 million years ago' },
+        { label: 'Found', value: 'Quarrying, 1968' },
+        { label: 'Protected', value: 'National Natural Landmark, 1971' },
+      ],
+      trackmakers: [
+        { id: 'dilophosaurus-wetherilli', certainty: 'possible', note: 'The large Eubrontes tracks are usually put down to a theropod like Dilophosaurus, though no bones of it are found with them and a few researchers suggest a plant-eating sauropodomorph instead.' },
+      ],
+      keywords: ['riker hill', 'roseland', 'walter kidde', 'paul olsen', 'nixon', 'new jersey', 'eubrontes', 'jurassic'],
+    }),
+    trackway({
+      id: 'red-fleet', title: 'Red Fleet dinosaur tracks', short: 'Red Fleet',
+      dateText: 'About 190 million years ago (Early Jurassic)', placeText: 'Red Fleet State Park, near Vernal, Utah, USA',
+      lon: -109.43, lat: 40.59, plate: 101, fromMa: 193, toMa: 185, jumpMa: 190,
+      summary: [
+        'Hundreds of three-toed footprints on sandstone ledges at the edge of a reservoir, made among the dunes of a great sandy desert. The biggest prints are thought to be from a Dilophosaurus-like theropod.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'About 190 million years ago' },
+        { label: 'Rocks', value: 'Navajo (Nugget) Sandstone' },
+      ],
+      trackmakers: [
+        { id: 'dilophosaurus-wetherilli', certainty: 'possible', note: 'Its large Eubrontes tracks match a theropod of its size; no bones are found here.' },
+      ],
+      keywords: ['red fleet', 'vernal', 'utah', 'navajo sandstone', 'nugget', 'eubrontes', 'jurassic'],
+    }),
+    trackway({
+      id: 'cape-espichel', title: 'Cape Espichel trackways', short: 'Espichel',
+      dateText: 'About 150 million years ago (Late Jurassic) and about 130 million years ago (Early Cretaceous)', placeText: 'Lagosteiros Bay, Cape Espichel, Setúbal, Portugal',
+      lon: -9.21, lat: 38.43, plate: 304, fromMa: 151, toMa: 145, jumpMa: 148,
+      summary: [
+        'Dinosaur trackways on rock layers tilted up into sea cliffs. At Pedra da Mua, a herd of seven small sauropods walked side by side, the first sign of sauropod herds found in Europe. Across the bay, the Lagosteiros cliffs hold the first Early Cretaceous dinosaur tracks found in Portugal.',
+        'Local legend said the giant prints were left by the mule of the Virgin Mary as she rode up the cliff from the sea, and a small shrine stands above them.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'About 150 million years ago (Pedra da Mua)' },
+        { label: 'Rocks', value: 'Espichel Formation' },
+        { label: 'Protected', value: 'Pedra da Mua and Lagosteiros Natural Monuments' },
+      ],
+      keywords: ['cape espichel', 'cabo espichel', 'pedra da mua', 'lagosteiros', 'setubal', 'portugal', 'sauropod herd', 'jurassic', 'cretaceous'],
+    }),
+    trackway({
+      id: 'iouaridene', title: 'Iouaridène sauropod trackway', short: 'Iouaridène',
+      dateText: 'Probably Late Jurassic, about 160 to 150 million years ago (debated)', placeText: 'Near Demnate, High Atlas, Morocco',
+      lon: -6.9, lat: 31.74, plate: 714, fromMa: 161, toMa: 150, jumpMa: 155,
+      summary: [
+        'A sauropod trackway about 90 m long, found in 1979 and named Breviparopus. The animal that made it was once claimed to be one of the largest dinosaurs of all, but its size is much debated and it was probably smaller. Its maker is unknown: it may have been a brachiosaur, titanosaur or diplodocid, but not Atlasaurus, whose feet do not match.',
+      ],
+      facts: [
+        { label: 'Laid', value: 'Probably about 160 to 150 million years ago' },
+        { label: 'Found', value: '1979' },
+        { label: 'Named', value: 'Breviparopus taghbaloutensis, Jean-Michel Dutuit and Ahmed Ouazzou, 1980' },
+      ],
+      keywords: ['iouaridene', 'demnate', 'breviparopus', 'morocco', 'atlas', 'sauropod', 'jurassic'],
+    }),
+    trackway({
       id: 'el-chocon-tracks', title: 'Villa El Chocón tracks', short: 'El Chocón tracks',
       dateText: 'About 97 million years ago (Late Cretaceous, Cenomanian)', placeText: 'Shore of Lake Ezequiel Ramos Mexía, Neuquén, Argentina',
       lon: -68.75, lat: -39.27, plate: 291, fromMa: 99, toMa: 95, jumpMa: 97,
