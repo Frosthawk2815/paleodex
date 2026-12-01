@@ -11,6 +11,7 @@
 import paleoData from '@/data/globe/paleogeography.json';
 import seaLevelData from '@/data/globe/sealevel.json';
 import biomeData from '@/data/globe/biomes.json';
+import deepData from '@/data/globe/deep-continents.json';
 import { DEG, plateRotation, type Quat, rotate } from '@/lib/plates';
 
 export const QUATERNARY_MA = 2.58;
@@ -163,7 +164,51 @@ export type Geography = {
   biomes?: Biomes;
   // Set during the Snowball Earth glaciations, when ice reached the equator.
   snowball?: boolean;
+  // Before 540 million years ago: 'model' while the continents come from the Merdith et al. (2021)
+  // plate model (to 1 billion years ago), 'illustration' when they can't be placed at all.
+  deep?: 'model' | 'illustration';
+  // In an illustration: the newborn Earth (molten), or a world of water with scattered crust.
+  stage?: 'molten' | 'water';
+  // Ice caps reaching this far from each pole, in degrees (the Huronian glaciation, contested).
+  polarIce?: number;
 };
+
+// Continents 1000 to 540 million years ago from the Merdith et al. (2021) plate model (CC BY 4.0),
+// one frame every 10 million years, already in the positions of their time (plate 0, not rotated).
+const DEEP = deepData as unknown as { frames: { age: number; land: Layer }[] };
+export const PLATE_MODEL_LIMIT_MA = 1000;
+
+// Before 1 billion years ago there is no map: an illustration of scattered crust, more of it as
+// the continents grew. Blobs are [lon, lat, radius in degrees].
+const CRATONS: [number, number, number][] = [
+  [20, 10, 9], [-60, -20, 11], [110, 35, 8], [150, -25, 10], [-100, 45, 12], [60, -45, 7], [-20, 55, 8], [80, 0, 6], [-150, 5, 7], [0, -30, 9],
+];
+function blob([lon, lat, r]: [number, number, number], seed: number): Polygon {
+  const ring: Ring = [];
+  for (let k = 0; k < 24; k++) {
+    const a = (-k / 24) * 2 * Math.PI;
+    const rr = r * (0.75 + 0.35 * Math.abs(Math.sin(seed * 1.7 + k * 1.3)));
+    ring.push([lon + (rr * Math.cos(a)) / Math.max(0.3, Math.cos((lat * Math.PI) / 180)), lat + rr * Math.sin(a)]);
+  }
+  ring.push(ring[0]!);
+  return [ring];
+}
+// How many crustal blocks to draw: the oldest rocks are rare, and crust grew through the Archean.
+const cratonCount = (timeMa: number) => (timeMa > 4031 ? 1 : timeMa > 3600 ? 3 : timeMa > 3200 ? 5 : timeMa > 2800 ? 7 : timeMa > 2500 ? 9 : CRATONS.length);
+const HURONIAN: [number, number] = [2450, 2220];
+
+function deepGeographyAt(timeMa: number): Geography {
+  if (timeMa <= PLATE_MODEL_LIMIT_MA + 5) {
+    let best = DEEP.frames[0]!;
+    for (const f of DEEP.frames) if (Math.abs(f.age - timeMa) < Math.abs(best.age - timeMa)) best = f;
+    return { land: reconstruct(best.land, timeMa, new Map()), shelf: [], deep: 'model', snowball: isSnowball(timeMa) };
+  }
+  // The Moon-forming impact and the magma ocean after it; liquid water by about 4.4 billion years ago.
+  if (timeMa > 4400) return { land: [], shelf: [], deep: 'illustration', stage: 'molten' };
+  const land = CRATONS.slice(0, cratonCount(timeMa)).map((c, i) => blob(c, i + 1));
+  const huronian = timeMa <= HURONIAN[0] && timeMa >= HURONIAN[1];
+  return { land, shelf: [], deep: 'illustration', stage: 'water', polarIce: huronian ? 45 : undefined };
+}
 
 // Snowball Earth glaciations (million years ago): Sturtian and Marinoan (Rooney et al. 2015).
 const SNOWBALLS: [number, number][] = [
@@ -214,6 +259,7 @@ export function geographyAt(timeMa: number): Geography {
     const step = DATA.quaternary.find((s) => seaLevel >= s.minSeaLevel) ?? DATA.quaternary[DATA.quaternary.length - 1];
     return { land: reconstruct(step.land, timeMa, cache), shelf: reconstruct(step.shelf, timeMa, cache), seaLevel, biomes: biomesAt(timeMa, cache, seaLevel) };
   }
+  if (timeMa > DATA.slices[DATA.slices.length - 1]!.age) return deepGeographyAt(timeMa);
   let slice = DATA.slices[0];
   for (const s of DATA.slices) if (Math.abs(s.age - timeMa) < Math.abs(slice.age - timeMa)) slice = s;
   return { land: reconstruct(slice.land, timeMa, cache), shelf: reconstruct(slice.shelf, timeMa, cache), mapAge: slice.age, biomes: biomesAt(timeMa, cache), snowball: isSnowball(timeMa) };

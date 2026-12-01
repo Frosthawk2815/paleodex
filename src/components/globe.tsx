@@ -1,4 +1,4 @@
-import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
+import { geoCircle, geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PanResponder, Platform, Pressable, type HostInstance, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, Line, LinearGradient, Path, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
@@ -369,7 +369,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
 
   // Unique per globe, so two globes on one web page don't share a clip.
   const clipId = `land${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const { land, shelf, forest, desert, ice, sheet, grid, rangeD, projection } = useMemo(() => {
+  const { land, shelf, forest, desert, ice, sheet, polar, grid, rangeD, projection } = useMemo(() => {
     const p = geoOrthographic()
       .scale(earthR)
       .translate([ex, ey])
@@ -388,6 +388,10 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
       desert: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.desert }) ?? '') : '',
       ice: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.ice }) ?? '') : '',
       sheet: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.sheet }) ?? '') : '',
+      // Ice caps of the Huronian glaciation (an illustration: the continents are unknown).
+      polar: geo.polarIce
+        ? [90, -90].map((lat) => path(geoCircle().center([0, lat]).radius(geo.polarIce!)()) ?? '').join(' ')
+        : '',
       grid: earthR > 40 ? (path(GRATICULE) ?? '') : '',
       rangeD: phase ? (path({ type: 'MultiPolygon', coordinates: phasePolygons(phase) }) ?? '') : '',
       projection: p,
@@ -422,7 +426,18 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   const scale = zoom > 1.5 ? t('About {n} km across', { n: fmtKm(Number(kmAcross.toPrecision(2))) }) : '';
   const readout = moonOnScreen
     ? t('Earth–Moon: {n} km (today {today} km)', { n: fmtKm(moonKm), today: fmtKm(MOON_DISTANCE_TODAY_KM) })
-    : [seaLevel, scale].filter(Boolean).join(' · ');
+    : [
+        geo.deep === 'model'
+          ? t('Continents from a plate model · outlines only')
+          : geo.deep === 'illustration'
+            ? geo.stage === 'molten'
+              ? t('Illustration · a molten young Earth')
+              : t('Illustration · where the continents were is unknown')
+            : seaLevel,
+        scale,
+      ]
+        .filter(Boolean)
+        .join(' · ');
   const enlarged = moonOnScreen && rPx < MIN_EARTH_PX * 1.5;
 
   // Label the place tied to the current extinction (other than the asteroid, which is drawn).
@@ -552,6 +567,11 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
             <ClipPath id={clipId}>
               <Path d={land} />
             </ClipPath>
+            <RadialGradient id="magma" cx="40%" cy="35%" r="70%">
+              <Stop offset="0" stopColor="#FFB347" />
+              <Stop offset="0.5" stopColor="#E2481E" />
+              <Stop offset="1" stopColor="#5A1208" />
+            </RadialGradient>
             <RadialGradient id="ocean" cx="40%" cy="35%" r="70%">
               <Stop offset="0" stopColor="#3A7CA5" />
               <Stop offset="1" stopColor="#0B2A45" />
@@ -602,7 +622,21 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
           {grid !== '' && <Path d={grid} stroke="#FFFFFF" strokeOpacity={0.08} strokeWidth={0.6} fill="none" />}
           {/* Outlines in the fill colour hide hairline gaps between neighbouring plate fragments. */}
           <Path d={shelf} fill="#2F6F9A" stroke="#2F6F9A" strokeWidth={zoom > 2 ? 2 : 0.8} strokeLinejoin="round" />
-          <Path d={land} fill="#9DBF7A" stroke="#9DBF7A" strokeWidth={zoom > 2 ? 2.5 : 0.8} strokeLinejoin="round" />
+          {geo.stage === 'molten' && <Circle cx={ex} cy={ey} r={earthR} fill="url(#magma)" />}
+          {/* Before 540 million years ago: bare rock (no land plants yet), dashed where only an illustration. */}
+          {geo.deep ? (
+            <Path
+              d={land}
+              fill="#B5A487"
+              stroke={geo.deep === 'illustration' ? '#F3E9D2' : '#B5A487'}
+              strokeWidth={geo.deep === 'illustration' ? 1.2 : zoom > 2 ? 2.5 : 0.8}
+              strokeDasharray={geo.deep === 'illustration' ? '4 3' : undefined}
+              strokeLinejoin="round"
+            />
+          ) : (
+            <Path d={land} fill="#9DBF7A" stroke="#9DBF7A" strokeWidth={zoom > 2 ? 2.5 : 0.8} strokeLinejoin="round" />
+          )}
+          {polar !== '' && <Path d={polar} fill="#F3F6F8" fillOpacity={0.85} />}
           {/* Land cover, kept inside the coastline: thick forest, desert, then ice on top. */}
           {(forest !== '' || desert !== '' || ice !== '') && (
             <G clipPath={`url(#${clipId})`}>

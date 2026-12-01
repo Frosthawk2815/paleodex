@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useProfileStyles } from '@/components/profile-ui';
-import { PERIODS } from '@/data/periods';
+import { PHANEROZOIC_PERIODS as PERIODS } from '@/data/periods';
 import { usePalette } from '@/hooks/use-palette';
 import { cladeById } from '@/lib/life';
 import { type Category, categoryKey, DIFFICULTIES, type Difficulty, LIVING_GROUPS, QUIZ_GROUPS } from '@/lib/quiz';

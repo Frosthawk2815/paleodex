@@ -43,7 +43,7 @@ export function PeriodInfo({ period: periodEn, onBack, onPrevious, previousLabel
         accessibilityRole="button"
         accessibilityHint={t('Shows the middle of the {period} on the globe', { period: t(period.name) })}
         style={({ pressed }) => [styles.banner, { backgroundColor: period.color }, pressed && { opacity: 0.85 }]}>
-        <Text style={[styles.era, { color: onColor }, paperFont(palette, 'heading')]}>{t('{era} Era', { era: t(period.era) })}</Text>
+        <Text style={[styles.era, { color: onColor }, paperFont(palette, 'heading')]}>{period.kicker ? t(period.kicker) : t('{era} Era', { era: t(period.era) })}</Text>
         <Text style={[styles.name, { color: onColor }, paperFont(palette, 'heading')]} accessibilityRole="header">
           {t(period.name)}
         </Text>
@@ -56,6 +56,13 @@ export function PeriodInfo({ period: periodEn, onBack, onPrevious, previousLabel
       </View>
 
       <Text style={[styles.body, { color: palette.text }, paperFont(palette, 'body')]}>{period.summary}</Text>
+
+      {period.mapNote && (
+        <View style={[styles.mapNote, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <Text style={[styles.mapNoteTitle, { color: palette.text }, paperFont(palette, 'bold')]}>{t('About the globe for this time')}</Text>
+          <Text style={[styles.body, { color: palette.text }, paperFont(palette, 'body')]}>{period.mapNote}</Text>
+        </View>
+      )}
 
       <SeriesTimeline period={period} onSpan={onSpan} />
 
@@ -104,6 +111,16 @@ function NavButton({ label, align, onPress }: { label: string; align: 'left' | '
 }
 
 const styles = StyleSheet.create({
+  mapNote: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+    padding: 12,
+    gap: 4,
+  },
+  mapNoteTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
   center: {
     flex: 1,
     alignItems: 'center',

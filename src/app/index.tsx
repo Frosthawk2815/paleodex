@@ -28,7 +28,7 @@ import { usePalette } from '@/hooks/use-palette';
 import { type SearchResult, SearchPanel } from '@/components/search-panel';
 import { TimeBar, type TimeBarHandle } from '@/components/time-bar';
 import { EVENTS, type HistoryEvent } from '@/data/events';
-import { getPeriod, PERIODS } from '@/data/periods';
+import { getPeriod, periodHeading, PERIODS } from '@/data/periods';
 import { EXTINCTIONS, extinctionAt } from '@/lib/extinctions';
 import { cladeEra, type Era, eventEra, speciesEra } from '@/lib/era';
 import { cladeById, formationById, pastPointIndex, speciesById } from '@/lib/life';
@@ -373,7 +373,7 @@ export default function GlobeScreen() {
               {localTime(timeLabel(timeMa), t)}
             </Text>
             <Text style={styles.context} numberOfLines={1}>
-              {period ? `${t('{era} Era', { era: t(period.era) })} · ${t(period.name)}` : ''}
+              {period ? periodHeading(period, t) : ''}
             </Text>
             <Text style={styles.subContext} numberOfLines={1}>
               {[series?.name, stage?.name].filter(Boolean).join(' · ')}

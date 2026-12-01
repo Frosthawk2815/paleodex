@@ -1,7 +1,7 @@
 // Ages come from the ICS International Chronostratigraphic Chart (version 2026-06).
 // "Ma" means millions of years ago. Colours are the official ICS chart colours.
 
-export type Era = 'Paleozoic' | 'Mesozoic' | 'Cenozoic';
+export type Era = 'Hadean' | 'Archean' | 'Paleoproterozoic' | 'Mesoproterozoic' | 'Neoproterozoic' | 'Paleozoic' | 'Mesozoic' | 'Cenozoic';
 
 export type Period = {
   id: string;
@@ -14,16 +14,318 @@ export type Period = {
   summary: string;
   highlights: string[];
   ending: string;
+  // Shown above the name instead of "{era} Era", e.g. "Archean Eon · Eoarchean Era".
+  kicker?: string;
+  // A note on how far the globe's map can be trusted for this time.
+  mapNote?: string;
 };
 
 // Era colours are the official ICS chart colours.
+// The Precambrian is shown with its eons and eras as the era row: the Hadean and Archean eons, then
+// the three eras of the Proterozoic Eon. The Hadean has no subdivisions, and the four Archean eras
+// stand in the period row.
 export const ERAS: { name: Era; color: string }[] = [
+  { name: 'Hadean', color: '#AE027E' },
+  { name: 'Archean', color: '#F0047F' },
+  { name: 'Paleoproterozoic', color: '#F74370' },
+  { name: 'Mesoproterozoic', color: '#FDB462' },
+  { name: 'Neoproterozoic', color: '#FEB342' },
   { name: 'Paleozoic', color: '#99C08D' },
   { name: 'Mesozoic', color: '#67C5CA' },
   { name: 'Cenozoic', color: '#F2F91D' },
 ];
 
 export const PERIODS: Period[] = [
+  {
+    id: 'hadean',
+    name: 'Hadean',
+    era: 'Hadean',
+    startMa: 4567.3,
+    endMa: 4031,
+    color: '#AE027E',
+    kicker: 'Hadean Eon',
+    tagline: 'The newborn Earth',
+    summary:
+      'Earth formed from the dust and rock circling the young Sun about 4.57 billion years ago. Early on, a collision with a Mars-sized body is thought to have made the Moon and left the surface molten. Almost no rock survives from this eon, and what we know comes mostly from tiny zircon crystals.',
+    highlights: [
+      'A giant impact early in the eon is thought to have formed the Moon (the giant-impact hypothesis)',
+      'Zircon crystals from the Jack Hills of Western Australia, up to about 4.4 billion years old, are the oldest known pieces of Earth; their chemistry suggests liquid water and some continental crust already existed',
+      'Carbon inside a 4.1-billion-year-old Jack Hills zircon has been put forward as a trace of life (contested)',
+      'Volcanic gases and impacts built an atmosphere of nitrogen and carbon dioxide, with no free oxygen',
+    ],
+    ending: 'By convention the Hadean ends 4,031 million years ago, the age of the Acasta Gneiss in northern Canada, the oldest dated rock formation.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'eoarchean',
+    name: 'Eoarchean',
+    era: 'Archean',
+    startMa: 4031,
+    endMa: 3600,
+    color: '#DA037F',
+    kicker: 'Archean Eon · Eoarchean Era',
+    tagline: 'The dawn of the rock record',
+    summary:
+      'The first era from which whole rock formations survive. The air had no oxygen and the surface pressure may have been far higher than today. The oldest claimed traces of life come from rocks of this age, but none is accepted by all scientists.',
+    highlights: [
+      'The Acasta Gneiss of northern Canada, about 4.03 billion years old, is the oldest dated rock formation',
+      'The Isua Greenstone Belt of south-west Greenland, about 3.8 to 3.7 billion years old, holds graphite that may come from life and possible 3.7-billion-year-old stromatolites (both contested)',
+      'Tube-like structures in the Nuvvuagittuq Belt of Quebec have been described as microfossils at least 3.77 billion years old (contested)',
+    ],
+    ending: 'The era ends by convention 3,600 million years ago.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'paleoarchean',
+    name: 'Paleoarchean',
+    era: 'Archean',
+    startMa: 3600,
+    endMa: 3200,
+    color: '#F4449F',
+    kicker: 'Archean Eon · Paleoarchean Era',
+    tagline: 'The first definite life',
+    summary:
+      'The earliest evidence of life accepted by most scientists comes from this era: microbial mats and the mounds they built, called stromatolites, in the Pilbara of Western Australia and the Barberton belt of South Africa. Both regions are among the very few places where rocks this old survive barely changed.',
+    highlights: [
+      'First definite evidence of life: stromatolites and microbial mat textures in 3.48-billion-year-old rocks of the Dresser Formation, Pilbara, Western Australia, laid down around hot springs',
+      'Stromatolites of the 3.43-billion-year-old Strelley Pool Formation, also in the Pilbara, are among the best-studied early life',
+      'Fossil microbial mats with preserved cells in the Buck Reef and Josefsdal cherts of the Barberton Greenstone Belt, South Africa, about 3.4 billion years old',
+      'A giant asteroid, perhaps 37–58 km wide, hit Earth about 3.26 billion years ago, leaving a layer of molten droplets in the Barberton rocks',
+      'The Pilbara and Kaapvaal cratons may have been joined as an early supercontinent, Vaalbara (contested)',
+    ],
+    ending: 'The era ends by convention 3,200 million years ago.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'mesoarchean',
+    name: 'Mesoarchean',
+    era: 'Archean',
+    startMa: 3200,
+    endMa: 2800,
+    color: '#F768A9',
+    kicker: 'Archean Eon · Mesoarchean Era',
+    tagline: 'Growing continents',
+    summary:
+      'Continental crust grew as volcanic arcs and small landmasses collided, much as plates do today. The air still had almost no oxygen, though small oxygen-rich patches of shallow sea may have existed near the coast.',
+    highlights: [
+      'In the Pilbara, a volcanic arc between two crustal blocks closed by about 2.97 billion years ago, early evidence of plate-tectonic-style collision',
+      'The Pongola glaciation, about 2.9 billion years ago in South Africa, is the oldest known ice age',
+      'Banded iron formations, layered iron-rich rocks laid down in oxygen-poor seas, are common',
+    ],
+    ending: 'The era ends by convention 2,800 million years ago.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'neoarchean',
+    name: 'Neoarchean',
+    era: 'Archean',
+    startMa: 2800,
+    endMa: 2500,
+    color: '#F99BC1',
+    kicker: 'Archean Eon · Neoarchean Era',
+    tagline: 'Oxygen makers take hold',
+    summary:
+      'Cyanobacteria, microbes that make oxygen by photosynthesis, were at work, and brief “whiffs” of oxygen appear in the chemistry of rocks before oxygen built up in the air for good. Large stretches of stable continental crust formed.',
+    highlights: [
+      'Oxygen-making photosynthesis by cyanobacteria is thought to have spread, setting up the Great Oxygenation Event',
+      'The earliest evidence of sulphur-oxidising bacteria, about 2.52 billion years ago, comes from the Gamohaan Formation of South Africa',
+      'Microfossils from South Africa, 2.8 to 2.7 billion years old, have been compared to algae and claimed as the oldest eukaryotes (contested)',
+      'A supercontinent, Kenorland, has been proposed for about 2.7 billion years ago, but its existence is debated',
+    ],
+    ending: 'The Archean Eon ends by convention 2,500 million years ago, giving way to the Proterozoic.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'siderian',
+    name: 'Siderian',
+    era: 'Paleoproterozoic',
+    startMa: 2500,
+    endMa: 2300,
+    color: '#F74F7C',
+    kicker: 'Proterozoic Eon · Paleoproterozoic Era',
+    tagline: 'Iron, oxygen and ice',
+    summary:
+      'Named from the Greek for iron, after its banded iron formations. Oxygen made by cyanobacteria began to build up in the air for the first time, in the Great Oxygenation Event. As oxygen destroyed the greenhouse gas methane, Earth plunged into the Huronian glaciation, possibly a Snowball Earth.',
+    highlights: [
+      'The Great Oxygenation Event began about 2.46 to 2.43 billion years ago',
+      'Banded iron formations reached their peak, forming many of the world’s iron ores',
+      'The Huronian glaciation, named after rocks near Lake Huron, Canada, may have frozen the whole planet (contested)',
+    ],
+    ending: 'The period ends by convention 2,300 million years ago.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'rhyacian',
+    name: 'Rhyacian',
+    era: 'Paleoproterozoic',
+    startMa: 2300,
+    endMa: 2050,
+    color: '#F75B89',
+    kicker: 'Proterozoic Eon · Paleoproterozoic Era',
+    tagline: 'Streams of lava',
+    summary:
+      'Named from the Greek for a stream of lava, after the Bushveld Igneous Complex of South Africa, a vast body of once-molten rock. The Great Oxygenation Event ran through most of the period, and complex cells (eukaryotes) may have first evolved.',
+    highlights: [
+      'The Bushveld Igneous Complex formed, now the world’s largest source of platinum',
+      'A huge swing in carbon chemistry, the Lomagundi–Jatuli excursion, records major changes to life and oxygen',
+      'Eukaryotes are thought to have arisen from a partnership between an archaeon and a bacterium that became the mitochondrion',
+      'Centimetre-sized structures in 2.1-billion-year-old shales at Franceville, Gabon, have been claimed as early multicellular life (contested)',
+    ],
+    ending: 'The Great Oxygenation Event is usually taken to end around 2.06 billion years ago; the period ends by convention 2,050 million years ago.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'orosirian',
+    name: 'Orosirian',
+    era: 'Paleoproterozoic',
+    startMa: 2050,
+    endMa: 1800,
+    color: '#F76898',
+    kicker: 'Proterozoic Eon · Paleoproterozoic Era',
+    tagline: 'Mountains and giant impacts',
+    summary:
+      'Named from the Greek for mountain range, after the mountain building of the time, as continents came together into the supercontinent Columbia (also called Nuna). Two of the largest asteroid impacts known struck in this period.',
+    highlights: [
+      'The Vredefort impact, about 2.02 billion years ago in South Africa, left the largest confirmed crater on Earth',
+      'The Sudbury impact in Ontario followed about 1.85 billion years ago',
+      'The Gunflint Chert of Ontario, about 1.88 billion years old, preserves a rich community of microfossils, the first Precambrian microfossils widely accepted when described in the 1950s',
+      'Grypania, a coiled ribbon-like fossil about 1.87 billion years old from Michigan, may be an early alga',
+    ],
+    ending: 'The period ends by convention 1,800 million years ago.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'statherian',
+    name: 'Statherian',
+    era: 'Paleoproterozoic',
+    startMa: 1800,
+    endMa: 1600,
+    color: '#F875A7',
+    kicker: 'Proterozoic Eon · Paleoproterozoic Era',
+    tagline: 'A stable world',
+    summary:
+      'Named from the Greek for stable, after the steady continents of the time. The supercontinent Columbia had come together, and oxygen stood at perhaps a tenth to a fifth of today’s level. Life in the sea was microbial, with the first undoubted eukaryotes appearing in the fossil record.',
+    highlights: [
+      'Natural nuclear reactors ran in uranium ore at Oklo, Gabon, about 1.7 billion years ago',
+      'Rafatazmia, from India, has been claimed as the oldest eukaryote fossil, an early red alga (contested)',
+    ],
+    ending: 'The period ends by convention 1,600 million years ago, closing the Paleoproterozoic Era.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'calymmian',
+    name: 'Calymmian',
+    era: 'Mesoproterozoic',
+    startMa: 1600,
+    endMa: 1400,
+    color: '#FDC07A',
+    kicker: 'Proterozoic Eon · Mesoproterozoic Era',
+    tagline: 'The Boring Billion begins',
+    summary:
+      'Named from the Greek for cover, after new layers of sediment and volcanic rock spreading over the continents. It opens the “Boring Billion”, a long stretch of steady climate and slow change in life. The supercontinent Columbia began to break apart.',
+    highlights: [
+      'Columbia started to break up about 1.5 billion years ago',
+      'Grandilingulata, a centimetre-scale fossil from the Gaoyuzhuang Formation of China, about 1.56 billion years old, may be an early multicellular eukaryote',
+    ],
+    ending: 'The period ends by convention 1,400 million years ago.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'ectasian',
+    name: 'Ectasian',
+    era: 'Mesoproterozoic',
+    startMa: 1400,
+    endMa: 1200,
+    color: '#FDCC8A',
+    kicker: 'Proterozoic Eon · Mesoproterozoic Era',
+    tagline: 'Spreading and splitting',
+    summary:
+      'Named from the Greek for extension, after the continued spreading of sediment covers. Columbia finished breaking apart, marked by huge swarms of volcanic dykes. Oxygen stayed low, perhaps 0.1–1% of today’s level, but microbial mats may have made oxygen-rich oases on shallow sea floors.',
+    highlights: [
+      'The Mackenzie dyke swarm of Canada, one of the largest on Earth, formed about 1.27 billion years ago',
+      'Eukaryote microfossils from the Dismal Lakes Group of Arctic Canada show that complex cells were spreading',
+    ],
+    ending: 'The period ends by convention 1,200 million years ago.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'stenian',
+    name: 'Stenian',
+    era: 'Mesoproterozoic',
+    startMa: 1200,
+    endMa: 1000,
+    color: '#FED99A',
+    kicker: 'Proterozoic Eon · Mesoproterozoic Era',
+    tagline: 'Rodinia and the first sex',
+    summary:
+      'Named from the Greek for narrow, after the narrow belts of intensely deformed rock left by mountain building as the supercontinent Rodinia came together. The oldest fossils of organisms that reproduced sexually come from this time.',
+    highlights: [
+      'Bangiomorpha pubescens, a red alga from the Hunting Formation of Somerset Island, Arctic Canada, is the oldest known sexually reproducing organism',
+      'Proterocladus, about 1 billion years old from China, is the oldest known many-celled green alga',
+      'The Grenville mountain building helped weld Rodinia together',
+      'Stromatolites reached their greatest variety and then declined',
+    ],
+    ending: 'The period ends by convention 1,000 million years ago, closing the Mesoproterozoic Era.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+  },
+  {
+    id: 'tonian',
+    name: 'Tonian',
+    era: 'Neoproterozoic',
+    startMa: 1000,
+    endMa: 720,
+    color: '#FEBF4E',
+    kicker: 'Proterozoic Eon · Neoproterozoic Era',
+    tagline: 'Rodinia stretches apart',
+    summary:
+      'Named from the Greek for stretch, after the rifting that began to tear Rodinia apart. Eukaryotes diversified, and the first possible animals appear.',
+    highlights: [
+      'The first possible animal fossils date from about 890 to 800 million years ago (contested)',
+      'Otavia antiqua from Namibia, about 800 million years old, has been described as a primitive sponge (contested)',
+      'The supercontinent Rodinia began to rift apart',
+    ],
+    ending: 'The period ends at about 720 million years ago, just as the first Snowball Earth glaciation began.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Merdith et al. 2021) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
+  },
+  {
+    id: 'cryogenian',
+    name: 'Cryogenian',
+    era: 'Neoproterozoic',
+    startMa: 720,
+    endMa: 635,
+    color: '#FECC5C',
+    kicker: 'Proterozoic Eon · Neoproterozoic Era',
+    tagline: 'Snowball Earth',
+    summary:
+      'Named from the Greek for cold birth. Two of the greatest ice ages in Earth’s history struck: the Sturtian and Marinoan glaciations, when ice reached sea level near the equator. Whether the oceans froze over entirely or kept a band of open water is debated.',
+    highlights: [
+      'The Sturtian glaciation lasted from about 717 to 660 million years ago',
+      'The Marinoan glaciation followed and ended about 635 million years ago',
+      'Glacial deposits such as the Elatina Formation of South Australia record ice at low latitudes',
+    ],
+    ending: 'The period ends with the melting of the Marinoan ice, about 635 million years ago.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Merdith et al. 2021) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
+  },
+  {
+    id: 'ediacaran',
+    name: 'Ediacaran',
+    era: 'Neoproterozoic',
+    startMa: 635,
+    endMa: 538.8,
+    color: '#FED96A',
+    kicker: 'Proterozoic Eon · Neoproterozoic Era',
+    tagline: 'The first large complex life',
+    summary:
+      'Named after the Ediacara Hills of South Australia, where geologist Reg Sprigg found fossils of strange soft-bodied organisms in 1946. After the Snowball Earth ended, the first large, complex many-celled life appeared: the Ediacaran biota, some of them early animals. It was the first new geological period to be named in 120 years when it was ratified in 2004.',
+    highlights: [
+      'Fossils of Dickinsonia, Spriggina, Kimberella and Charnia record the first large complex life',
+      'Rangeomorph “fronds” at Mistaken Point, Newfoundland, about 565 million years old, are among the oldest large complex fossils',
+      'Cloudina built some of the first mineralised skeletons near the end of the period',
+      'The period’s base is marked in the Enorama Creek section of the Flinders Ranges, South Australia',
+    ],
+    ending: 'Most of the Ediacaran biota disappeared by the end of the period, 538.8 million years ago, as the Cambrian explosion began.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Merdith et al. 2021) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
+  },
   {
     id: 'cambrian',
     name: 'Cambrian',
@@ -249,6 +551,17 @@ export const PERIODS: Period[] = [
 
 export const OLDEST_MA = PERIODS[0].startMa;
 
+// The Phanerozoic periods (from the Cambrian on), the ones animals and quizzes are about.
+export const PHANEROZOIC_PERIODS = PERIODS.filter((p) => p.startMa <= 538.8);
+
+// The header line for a period, e.g. "Mesozoic Era · Jurassic", "Proterozoic Eon · Paleoproterozoic
+// Era · Siderian", or "Archean Eon · Eoarchean Era" for an Archean era shown as a period.
+export function periodHeading(p: Period, t: (s: string, v?: Record<string, string>) => string): string {
+  if (!p.kicker) return `${t('{era} Era', { era: t(p.era) })} · ${t(p.name)}`;
+  const own = p.kicker.endsWith(`${p.name} Era`) || p.kicker === `${p.name} Eon`;
+  return own ? t(p.kicker) : `${t(p.kicker)} · ${t(p.name)}`;
+}
+
 // The Anthropocene is a proposed series, not an official one: in 2024 geologists voted
 // against adding it to the chart. It is shown as an informal last series of the Quaternary.
 export const ANTHROPOCENE = {
@@ -265,6 +578,7 @@ export function getPeriod(id: string | undefined): Period | undefined {
 
 function formatMa(ma: number): string {
   if (ma === 0) return 'present';
+  if (ma >= 1000) return Math.round(ma).toLocaleString('en-US');
   return ma < 10 ? ma.toFixed(2) : ma.toFixed(1);
 }
 

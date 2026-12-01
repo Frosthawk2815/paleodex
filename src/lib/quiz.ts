@@ -6,7 +6,7 @@
 import { EVENTS, type HistoryEvent } from '@/data/events';
 import { EXTINCTION_DETAILS } from '@/data/extinction-details';
 import { type Clade, CLADES, SPECIES, type Species } from '@/data/life';
-import { PERIODS } from '@/data/periods';
+import { PHANEROZOIC_PERIODS as PERIODS } from '@/data/periods';
 import { GENUS_MEANINGS, meaningNote, meaningText, SPECIES_MEANINGS } from '@/data/name-meanings';
 import { SIZE_FACTS, type SizeFact } from '@/data/quiz-sizes';
 import { isModernSpecies } from '@/lib/era';

@@ -46,6 +46,7 @@ export function timeLabel(t: number): string {
   if (years < 10_000) return `${withCommas(Math.round(years / 10) * 10)} years ago`;
   if (years < 100_000) return `${withCommas(Math.round(years / 100) * 100)} years ago`;
   if (years < 1_000_000) return `${withCommas(Math.round(years / 1000) * 1000)} years ago`;
+  if (t >= 1000) return `${(t / 1000).toFixed(2)} billion years ago`;
   return `${t.toFixed(t < 10 ? 2 : 1)} million years ago`;
 }
 
@@ -98,6 +99,8 @@ export function stepUnits(level: Level): Unit[] {
 // The level the arrows step through when zoomed into `focus`: one level down, or the same for stages.
 export function stepLevel(focus: Unit): Level {
   if (focus.level === 'stage' || (focus.level === 'series' && focus.children.length === 0)) return 'stage';
+  // Units with no subdivisions (the Hadean, the Precambrian periods) step through their own level.
+  if (focus.level !== 'all' && focus.children.length === 0) return focus.level;
   return LEVELS[LEVELS.indexOf(focus.level) + 1];
 }
 

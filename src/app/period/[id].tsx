@@ -60,7 +60,7 @@ function PeriodScreen() {
       {palette.paper && <PaperBackground kind={palette.paper} />}
 
       <View style={[styles.banner, { backgroundColor: period.color }]}>
-        <Text style={[styles.era, { color: onColor }, paperFont(palette, 'heading')]}>{t('{era} Era', { era: t(period.era) })}</Text>
+        <Text style={[styles.era, { color: onColor }, paperFont(palette, 'heading')]}>{period.kicker ? t(period.kicker) : t('{era} Era', { era: t(period.era) })}</Text>
         <Text style={[styles.name, { color: onColor }, paperFont(palette, 'heading')]}>{t(period.name)}</Text>
         <Text style={[styles.tagline, { color: onColor }, paperFont(palette, 'body')]}>{period.tagline}</Text>
       </View>
@@ -71,6 +71,13 @@ function PeriodScreen() {
       </View>
 
       <Text style={[styles.body, { color: palette.text }, paperFont(palette, 'body')]}>{period.summary}</Text>
+
+      {period.mapNote && (
+        <View style={[styles.mapNote, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          <Text style={[styles.mapNoteTitle, { color: palette.text }, paperFont(palette, 'bold')]}>{t('About the globe for this time')}</Text>
+          <Text style={[styles.body, { color: palette.text }, paperFont(palette, 'body')]}>{period.mapNote}</Text>
+        </View>
+      )}
 
       <SeriesTimeline period={period} />
 
@@ -125,6 +132,16 @@ function NavLink({ id, label, align }: { id: string; label: string; align: 'left
 }
 
 const styles = StyleSheet.create({
+  mapNote: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+    padding: 12,
+    gap: 4,
+  },
+  mapNoteTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
   center: {
     flex: 1,
     alignItems: 'center',
