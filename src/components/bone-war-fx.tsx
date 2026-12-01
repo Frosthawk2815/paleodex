@@ -835,7 +835,10 @@ function SlapSplash({ w, h }: { w: number; h: number }) {
 // The attack itself over the target (w × h): in to CONTACT_MS, a short hold, then away.
 // blocked: the target's defence held, so the attack stops short and bounces off.
 // attacker: the attacking animal's species id, for attacks drawn to the individual animal.
-export function WeaponFx({ weapon, w, h, blocked = false, attacker }: { weapon: Weapon; w: number; h: number; blocked?: boolean; attacker?: string }) {
+// fromAbove: the attacker sits above the target on the board (the opponent attacking your card), so
+// charges, swings and bites come down from the top instead of up from below. Stomps and slaps are
+// seen from above and come down the same way whoever attacks.
+export function WeaponFx({ weapon, w, h, blocked = false, attacker, fromAbove = false }: { weapon: Weapon; w: number; h: number; blocked?: boolean; attacker?: string; fromAbove?: boolean }) {
   const v = useValue(0);
   const fade = useValue(1);
   useEffect(() => {
@@ -857,8 +860,9 @@ export function WeaponFx({ weapon, w, h, blocked = false, attacker }: { weapon: 
       stays ? run(fade, 0, 450) : run(v, 0, 260, Easing.inOut(Easing.quad)),
     ]).start();
   }, [v, fade, weapon.kind, blocked]);
+  const flip = fromAbove && weapon.kind !== 'stomp' && !(weapon.kind === 'bash' && SLAPS.includes(weapon.shape));
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade, overflow: 'visible' }]}>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade, overflow: 'visible' }, flip && { transform: [{ scaleY: -1 }] }]}>
       {weapon.kind === 'bite' && <Jaws jaw={weapon.jaw} palate={weapon.palate} w={w} h={h} v={v} blocked={blocked} />}
       {weapon.kind === 'grip' && <Grip style={weapon.style} w={w} h={h} v={v} />}
       {weapon.kind === 'slash' && <Slash claws={weapon.claws} w={w} h={h} v={v} />}
@@ -934,8 +938,9 @@ export function DefenceFx({ defence, w, h, speciesId }: { defence: Defence; w: n
   );
 }
 
-// How the target card reacts to each kind of attack.
-export const joltFor = (weapon: Weapon, result: 'hit' | 'held' | 'miss'): 'dodge' | 'shake' | 'up' | 'down' =>
+// How the target card reacts to each kind of attack. A charge knocks it away from the attacker:
+// up when it comes from below, down when it comes from above (fromAbove).
+export const joltFor = (weapon: Weapon, result: 'hit' | 'held' | 'miss', fromAbove = false): 'dodge' | 'shake' | 'up' | 'down' =>
   result === 'miss'
     ? 'dodge'
     : weapon.kind === 'bash'
@@ -943,7 +948,9 @@ export const joltFor = (weapon: Weapon, result: 'hit' | 'held' | 'miss'): 'dodge
         ? 'down'
         : SWINGS.includes(weapon.shape)
           ? 'shake'
-          : 'up'
+          : fromAbove
+            ? 'down'
+            : 'up'
       : weapon.kind === 'stomp'
         ? 'down'
         : 'shake';

@@ -126,7 +126,7 @@ export function Board({
         {g ? (
           <View>
             {weapon ? (
-              <Jolt key={fxKey} kind={joltFor(weaponOf(weapon.by), weapon.result)} w={w}>
+              <Jolt key={fxKey} kind={joltFor(weaponOf(weapon.by), weapon.result, style === undefined)} w={w}>
                 {look(g, face)}
               </Jolt>
             ) : (
@@ -147,7 +147,7 @@ export function Board({
         )}
         {/* An attack the target's defence held off: its armour shows and the attack bounces off it. */}
         {weapon?.result === 'held' && g && defenceOf(g.key) && <DefenceFx key={`d${fxKey}`} defence={defenceOf(g.key)!} w={w} h={h} speciesId={g.key.split(':')[1]} />}
-        {weapon && <WeaponFx key={`w${fxKey}`} weapon={weaponOf(weapon.by)} w={w} h={h} blocked={weapon.result === 'held'} attacker={weapon.by.split(':')[1]} />}
+        {weapon && <WeaponFx key={`w${fxKey}`} weapon={weaponOf(weapon.by)} w={w} h={h} blocked={weapon.result === 'held'} attacker={weapon.by.split(':')[1]} fromAbove={style === undefined} />}
         {(splash || gone?.how === 'ambush') && <Splash key={`s${fxKey}`} w={w} h={h} big={gone?.how === 'ambush'} />}
       </Pressable>
     );
