@@ -375,6 +375,14 @@ function footprint(foot: Foot): ReactNode {
       );
     case 'bird':
       return <Path d="M50 74 L20 22 M50 74 L50 8 M50 74 L80 22 M50 74 L50 94" stroke={ink} strokeWidth={9} strokeLinecap="round" fill="none" />;
+    case 'ratite':
+      // Three thick toes and a heel pad; no toe pointing back.
+      return (
+        <G>
+          <Path d="M50 76 L22 26 M50 76 L50 8 M50 76 L78 26" stroke={ink} strokeWidth={12} strokeLinecap="round" fill="none" />
+          <Circle cx={50} cy={78} r={12} fill={ink} />
+        </G>
+      );
     case 'ostrich':
       return (
         <G stroke={ink} strokeLinecap="round" fill="none">
@@ -393,6 +401,25 @@ function footprint(foot: Foot): ReactNode {
       );
     case 'horse':
       return <Path d="M18 34 Q50 -4 82 34 L82 90 L64 90 L64 44 Q50 28 36 44 L36 90 L18 90 Z" fill={ink} />;
+    case 'threetoe':
+      // A middle hoof carrying the weight, with a smaller toe on each side.
+      return (
+        <G fill={ink}>
+          <Path d="M30 46 Q50 4 70 46 L70 86 L58 86 L58 54 Q50 42 42 54 L42 86 L30 86 Z" />
+          <Ellipse cx={17} cy={66} rx={7} ry={12} rotation={-12} origin="17,66" />
+          <Ellipse cx={83} cy={66} rx={7} ry={12} rotation={12} origin="83,66" />
+        </G>
+      );
+    case 'camel':
+      // Two broad, soft pads side by side, each with a small nail at the front.
+      return (
+        <G fill={ink}>
+          <Ellipse cx={35} cy={58} rx={17} ry={30} rotation={-6} origin="35,58" />
+          <Ellipse cx={65} cy={58} rx={17} ry={30} rotation={6} origin="65,58" />
+          <Ellipse cx={37} cy={16} rx={5} ry={6} />
+          <Ellipse cx={63} cy={16} rx={5} ry={6} />
+        </G>
+      );
     case 'cloven':
       return (
         <G fill={ink}>
@@ -415,6 +442,14 @@ function footprint(foot: Foot): ReactNode {
           <Ellipse cx={50} cy={58} rx={14} ry={38} />
           <Circle cx={50} cy={12} r={9} />
           <Circle cx={68} cy={28} r={6} />
+        </G>
+      );
+    case 'sthenurine':
+      // One big hoof-like toe on a long foot.
+      return (
+        <G fill={ink}>
+          <Ellipse cx={50} cy={60} rx={16} ry={36} />
+          <Ellipse cx={50} cy={16} rx={12} ry={13} />
         </G>
       );
   }

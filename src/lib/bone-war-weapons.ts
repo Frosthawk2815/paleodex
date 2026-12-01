@@ -25,7 +25,12 @@ export type Jaw =
   | 'toothless'
   | 'crusher' | 'serrated' | 'notched' | 'spinosaur' | 'conical' | 'rosette' | 'peg' | 'shark' | 'fangs' | 'sabre' | 'venom' | 'beak' | 'incisors' | 'blades';
 // Footprints for a stomp.
-export type Foot = 'sauropod' | 'elephant' | 'ornithopod' | 'bird' | 'ostrich' | 'rhino' | 'horse' | 'cloven' | 'wombat' | 'kangaroo';
+// bird: three toes forward and one back; ratite: three toes and no back toe (emus, rheas, moa,
+// mihirungs); threetoe: a middle hoof with a smaller toe each side (early horses, hipparions,
+// litopterns); camel: two broad soft pads with small nails; sthenurine: the one big toe of
+// short-faced kangaroos.
+export type Foot =
+  | 'sauropod' | 'elephant' | 'ornithopod' | 'bird' | 'ratite' | 'ostrich' | 'rhino' | 'horse' | 'threetoe' | 'cloven' | 'camel' | 'wombat' | 'kangaroo' | 'sthenurine';
 // Weapons for a bash, rising from below (and the spear humans thrust).
 // Tail weapons: the thagomizer, clubs and fish tail fins swing in an arc; whales and manatees
 // slap their flukes down.
@@ -115,12 +120,12 @@ const BY_CLADE: Record<string, Weapon> = {
   gypaetinae: bite('beak'),
   cathartidae: bite('beak'),
   sagittariidae: stomp('bird'), // the secretary bird kicks its prey
-  palaeognathae: stomp('bird'),
+  palaeognathae: stomp('ratite'),
   struthionidae: stomp('ostrich'),
   casuariidae: slash(1), // the dagger claw
   apterygidae: bite('beak'),
   tinamidae: bite('beak'),
-  dromornithidae: stomp('bird'),
+  dromornithidae: stomp('ratite'),
   // Other reptiles
   crocodylomorpha: bite('conical'),
   phytosauria: bite('conical'),
@@ -168,7 +173,7 @@ const BY_CLADE: Record<string, Weapon> = {
   dinocerata: bash('tusks'),
   embrithopoda: bash('twin'),
   giraffidae: stomp('cloven'),
-  camelidae: stomp('cloven'),
+  camelidae: stomp('camel'), // living camels and llamas walk on soft pads, not hoof tips
   diprotodontidae: stomp('wombat'),
   pilosa: slash(3),
   cingulata: slash(3),
@@ -182,7 +187,7 @@ const BY_CLADE: Record<string, Weapon> = {
   bovidae: bash('bovid'),
   antilocapridae: bash('bovid'),
   suidae: bash('tusks'),
-  litopterna: stomp('horse'),
+  litopterna: stomp('threetoe'),
   notoungulata: stomp('rhino'),
   macropodidae: stomp('kangaroo'),
   rodentia: bite('incisors'),
@@ -336,7 +341,7 @@ const BY_SPECIES: Record<string, Weapon> = {
   'sapeornis-chaoyangensis': bite('peg'),
   'hydropotes-inermis': bite('sabre'), // the water deer: tusks, no antlers
   'tiarajudens-eccentricus': bite('sabre'), // a plant-eater with sabre-like canines
-  'dromaius-novaehollandiae': stomp('bird'), // emus kick, but have no dagger claw
+  'dromaius-novaehollandiae': stomp('ratite'), // emus kick, but have no dagger claw
   'eurotamandua-joresi': slash(3),
   'beelzebufo-ampinga': bite('frog'),
   // Ankylosaurids with tail clubs
@@ -372,6 +377,85 @@ const BY_SPECIES: Record<string, Weapon> = {
   'helicoprion-davisii': bite('whorl'),
   'hippopotamus-amphibius': bite('fangs'),
   'diplocaulus-magnicornis': bash('twin'),
+  // Footprints checked one by one.
+  // Early sauropodomorphs walked on two legs (or sometimes four) with clawed feet, not on a
+  // sauropod's elephant-like pads; they fought with the big thumb claw, like Plateosaurus.
+  'eoraptor-lunensis': slash(1),
+  'sarahsaurus-aurifontanalis': slash(1),
+  'glacialisaurus-hammeri': slash(1),
+  'massospondylus-carinatus': slash(1),
+  'massospondylus-kaalae': slash(1),
+  'aardonyx-celestae': slash(1),
+  'panphagia-protos': slash(1),
+  'ruehleia-bedheimensis': slash(1),
+  'lufengosaurus-huenei': slash(1),
+  'lufengosaurus-magnus': slash(1),
+  'xingxiulong-chengi': slash(1),
+  'lishulong-wangi': slash(1),
+  'nhandumirim-waldsangae': slash(1),
+  'coloradisaurus-brevis': slash(1),
+  'yunnanosaurus-huangi': slash(1),
+  'yunnanosaurus-youngi': slash(1),
+  'yimenosaurus-youngi': slash(1),
+  'plateosauravus-cullingworthi': slash(1),
+  'tuebingosaurus-maierfritzorum': slash(1),
+  'ahvaytum-bahndooiveche': slash(1),
+  'efraasia-minor': slash(1),
+  'guaibasaurus-candelariensis': slash(1),
+  'nyana-rooiwalensis': slash(1),
+  'saturnalia-tupiniquim': slash(1),
+  'thecodontosaurus-antiquus': slash(1),
+  'irisosaurus-yimenensis': slash(1),
+  'ignavusaurus-rachelis': slash(1),
+  'sefapanosaurus-zastronensis': slash(1),
+  'leyesaurus-marayensis': slash(1),
+  'adeopapposaurus-mognai': slash(1),
+  'anchisaurus-polyzelus': slash(1),
+  'chuxiongosaurus-lufengensis': slash(1),
+  'jingshanosaurus-xinwaensis': slash(1),
+  'leonerasaurus-taquetrensis': slash(1),
+  'mussaurus-patagonicus': slash(1),
+  'ngwevu-intloko': slash(1),
+  'pradhania-gracilis': slash(1),
+  'seitaad-ruessi': slash(1),
+  'buriolestes-schultzi': bite('serrated'), // a small meat-eater with curved, serrated teeth
+  // Three-toed horses: a middle hoof with a smaller toe each side.
+  'eohippus-angustidens': stomp('threetoe'),
+  'sifrhippus-sandrae': stomp('threetoe'),
+  'protorohippus-venticolum': stomp('threetoe'),
+  'eurohippus-messelensis': stomp('threetoe'),
+  'eurohippus-parvulus': stomp('threetoe'),
+  'mesohippus-bairdi': stomp('threetoe'),
+  'miohippus-annectens': stomp('threetoe'),
+  'hippotherium-primigenium': stomp('threetoe'),
+  'cormohipparion-occidentale': stomp('threetoe'),
+  'pseudhipparion-gratum': stomp('threetoe'),
+  'pseudhipparion-hessei': stomp('threetoe'),
+  'pseudhipparion-simpsoni': stomp('threetoe'),
+  'pseudhipparion-skinneri': stomp('threetoe'),
+  'pseudhipparion-curtivallum': stomp('threetoe'),
+  'thoatherium-minusculum': stomp('horse'), // a litoptern with one toe, even more horse-like than horses
+  // Hyracodonts and amynodonts were early rhinos, three-toed like living ones.
+  'hyracodon-nebraskensis': stomp('rhino'),
+  'hyracodon-medius': stomp('rhino'),
+  'hyracodon-primus': stomp('rhino'),
+  'amynodon-advenus': stomp('rhino'),
+  'rostriamynodon-grangeri': stomp('rhino'),
+  'amynodontopsis-bodei': stomp('rhino'),
+  // Early camels walked on hoof tips; the soft pads came later.
+  'poebrotherium-wilsoni': stomp('cloven'),
+  'poebrotherium-eximium': stomp('cloven'),
+  'stenomylus-hitchcocki': stomp('cloven'),
+  'stenomylus-gracilis': stomp('cloven'),
+  'stenomylus-keelinensis': stomp('cloven'),
+  'procamelus-occidentalis': stomp('cloven'),
+  'procamelus-webbi': stomp('cloven'),
+  'calciavis-grandei': stomp('bird'), // a lithornithid: a flying palaeognath that kept its back toe
+  'procoptodon-goliah': stomp('sthenurine'), // one big toe on each foot
+  // Propleopine 'rat-kangaroos' were meat-eaters with big serrated slicing premolars.
+  'ekaltadeta-ima': bite('thylacoleo'),
+  'ekaltadeta-jamiemulvaneyi': bite('thylacoleo'),
+  'homalodotherium-cunninghami': slash(3), // a clawed notoungulate that pulled down branches
 };
 
 const cache = new Map<string, Weapon>();
