@@ -432,7 +432,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
           : geo.deep === 'illustration'
             ? geo.stage === 'molten'
               ? t('Illustration · a molten young Earth')
-              : t('Illustration · where the continents were is unknown')
+              : geo.land.length ? t('Illustration · continents shown as they were 1.8 billion years ago') : t('Illustration · where the crust was is unknown')
             : seaLevel,
         scale,
       ]

@@ -173,56 +173,29 @@ export type Geography = {
   polarIce?: number;
 };
 
-// Continents 1000 to 540 million years ago from the Merdith et al. (2021) plate model (CC BY 4.0),
-// one frame every 10 million years, already in the positions of their time (plate 0, not rotated).
+// Continents 1,800 to 540 million years ago from the Cao et al. (2024) full-plate model (CC BY 4.0;
+// from 1 billion years ago it follows Merdith et al. 2021): one frame every 10 million years to
+// 1,000 million years ago, then every 20 million, already in the positions of their time (plate 0,
+// not rotated).
 const DEEP = deepData as unknown as { frames: { age: number; land: Layer }[] };
-export const PLATE_MODEL_LIMIT_MA = 1000;
-
-// Before 1 billion years ago there is no map: an illustration with rough shapes for the ancient
-// cratons (the oldest cores of today's continents), drawn where they are today, each from the age
-// of its oldest known rocks, so the oldest fossil sites sit on their crust. [lon, lat, radius in
-// degrees, oldest rocks in millions of years].
-const CRATONS: [number, number, number, number][] = [
-  [118.5, -27.5, 7, 4400], // Yilgarn (Jack Hills zircons)
-  [-112, 64, 6, 4031], // Slave (Acasta Gneiss)
-  [-82, 52, 12, 3900], // Superior (with the Nuvvuagittuq belt and Lake Superior)
-  [-50, 65, 6, 3850], // North Atlantic craton (Isua)
-  [117, 40, 8, 3800], // North China
-  [119.5, -21.3, 5, 3600], // Pilbara
-  [29.5, -26.5, 7, 3600], // Kaapvaal (Barberton)
-  [28, 64, 8, 3500], // Baltic Shield (Karelia)
-  [-107, 44, 5, 3500], // Wyoming
-  [76, 14, 6, 3400], // Dharwar
-  [-43, -14, 6, 3400], // São Francisco
-  [135, -31, 5, 3150], // Gawler
-  [-95, 68, 8, 3000], // Rae (Somerset Island)
-  [110, 62, 10, 3000], // Siberia (Anabar and Aldan)
-  [18, -2, 9, 3000], // Congo (Francevillian basin)
-  [-58, -4, 10, 3000], // Amazonia
-];
-function blob([lon, lat, r]: [number, number, number, number], seed: number): Polygon {
-  const ring: Ring = [];
-  for (let k = 0; k < 24; k++) {
-    const a = (-k / 24) * 2 * Math.PI;
-    const rr = r * (0.75 + 0.35 * Math.abs(Math.sin(seed * 1.7 + k * 1.3)));
-    ring.push([lon + (rr * Math.cos(a)) / Math.max(0.3, Math.cos((lat * Math.PI) / 180)), lat + rr * Math.sin(a)]);
-  }
-  ring.push(ring[0]!);
-  return [ring];
-}
+export const PLATE_MODEL_LIMIT_MA = 1800;
 const HURONIAN: [number, number] = [2450, 2220];
 
 function deepGeographyAt(timeMa: number): Geography {
-  if (timeMa <= PLATE_MODEL_LIMIT_MA + 5) {
+  const huronian = timeMa <= HURONIAN[0] && timeMa >= HURONIAN[1];
+  if (timeMa <= PLATE_MODEL_LIMIT_MA + 10) {
     let best = DEEP.frames[0]!;
     for (const f of DEEP.frames) if (Math.abs(f.age - timeMa) < Math.abs(best.age - timeMa)) best = f;
     return { land: reconstruct(best.land, timeMa, new Map()), shelf: [], deep: 'model', snowball: isSnowball(timeMa) };
   }
   // The Moon-forming impact and the magma ocean after it; liquid water by about 4.4 billion years ago.
   if (timeMa > 4400) return { land: [], shelf: [], deep: 'illustration', stage: 'molten' };
-  const land = CRATONS.flatMap((c, i) => (timeMa <= c[3] ? [blob(c, i + 1)] : []));
-  const huronian = timeMa <= HURONIAN[0] && timeMa >= HURONIAN[1];
-  return { land, shelf: [], deep: 'illustration', stage: 'water', polarIce: huronian ? 45 : undefined };
+  // The Hadean: some crust existed (the Jack Hills zircons), but nothing shows where.
+  if (timeMa > 4031) return { land: [], shelf: [], deep: 'illustration', stage: 'water' };
+  // Older than the plate model: an illustration, with the continents as the model places them at its
+  // start, 1.8 billion years ago. Where they were before that is unknown.
+  const oldest = DEEP.frames[DEEP.frames.length - 1]!;
+  return { land: reconstruct(oldest.land, timeMa, new Map()), shelf: [], deep: 'illustration', stage: 'water', polarIce: huronian ? 45 : undefined };
 }
 
 // Snowball Earth glaciations (million years ago): Sturtian and Marinoan (Rooney et al. 2015).

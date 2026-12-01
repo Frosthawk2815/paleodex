@@ -33,7 +33,7 @@ export default function CreditsScreen() {
         {t('Forests, deserts and ice today: RESOLVE Ecoregions 2017, Dinerstein et al. (2017), CC BY 4.0. In the past: modelled climate zones from Pohl, Wong Hearing, Franc, Sepulchre & Scotese (2022), CC BY 4.0.')}
       </Text>
       <Text style={[styles.body, { color: palette.text }]}>
-        {t('Ice-age ice sheets: Batchelor et al. (2019), CC BY 4.0, via Hotham (2026). Older ice sheets and global average temperature: Scotese, Song, Mills & van der Meer (2021) temperature maps, CC BY 4.0. Ice-age temperatures scaled from sea level to Tierney et al. (2020). Snowball Earth dates: Rooney et al. (2015). Continents 1,000 to 540 million years ago: Merdith et al. (2021) plate model, CC BY 4.0; older globes are illustrations. Precambrian time scale: ICS.')}
+        {t('Ice-age ice sheets: Batchelor et al. (2019), CC BY 4.0, via Hotham (2026). Older ice sheets and global average temperature: Scotese, Song, Mills & van der Meer (2021) temperature maps, CC BY 4.0. Ice-age temperatures scaled from sea level to Tierney et al. (2020). Snowball Earth dates: Rooney et al. (2015). Continents 1,800 to 540 million years ago: Cao et al. (2024) plate model, with Merdith et al. (2021), both CC BY 4.0; older globes are illustrations. Precambrian time scale: ICS.')}
       </Text>
       <Text style={[styles.heading, { color: palette.text }]}>{t('Species pictures ({n})', { n: rows.length })}</Text>
       <Text style={[styles.body, { color: palette.muted }]}>

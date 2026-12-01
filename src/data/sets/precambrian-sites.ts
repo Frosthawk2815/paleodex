@@ -1,10 +1,11 @@
 // Fossil sites and other records of Precambrian life, from the oldest minerals to the Ediacaran biota.
 // Checked against Wikipedia and its sources, December 2026.
 //
-// Where it formed: from 1,000 million years ago on, the position at the time comes from the
-// Merdith et al. (2021) plate model (the model the globe uses then), so the marker sits on the right
-// continent. Older sites can't be placed (the globe is an illustration), so their past marker is
-// shown at the present-day position. Past markers use plate 0, so they are not moved again.
+// Where it formed: from 1,800 million years ago on, the position at the time comes from the Cao et
+// al. (2024) plate model (the model the globe uses then), so the marker sits on the right continent.
+// Older sites can't be placed (the globe is an illustration), so like the continents drawn then,
+// their past marker is where the model puts them 1.8 billion years ago (Jack Hills, in the Hadean,
+// has no crust drawn under it). Past markers use plate 0, so they are not moved again.
 
 import type { HistoryEvent } from '@/data/events';
 import { formation } from '@/data/sets/formation';
@@ -36,7 +37,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Where today', value: 'Jack Hills, Western Australia' },
       ],
       keywords: ['jack hills', 'zircon', 'hadean', 'oldest mineral', 'oldest earth', 'western australia', 'origin of life'],
-    }),
+    }, [-25.08, 20.74]),
     deepSite({
       id: 'nuvvuagittuq', title: 'Nuvvuagittuq Greenstone Belt', short: 'Nuvvuagittuq',
       dateText: 'At least 3.75 and perhaps 4.3 billion years old (debated)', placeText: 'East shore of Hudson Bay, near Inukjuak, Quebec, Canada',
@@ -50,7 +51,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Possible life', value: 'Iron-mineral tubes described as microfossils, 2017 (contested)' },
       ],
       keywords: ['nuvvuagittuq', 'quebec', 'hudson bay', 'oldest rocks', 'microfossils', 'hydrothermal vents', 'origin of life'],
-    }),
+    }, [-154.7, 43.74]),
     deepSite({
       id: 'isua', title: 'Isua Greenstone Belt', short: 'Isua',
       dateText: 'About 3.8 to 3.7 billion years ago (Eoarchean)', placeText: 'South-west Greenland, north-east of Nuuk',
@@ -64,7 +65,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Possible life', value: 'Biological-looking graphite; possible stromatolites (contested)' },
       ],
       keywords: ['isua', 'greenland', 'eoarchean', 'stromatolites', 'graphite', 'origin of life'],
-    }),
+    }, [-165.7, 37.6]),
     deepSite({
       id: 'dresser', title: 'Dresser Formation', short: 'Dresser',
       dateText: 'About 3.48 billion years ago (Paleoarchean)', placeText: 'North Pole Dome, Pilbara, Western Australia',
@@ -79,7 +80,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Where today', value: 'North Pole Dome, Pilbara, Western Australia' },
       ],
       keywords: ['dresser', 'pilbara', 'north pole dome', 'stromatolites', 'first life', 'earliest life', 'microbial mats', 'hot springs', 'western australia'],
-    }),
+    }, [-30.84, 20.17]),
     deepSite({
       id: 'strelley-pool', title: 'Strelley Pool Formation', short: 'Strelley Pool',
       dateText: 'About 3.43 billion years ago (Paleoarchean)', placeText: 'East Pilbara, Western Australia',
@@ -92,7 +93,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Life', value: 'Stromatolites of several kinds' },
       ],
       keywords: ['strelley pool', 'pilbara', 'stromatolites', 'archean', 'western australia', 'early life'],
-    }),
+    }, [-30.65, 20.06]),
     deepSite({
       id: 'barberton', title: 'Barberton Greenstone Belt', short: 'Barberton',
       dateText: 'About 3.6 to 3.2 billion years ago (Paleoarchean)', placeText: 'Makhonjwa Mountains, Mpumalanga, South Africa, and Eswatini',
@@ -106,7 +107,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Also', value: 'Impact layers from giant asteroids' },
       ],
       keywords: ['barberton', 'makhonjwa', 'south africa', 'eswatini', 'buck reef', 'josefsdal', 'microbial mats', 'archean', 'impact'],
-    }),
+    }, [-32.33, 4.8]),
     deepSite({
       id: 'francevillian', title: 'Francevillian biota', short: 'Franceville',
       dateText: 'About 2.1 billion years ago (Rhyacian)', placeText: 'Near Franceville, Haut-Ogooué, Gabon',
@@ -119,7 +120,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Possible life', value: 'Early multicellular organisms (contested)' },
       ],
       keywords: ['francevillian', 'gabon', 'franceville', 'gabonionta', 'multicellular', 'paleoproterozoic'],
-    }),
+    }, [-31.58, -23.8]),
     deepSite({
       id: 'gunflint', title: 'Gunflint Chert', short: 'Gunflint',
       dateText: 'About 1.88 billion years ago (Orosirian)', placeText: 'North shore of Lake Superior, Ontario, Canada, and Minnesota, USA',
@@ -133,7 +134,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Described', value: 'Stanley Tyler and Elso Barghoorn, 1954' },
       ],
       keywords: ['gunflint', 'chert', 'lake superior', 'ontario', 'minnesota', 'microfossils', 'banded iron formation', 'stromatolites'],
-    }),
+    }, [-148.17, 53.91]),
     deepSite({
       id: 'negaunee-grypania', title: 'Negaunee Iron Formation (Grypania)', short: 'Negaunee',
       dateText: 'About 1.87 billion years ago (Orosirian)', placeText: 'Empire Mine, near Negaunee, Michigan, USA',
@@ -146,7 +147,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Life', value: 'Grypania, perhaps an early alga' },
       ],
       keywords: ['negaunee', 'grypania', 'michigan', 'empire mine', 'alga', 'eukaryote', 'banded iron formation'],
-    }),
+    }, [-147.9, 56.24]),
     deepSite({
       id: 'gaoyuzhuang', title: 'Gaoyuzhuang Formation', short: 'Gaoyuzhuang',
       dateText: 'About 1.56 billion years ago (Calymmian)', placeText: 'Yanshan region, Hebei, China',
@@ -159,7 +160,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Life', value: 'Large many-celled eukaryotes, microbes' },
       ],
       keywords: ['gaoyuzhuang', 'hebei', 'china', 'grandilingulata', 'eukaryotes', 'multicellular', 'mesoproterozoic'],
-    }),
+    }, [-89.95, 17.33]),
     deepSite({
       id: 'hunting-formation', title: 'Hunting Formation (Bangiomorpha)', short: 'Hunting Fm',
       dateText: 'About 1.05 billion years ago (Stenian)', placeText: 'Somerset Island, Nunavut, Canada',
@@ -173,7 +174,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         { label: 'Firsts', value: 'Oldest sexual reproduction; oldest member of a living group' },
       ],
       keywords: ['hunting formation', 'somerset island', 'nunavut', 'bangiomorpha', 'red alga', 'sexual reproduction', 'first sex'],
-    }),
+    }, [159.28, 9.04]),
     deepSite(
       {
         id: 'otavi-group', title: 'Otavi Group (Otavia)', short: 'Otavi',
@@ -188,7 +189,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         ],
         keywords: ['otavi', 'otavia', 'etosha', 'namibia', 'sponge', 'first animal', 'tonian'],
       },
-      [49.4, -25.0],
+      [49.4, -24.97],
     ),
     deepSite(
       {
@@ -204,7 +205,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         ],
         keywords: ['doushantuo', 'wengan', 'guizhou', 'hubei', 'china', 'embryos', 'ediacaran', 'phosphate'],
       },
-      [75.4, 22.1],
+      [75.44, 22.11],
     ),
     deepSite(
       {
@@ -221,7 +222,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         ],
         keywords: ['mistaken point', 'newfoundland', 'avalon', 'rangeomorphs', 'fractofusus', 'ediacaran', 'world heritage'],
       },
-      [-46.6, -64.6],
+      [-46.55, -64.64],
     ),
     deepSite(
       {
@@ -239,7 +240,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         ],
         keywords: ['charnwood', 'charnia', 'leicestershire', 'england', 'roger mason', 'tina negus', 'ediacaran'],
       },
-      [-55.7, -59.9],
+      [-55.71, -59.86],
     ),
     deepSite(
       {
@@ -255,7 +256,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         ],
         keywords: ['white sea', 'zimnie gory', 'arkhangelsk', 'russia', 'kimberella', 'dickinsonia', 'ediacaran'],
       },
-      [-95.9, -23.0],
+      [-95.87, -22.99],
     ),
     deepSite(
       {
@@ -274,7 +275,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         ],
         keywords: ['nilpena', 'ediacara', 'ediacara hills', 'flinders ranges', 'south australia', 'reg sprigg', 'dickinsonia', 'spriggina', 'funisia', 'sponge', 'ediacaran'],
       },
-      [113.9, 4.5],
+      [113.93, 4.46],
     ),
     deepSite(
       {
@@ -291,7 +292,7 @@ export const PRECAMBRIAN_SITES: DataSet = {
         ],
         keywords: ['nama', 'namibia', 'cloudina', 'ernietta', 'swartpuntia', 'skeletons', 'reef', 'ediacaran'],
       },
-      [152.4, -48.6],
+      [152.4, -48.57],
     ),
   ],
 };

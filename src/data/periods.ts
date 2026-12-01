@@ -54,7 +54,7 @@ export const PERIODS: Period[] = [
       'Volcanic gases and impacts built an atmosphere of nitrogen and carbon dioxide, with no free oxygen',
     ],
     ending: 'By convention the Hadean ends 4,031 million years ago, the age of the Acasta Gneiss in northern Canada, the oldest dated rock formation.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'Almost nothing survives from the Hadean, so there is no map at all. The globe is an illustration: first a molten world after the Moon-forming impact, then an ocean world. Some crust existed, as the Jack Hills zircons show, but where it lay is unknown.',
   },
   {
     id: 'eoarchean',
@@ -73,7 +73,7 @@ export const PERIODS: Period[] = [
       'Tube-like structures in the Nuvvuagittuq Belt of Quebec have been described as microfossils at least 3.77 billion years old (contested)',
     ],
     ending: 'The era ends by convention 3,600 million years ago.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe is an illustration, not a map: it shows the continents as the oldest available plate model (Cao et al. 2024) places them at its start, 1.8 billion years ago. How the crust grew before that, and where it lay, is not shown.',
   },
   {
     id: 'paleoarchean',
@@ -94,7 +94,7 @@ export const PERIODS: Period[] = [
       'The Pilbara and Kaapvaal cratons may have been joined as an early supercontinent, Vaalbara (contested)',
     ],
     ending: 'The era ends by convention 3,200 million years ago.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe is an illustration, not a map: it shows the continents as the oldest available plate model (Cao et al. 2024) places them at its start, 1.8 billion years ago. How the crust grew before that, and where it lay, is not shown.',
   },
   {
     id: 'mesoarchean',
@@ -113,7 +113,7 @@ export const PERIODS: Period[] = [
       'Banded iron formations, layered iron-rich rocks laid down in oxygen-poor seas, are common',
     ],
     ending: 'The era ends by convention 2,800 million years ago.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe is an illustration, not a map: it shows the continents as the oldest available plate model (Cao et al. 2024) places them at its start, 1.8 billion years ago. How the crust grew before that, and where it lay, is not shown.',
   },
   {
     id: 'neoarchean',
@@ -133,7 +133,7 @@ export const PERIODS: Period[] = [
       'A supercontinent, Kenorland, has been proposed for about 2.7 billion years ago, but its existence is debated',
     ],
     ending: 'The Archean Eon ends by convention 2,500 million years ago, giving way to the Proterozoic.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe is an illustration, not a map: it shows the continents as the oldest available plate model (Cao et al. 2024) places them at its start, 1.8 billion years ago. How the crust grew before that, and where it lay, is not shown.',
   },
   {
     id: 'siderian',
@@ -152,7 +152,7 @@ export const PERIODS: Period[] = [
       'The Huronian glaciation, named after rocks near Lake Huron, Canada, may have frozen the whole planet (contested)',
     ],
     ending: 'The period ends by convention 2,300 million years ago.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe is an illustration, not a map: it shows the continents as the oldest available plate model (Cao et al. 2024) places them at its start, 1.8 billion years ago. How the crust grew before that, and where it lay, is not shown.',
   },
   {
     id: 'rhyacian',
@@ -172,7 +172,7 @@ export const PERIODS: Period[] = [
       'Centimetre-sized structures in 2.1-billion-year-old shales at Franceville, Gabon, have been claimed as early multicellular life (contested)',
     ],
     ending: 'The Great Oxygenation Event is usually taken to end around 2.06 billion years ago; the period ends by convention 2,050 million years ago.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe is an illustration, not a map: it shows the continents as the oldest available plate model (Cao et al. 2024) places them at its start, 1.8 billion years ago. How the crust grew before that, and where it lay, is not shown.',
   },
   {
     id: 'orosirian',
@@ -192,7 +192,7 @@ export const PERIODS: Period[] = [
       'Grypania, a coiled ribbon-like fossil about 1.87 billion years old from Michigan, may be an early alga',
     ],
     ending: 'The period ends by convention 1,800 million years ago.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe is an illustration, not a map: it shows the continents as the oldest available plate model (Cao et al. 2024) places them at its start, 1.8 billion years ago. How the crust grew before that, and where it lay, is not shown.',
   },
   {
     id: 'statherian',
@@ -210,7 +210,7 @@ export const PERIODS: Period[] = [
       'Rafatazmia, from India, has been claimed as the oldest eukaryote fossil, an early red alga (contested)',
     ],
     ending: 'The period ends by convention 1,600 million years ago, closing the Paleoproterozoic Era.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Cao et al. 2024, which follows Merdith et al. 2021 for the last billion years) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
   },
   {
     id: 'calymmian',
@@ -228,7 +228,7 @@ export const PERIODS: Period[] = [
       'Grandilingulata, a centimetre-scale fossil from the Gaoyuzhuang Formation of China, about 1.56 billion years old, may be an early multicellular eukaryote',
     ],
     ending: 'The period ends by convention 1,400 million years ago.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Cao et al. 2024, which follows Merdith et al. 2021 for the last billion years) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
   },
   {
     id: 'ectasian',
@@ -246,7 +246,7 @@ export const PERIODS: Period[] = [
       'Eukaryote microfossils from the Dismal Lakes Group of Arctic Canada show that complex cells were spreading',
     ],
     ending: 'The period ends by convention 1,200 million years ago.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Cao et al. 2024, which follows Merdith et al. 2021 for the last billion years) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
   },
   {
     id: 'stenian',
@@ -266,7 +266,7 @@ export const PERIODS: Period[] = [
       'Stromatolites reached their greatest variety and then declined',
     ],
     ending: 'The period ends by convention 1,000 million years ago, closing the Mesoproterozoic Era.',
-    mapNote: 'Where the continents were this long ago cannot be worked out with any confidence: the rocks are too few, too changed and too scattered. The globe shows an illustration of the kind of world it was, not a map.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Cao et al. 2024, which follows Merdith et al. 2021 for the last billion years) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
   },
   {
     id: 'tonian',
@@ -285,7 +285,7 @@ export const PERIODS: Period[] = [
       'The supercontinent Rodinia began to rift apart',
     ],
     ending: 'The period ends at about 720 million years ago, just as the first Snowball Earth glaciation began.',
-    mapNote: 'The globe’s map for this time comes from a plate model (Merdith et al. 2021) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Cao et al. 2024, which follows Merdith et al. 2021 for the last billion years) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
   },
   {
     id: 'cryogenian',
@@ -304,7 +304,7 @@ export const PERIODS: Period[] = [
       'Glacial deposits such as the Elatina Formation of South Australia record ice at low latitudes',
     ],
     ending: 'The period ends with the melting of the Marinoan ice, about 635 million years ago.',
-    mapNote: 'The globe’s map for this time comes from a plate model (Merdith et al. 2021) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Cao et al. 2024, which follows Merdith et al. 2021 for the last billion years) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
   },
   {
     id: 'ediacaran',
@@ -324,7 +324,7 @@ export const PERIODS: Period[] = [
       'The period’s base is marked in the Enorama Creek section of the Flinders Ranges, South Australia',
     ],
     ending: 'Most of the Ediacaran biota disappeared by the end of the period, 538.8 million years ago, as the Cambrian explosion began.',
-    mapNote: 'The globe’s map for this time comes from a plate model (Merdith et al. 2021) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
+    mapNote: 'The globe’s map for this time comes from a plate model (Cao et al. 2024, which follows Merdith et al. 2021 for the last billion years) and is much less certain than for later times. It shows the outlines of the continental blocks, not real coastlines, mountains or land cover, and different models place the continents differently.',
   },
   {
     id: 'cambrian',
