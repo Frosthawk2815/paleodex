@@ -177,6 +177,8 @@ export type AnkySpec = {
   hipShield?: boolean;
   // Big spikes over the hips (pairs) and their length.
   hipSpikes?: { n: number; len: number };
+  // Spikes radiating out of the last neck half-ring, fanning forward and out (Spicomellus).
+  collar?: { n: number; len: number };
   // The end of the tail.
   tail: 'club' | 'spikes' | 'macuahuitl' | 'plain';
   // Along the sides of the base of the tail: flat triangular plates (nodosaurs, polacanthids,
@@ -258,7 +260,7 @@ export const ANKYS: Record<string, AnkySpec> = {
   'thyreosaurus-atlasicus': { body: 'narrow', rings: 0, across: 4, keel: 'flat', flank: 0, flankLen: 0, tail: 'plain', tailSide: 'none' },
   // A bony collar round the neck with very long spikes radiating out (up to 87 cm), spikes fused to
   // the ribs, a shield over the hips and a big spike jutting out above each hip (Maidment et al. 2025).
-  'spicomellus-afer': { body: 'narrow', rings: 1, ringPlates: 2, across: 5, keel: 'tall', flank: 5, flankLen: 6, shoulder: { n: 4, len: 22, kind: 'long' }, hipShield: true, hipSpikes: { n: 1, len: 20 }, tail: 'plain', tailSide: 'small' },
+  'spicomellus-afer': { body: 'narrow', rings: 2, ringPlates: 4, collar: { n: 6, len: 13 }, across: 5, keel: 'tall', flank: 5, flankLen: 6, shoulder: { n: 4, len: 22, kind: 'long' }, hipShield: true, hipSpikes: { n: 1, len: 20 }, tail: 'plain', tailSide: 'small' },
 };
 
 export function ankyShapes(s: AnkySpec): Shape[] {
@@ -269,11 +271,30 @@ export function ankyShapes(s: AnkySpec): Shape[] {
   // Neck half-rings: bands of fused plates.
   for (let i = 0; i < s.rings; i++) {
     const y = 16 + i * 9;
+    if (s.collar && i === s.rings - 1) {
+      // Drawn first, so their bases tuck under the collar.
+      const w = 16 + i * 3;
+      for (let j = 0; j < s.collar.n; j++) {
+        const bx = 50 - w + (2 * w * (j + 0.5)) / s.collar.n;
+        const by = y + 1;
+        const dx = bx - 50;
+        const dy = -9;
+        const k = Math.hypot(dx, dy);
+        const [ux, uy] = [dx / k, dy / k];
+        // Longest at the sides of the collar.
+        const L = s.collar.len * (0.5 + 0.5 * Math.abs(dx) / w);
+        const [px, py] = [-uy * 2.4, ux * 2.4];
+        const [tx, ty] = [bx + ux * L, by + uy * L];
+        out.push({ d: `M${f(bx + px)} ${f(by + py)} Q${f(bx + px * 0.4 + ux * L * 0.3)} ${f(by + py * 0.4 + uy * L * 0.3)} ${f(tx)} ${f(ty)} Q${f(bx - px * 0.4 + ux * L * 0.3)} ${f(by - py * 0.4 + uy * L * 0.3)} ${f(bx - px)} ${f(by - py)} Z`, fill: SPIKE });
+      }
+    }
     out.push({ d: `M${50 - 16 - i * 3} ${y} Q50 ${y - 4} ${50 + 16 + i * 3} ${y} L${50 + 16 + i * 3} ${y + 6} Q50 ${y + 2} ${50 - 16 - i * 3} ${y + 6} Z`, fill: BONE, stroke: SOFT, line: 0.6 });
     const n = s.ringPlates ?? 4;
     for (let j = 0; j < n; j++) {
       const x = 50 - (16 + i * 3) + ((32 + i * 6) * (j + 0.5)) / n;
       out.push(...osteoderm(x, y + 2, 2.6, 2, SPIKE));
+      // The collar's own plates carry spikes too.
+      if (s.collar && i === s.rings - 1) out.push({ d: `M${f(x - 1.4)} ${f(y + 2.5)} L${f(x)} ${f(y - 3.5)} L${f(x + 1.4)} ${f(y + 2.5)} Z`, fill: SPIKE });
     }
   }
   // Shoulder spikes.
