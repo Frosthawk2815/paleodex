@@ -10,6 +10,7 @@
 
 import paleoData from '@/data/globe/paleogeography.json';
 import seaLevelData from '@/data/globe/sealevel.json';
+import biomeData from '@/data/globe/biomes.json';
 import { DEG, plateRotation, type Quat, rotate } from '@/lib/plates';
 
 export const QUATERNARY_MA = 2.58;
@@ -21,6 +22,19 @@ type SeaLevelStep = { minSeaLevel: number; land: Layer; shelf: Layer };
 
 const DATA = paleoData as unknown as { slices: Slice[]; quaternary: SeaLevelStep[] };
 const SEA_LEVEL = seaLevelData as { stepKa: number; metres: number[] };
+
+// Land cover, drawn over the land: thick forest, desert and ice cap; other land is open country.
+// Today (and through the Quaternary) from the RESOLVE Ecoregions 2017 map (Dinerstein et al. 2017,
+// CC BY 4.0). Before that, one map every 20 million years from 540 million years ago, from the
+// Köppen climate zones of a climate model run on the PALEOMAP continents (Pohl et al. 2022,
+// CC BY 4.0): forest is a fully humid climate (from 380 million years ago, after the first forests),
+// desert a hot or cold desert climate, ice an ice-cap climate. Ice sheets (`sheet`) are drawn at
+// their own outline, as they sit on rock partly below sea level: today's from the ecoregion map
+// (all of Antarctica), and since the climate model has none, the Antarctic ice sheet from 34 million
+// years ago. Older than 540 million years: no cover.
+type BiomeSet = { forest: Layer; desert: Layer; ice: Layer; sheet: Layer };
+const BIOMES = biomeData as unknown as { present: BiomeSet; slices: (BiomeSet & { age: number })[] };
+export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[] };
 
 export type Ring = [number, number][]; // [lon, lat]
 export type Polygon = Ring[]; // exterior then holes
@@ -133,18 +147,31 @@ export type Geography = {
   seaLevel?: number;
   // Age of the PaleoDEM map used before the Quaternary.
   mapAge?: number;
+  biomes?: Biomes;
 };
+
+function biomesAt(timeMa: number, cache: Map<number, Quat>): Biomes | undefined {
+  let set: BiomeSet | undefined;
+  if (timeMa <= QUATERNARY_MA) set = BIOMES.present;
+  else if (timeMa <= BIOMES.slices[BIOMES.slices.length - 1]!.age + 10) {
+    let best = BIOMES.slices[0]!;
+    for (const s of BIOMES.slices) if (Math.abs(s.age - timeMa) < Math.abs(best.age - timeMa)) best = s;
+    set = best;
+  }
+  if (!set) return undefined;
+  return { forest: reconstruct(set.forest, timeMa, cache), desert: reconstruct(set.desert, timeMa, cache), ice: reconstruct(set.ice, timeMa, cache), sheet: reconstruct(set.sheet, timeMa, cache) };
+}
 
 export function geographyAt(timeMa: number): Geography {
   const cache = new Map<number, Quat>();
   if (timeMa <= QUATERNARY_MA) {
     const seaLevel = seaLevelAt(timeMa);
     const step = DATA.quaternary.find((s) => seaLevel >= s.minSeaLevel) ?? DATA.quaternary[DATA.quaternary.length - 1];
-    return { land: reconstruct(step.land, timeMa, cache), shelf: reconstruct(step.shelf, timeMa, cache), seaLevel };
+    return { land: reconstruct(step.land, timeMa, cache), shelf: reconstruct(step.shelf, timeMa, cache), seaLevel, biomes: biomesAt(timeMa, cache) };
   }
   let slice = DATA.slices[0];
   for (const s of DATA.slices) if (Math.abs(s.age - timeMa) < Math.abs(slice.age - timeMa)) slice = s;
-  return { land: reconstruct(slice.land, timeMa, cache), shelf: reconstruct(slice.shelf, timeMa, cache), mapAge: slice.age };
+  return { land: reconstruct(slice.land, timeMa, cache), shelf: reconstruct(slice.shelf, timeMa, cache), mapAge: slice.age, biomes: biomesAt(timeMa, cache) };
 }
 
 // Average position of the land, used to turn the globe towards the continents.

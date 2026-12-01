@@ -1,5 +1,5 @@
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PanResponder, Platform, Pressable, type HostInstance, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, Line, LinearGradient, Path, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 
@@ -361,7 +361,9 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   const rotLon = anchorPos ? -anchorPos[0] + camera.lon : -centre[0] + camera.lon;
   const rotLat = anchorPos ? -anchorPos[1] + camera.lat : -centre[1] * 0.6 + camera.lat;
 
-  const { land, shelf, grid, rangeD, projection } = useMemo(() => {
+  // Unique per globe, so two globes on one web page don't share a clip.
+  const clipId = `land${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const { land, shelf, forest, desert, ice, sheet, grid, rangeD, projection } = useMemo(() => {
     const p = geoOrthographic()
       .scale(earthR)
       .translate([ex, ey])
@@ -376,6 +378,10 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
     return {
       land: path({ type: 'MultiPolygon', coordinates: geo.land }) ?? '',
       shelf: path({ type: 'MultiPolygon', coordinates: geo.shelf }) ?? '',
+      forest: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.forest }) ?? '') : '',
+      desert: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.desert }) ?? '') : '',
+      ice: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.ice }) ?? '') : '',
+      sheet: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.sheet }) ?? '') : '',
       grid: earthR > 40 ? (path(GRATICULE) ?? '') : '',
       rangeD: phase ? (path({ type: 'MultiPolygon', coordinates: phasePolygons(phase) }) ?? '') : '',
       projection: p,
@@ -526,6 +532,9 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
         accessibilityLabel={t('Globe showing Earth {n} million years ago. Drag to spin, pinch to zoom.', { n: Math.round(timeMa) })}>
         <Svg width={w} height={h}>
           <Defs>
+            <ClipPath id={clipId}>
+              <Path d={land} />
+            </ClipPath>
             <RadialGradient id="ocean" cx="40%" cy="35%" r="70%">
               <Stop offset="0" stopColor="#3A7CA5" />
               <Stop offset="1" stopColor="#0B2A45" />
@@ -577,6 +586,16 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
           {/* Outlines in the fill colour hide hairline gaps between neighbouring plate fragments. */}
           <Path d={shelf} fill="#2F6F9A" stroke="#2F6F9A" strokeWidth={zoom > 2 ? 2 : 0.8} strokeLinejoin="round" />
           <Path d={land} fill="#9DBF7A" stroke="#9DBF7A" strokeWidth={zoom > 2 ? 2.5 : 0.8} strokeLinejoin="round" />
+          {/* Land cover, kept inside the coastline: thick forest, desert, then ice on top. */}
+          {(forest !== '' || desert !== '' || ice !== '') && (
+            <G clipPath={`url(#${clipId})`}>
+              {forest !== '' && <Path d={forest} fill="#4E7F3A" />}
+              {desert !== '' && <Path d={desert} fill="#E2C98B" />}
+              {ice !== '' && <Path d={ice} fill="#F3F6F8" />}
+            </G>
+          )}
+          {/* Ice sheets at their own outline: they rest on rock that is partly below sea level. */}
+          {sheet !== '' && <Path d={sheet} fill="#F3F6F8" stroke="#F3F6F8" strokeWidth={0.6} strokeLinejoin="round" />}
           {rangeD !== '' && (
             <Path d={rangeD} fill="#FF7043" fillOpacity={0.45} stroke="#FFCCBC" strokeWidth={1.2} strokeLinejoin="round" />
           )}

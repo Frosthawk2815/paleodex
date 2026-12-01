@@ -29,6 +29,9 @@ export default function CreditsScreen() {
       <Text style={[styles.body, { color: palette.text }]}>
         {t('Ancient land and sea: Scotese & Wright (2018), PALEOMAP PaleoAtlas. Sea level: Spratt & Lisiecki (2016); Bintanja & van de Wal (2008). Geological time scale and colours: ICS International Chronostratigraphic Chart.')}
       </Text>
+      <Text style={[styles.body, { color: palette.text }]}>
+        {t('Forests, deserts and ice today: RESOLVE Ecoregions 2017, Dinerstein et al. (2017), CC BY 4.0. In the past: modelled climate zones from Pohl, Wong Hearing, Franc, Sepulchre & Scotese (2022), CC BY 4.0.')}
+      </Text>
       <Text style={[styles.heading, { color: palette.text }]}>{t('Species pictures ({n})', { n: rows.length })}</Text>
       <Text style={[styles.body, { color: palette.muted }]}>
         {t('Freely licensed images from Wikimedia Commons and Wikipedia. Each is credited to its artist or photographer under the licence shown. Tap a licence or source to open it. Artists’ restorations are interpretations and may not match the latest science.')}
