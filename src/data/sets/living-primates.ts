@@ -2206,5 +2206,111 @@ export const LIVING_PRIMATES: DataSet = {
       ],
       keywords: ['chimpanzee', 'chimp', 'pan', 'bonobo', 'great ape', 'africa'],
     },
+    {
+      id: 'pan-paniscus',
+      name: 'Pan paniscus',
+      common: 'Bonobo',
+      clade: 'hominidae',
+      status: 'full',
+      ageText: 'Living today',
+      placeText: 'Democratic Republic of the Congo, south of the Congo River',
+      formations: [],
+      summary: [
+        'With the chimpanzee, our closest living relative, found only south of the Congo River, which split it from chimpanzees about 1–2 million years ago. Bonobos are more slender than chimpanzees, live in groups led by females, and settle tensions with sex and play rather than fights.',
+      ],
+      facts: [
+        {
+          label: 'Weight',
+          value: 'About 30–40 kg',
+        },
+        {
+          label: 'IUCN status',
+          value: 'Endangered',
+        },
+      ],
+      keywords: ['bonobo', 'pygmy chimpanzee', 'pan', 'great ape', 'congo', 'africa'],
+    },
+    {
+      id: 'pongo-abelii',
+      name: 'Pongo abelii',
+      common: 'Sumatran orangutan',
+      clade: 'hominidae',
+      status: 'full',
+      ageText: 'Living today',
+      placeText: 'Northern Sumatra, Indonesia',
+      formations: [],
+      summary: [
+        'An orangutan of the rainforests of northern Sumatra, slimmer and paler than the Bornean, and even more tied to the trees: the Sumatran tiger means it rarely comes down to the ground. Some groups use sticks as tools to get seeds and insects.',
+      ],
+      facts: [
+        {
+          label: 'Weight',
+          value: 'Males about 70–90 kg; females about 35–45 kg',
+        },
+        {
+          label: 'IUCN status',
+          value: 'Critically Endangered',
+        },
+      ],
+      keywords: ['sumatran orangutan', 'orangutan', 'pongo', 'great ape', 'sumatra', 'indonesia'],
+    },
+    {
+      id: 'pongo-tapanuliensis',
+      name: 'Pongo tapanuliensis',
+      common: 'Tapanuli orangutan',
+      clade: 'hominidae',
+      status: 'full',
+      ageText: 'Living today',
+      placeText: 'Batang Toru forest, North Sumatra, Indonesia',
+      formations: [],
+      summary: [
+        'The rarest great ape, with fewer than 800 left in the Batang Toru forest south of Lake Toba. It was named in 2017, the first new great ape species described since the bonobo in 1929, from its skull, teeth and DNA, which show its line split from the other orangutans over three million years ago.',
+      ],
+      facts: [
+        {
+          label: 'Named',
+          value: 'Alexander Nater and colleagues, 2017',
+        },
+        {
+          label: 'IUCN status',
+          value: 'Critically Endangered',
+        },
+      ],
+      keywords: ['tapanuli orangutan', 'orangutan', 'pongo', 'great ape', 'batang toru', 'sumatra', 'indonesia'],
+    },
+    {
+      id: 'gorilla-beringei',
+      name: 'Gorilla beringei',
+      common: 'Eastern gorilla',
+      clade: 'hominidae',
+      status: 'full',
+      ageText: 'Living today',
+      placeText: 'Eastern Democratic Republic of the Congo, Rwanda and Uganda',
+      formations: [],
+      summary: [
+        'The largest living primate, with two subspecies: Grauer’s gorilla of the eastern Congo lowlands and the mountain gorilla of the Virunga volcanoes and Bwindi. Mountain gorillas have longer, thicker fur for the cold; protection has brought their numbers up to over 1,000.',
+      ],
+      facts: [
+        {
+          label: 'Weight',
+          value: 'Males about 140–220 kg; females about 70–100 kg',
+        },
+        {
+          label: 'IUCN status',
+          value: 'Critically Endangered',
+        },
+      ],
+      keywords: [
+        'eastern gorilla',
+        'mountain gorilla',
+        'grauer’s gorilla',
+        'gorilla',
+        'great ape',
+        'congo',
+        'rwanda',
+        'uganda',
+        'africa',
+      ],
+    },
   ],
 };
