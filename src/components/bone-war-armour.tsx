@@ -10,6 +10,14 @@ import { frillShapes, frillSpec, HAND_DRAWN } from '@/lib/bone-war-frills';
 import { skullOf } from '@/lib/bone-war-skull-stand-ins';
 import { TRACED } from '@/lib/bone-war-traced';
 import { thyreoShapes } from '@/lib/bone-war-thyreo';
+import { SPECIES } from '@/data/life';
+import { cladePath } from '@/lib/life';
+
+// Ankylosaurs and their early relatives (their armour is drawn on an ankylosaur's body).
+const isAnkylosaur = (id?: string) => {
+  const s = id ? SPECIES.find((x) => x.id === id) : undefined;
+  return !!s && cladePath(s.clade).some((c) => ['ankylosauria', 'parankylosauria', 'scelidosauridae'].includes(c.id));
+};
 
 const LINE = '#2E2418';
 const TRACED_FILL = { bone: '#9A7650', ridge: '#7A5C3C', hole: '#5E4630', horn: '#D2BC92', line: LINE };
@@ -39,12 +47,12 @@ export function tracedSkull(speciesId: string | undefined): ReactNode {
 export function armour(d: Defence, speciesId?: string): ReactNode {
   // Stegosaurs and ankylosaurs: each drawn to its own armour, seen from above.
   if (d === 'plates' || d === 'osteoderms') {
-    const own = thyreoShapes(speciesId);
+    const own = thyreoShapes(speciesId, d, isAnkylosaur(speciesId));
     if (own)
       return (
         <G>
           {own.map((p, i) => (
-            <Path key={i} d={p.d} fill={p.fill} stroke={p.fill === 'none' ? '#5E4C34' : LINE} strokeWidth={p.line ?? 0.7} />
+            <Path key={i} d={p.d} fill={p.fill} stroke={p.line === 0 ? 'none' : (p.stroke ?? (p.fill === 'none' ? '#5E4C34' : LINE))} strokeWidth={p.line ?? 0.7} />
           ))}
         </G>
       );
@@ -107,29 +115,6 @@ export function armour(d: Defence, speciesId?: string): ReactNode {
           <Path d="M50 6 Q96 28 90 88 Q80 130 50 136 Q20 130 10 88 Q4 28 50 6 Z" fill="#3B4248" />
           {[-30, -20, -10, 0, 10, 20, 30].map((o) => (
             <Path key={o} d={`M${50 + o * 0.5} 10 Q${50 + o * 1.25} 70 ${50 + o * 0.2} 132`} stroke="#9AA3AA" strokeWidth={1.6} fill="none" />
-          ))}
-        </G>
-      );
-    case 'osteoderms':
-      // An ankylosaur's back: rows of keeled bony plates set in the skin, spikes along the sides.
-      return (
-        <G stroke={LINE} strokeWidth={0.8}>
-          <Rect x={8} y={4} width={84} height={132} rx={18} fill="#6E5D45" />
-          {[0, 1, 2, 3, 4, 5, 6].map((r) => (
-            <G key={r}>
-              {[0, 1, 2, 3].map((c) => {
-                const x = 22 + c * 19 + (r % 2 ? 9 : 0) - (r % 2 && c === 3 ? 76 : 0);
-                const y = 16 + r * 18;
-                return (
-                  <G key={c}>
-                    <Ellipse cx={x} cy={y} rx={8} ry={7} fill="#9C8664" />
-                    <Path d={`M${x} ${y - 6} L${x} ${y + 6}`} stroke="#5E4C34" strokeWidth={1.4} />
-                  </G>
-                );
-              })}
-              <Path d={`M9 ${12 + r * 18} L0 ${18 + r * 18} L9 ${22 + r * 18} Z`} fill="#B9A27A" />
-              <Path d={`M91 ${12 + r * 18} L100 ${18 + r * 18} L91 ${22 + r * 18} Z`} fill="#B9A27A" />
-            </G>
           ))}
         </G>
       );
@@ -206,20 +191,6 @@ export function armour(d: Defence, speciesId?: string): ReactNode {
         }
       return <G>{rows}</G>;
     }
-    case 'plates':
-      // A stegosaur's back: two staggered rows of tall bony plates along the spine.
-      return (
-        <G stroke={LINE} strokeWidth={1}>
-          <Path d="M50 0 L50 140" stroke="#6E5D45" strokeWidth={6} />
-          {[10, 30, 52, 76, 100, 122].map((y, i) => {
-            const s = [9, 13, 16, 16, 13, 9][i]!;
-            const left = i % 2 === 0;
-            const x = left ? 50 - 2 : 50 + 2;
-            const tip = left ? x - s * 2.2 : x + s * 2.2;
-            return <Path key={y} d={`M${x} ${y - s} Q${tip} ${y - s * 0.6} ${tip} ${y} Q${tip} ${y + s * 0.6} ${x} ${y + s} Z`} fill="#A07A52" />;
-          })}
-        </G>
-      );
     case 'dome':
       // A pachycephalosaur's skull: a thick dome of solid bone ringed with small bony knobs.
       return (
