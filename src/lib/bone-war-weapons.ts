@@ -34,7 +34,7 @@ export type Jaw =
 // broad, soft pads with small nails; sthenurine: the one big toe of short-faced kangaroos.
 export type Foot =
   | 'sauropod' | 'titanosaur' | 'sauropodiform' | 'elephant' | 'ornithopod' | 'bird' | 'ratite' | 'ostrich'
-  | 'rhino' | 'fourtoe' | 'fivetoe' | 'horse' | 'threetoe' | 'cloven' | 'cloven4' | 'camel' | 'wombat' | 'kangaroo' | 'sthenurine';
+  | 'rhino' | 'fourtoe' | 'fivetoe' | 'horse' | 'threetoe' | 'cloven' | 'cloven4' | 'camel' | 'diprotodon' | 'kangaroo' | 'sthenurine';
 // Weapons for a bash, rising from below (and the spear humans thrust).
 // Tail weapons: the thagomizer, clubs and fish tail fins swing in an arc; whales and manatees
 // slap their flukes down.
@@ -53,7 +53,7 @@ export type Bash =
   | 'tailfin'
   | 'sharktail'
   | 'thresher'
-  | 'spear' | 'ceratopsian' | 'rhino' | 'twin' | 'bovid' | 'antlers' | 'dome' | 'club' | 'spikes' | 'tusks' | 'lance' | 'forked';
+  | 'spear' | 'ceratopsian' | 'rhino' | 'twin' | 'bovid' | 'antlers' | 'dome' | 'club' | 'spikes' | 'tusks' | 'lance' | 'forked' | 'rump';
 
 // Teeth on the roof of the mouth: pterygoid teeth (a short row near the middle, as in mosasaurs and
 // iguanas), palatine teeth (a row running alongside the main teeth, as in snakes, the tuatara, pike
@@ -179,7 +179,8 @@ const BY_CLADE: Record<string, Weapon> = {
   embrithopoda: bash('twin'),
   giraffidae: stomp('cloven'),
   camelidae: stomp('camel'), // living camels and llamas walk on soft pads, not hoof tips
-  diprotodontidae: stomp('wombat'),
+  diprotodontidae: stomp('diprotodon'),
+  vombatidae: bash('rump'), // wombats defend themselves with the tough plate over their rump
   pilosa: slash(3),
   cingulata: slash(3),
   glyptodontidae: bash('ringed'), // a tail armoured in flexible rings; only Doedicurus had a club

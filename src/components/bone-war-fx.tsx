@@ -471,7 +471,7 @@ function footprint(foot: Foot): ReactNode {
           <Ellipse cx={62} cy={27} rx={5} ry={7} />
         </G>
       );
-    case 'wombat':
+    case 'diprotodon':
       // A broad padded hand with five short toes, the outer one the largest (Diprotodon).
       return (
         <G fill={ink}>
@@ -791,6 +791,23 @@ function basher(shape: Bash): ReactNode {
       );
     case 'forked':
       return <Path d="M28 100 Q36 40 24 12 Q44 28 50 58 Q56 28 76 12 Q64 40 72 100 Z" fill="#7C6450" stroke={LINE} strokeWidth={1} />;
+    case 'rump':
+      // A wombat backing up, rump first: the tough plate of cartilage and thick skin over its
+      // hips, which it uses to block its burrow and crush an intruder against the roof. A stubby
+      // tail in the middle, clawed hind feet either side.
+      return (
+        <G stroke={LINE} strokeWidth={1}>
+          <Path d="M10 100 Q6 30 50 12 Q94 30 90 100 Z" fill="#7A6A58" />
+          <Ellipse cx={50} cy={34} rx={31} ry={19} fill="#93826C" />
+          <Path d="M30 30 Q50 22 70 30 M26 40 Q50 32 74 40" stroke="#6A5B4A" strokeWidth={1.2} fill="none" />
+          <Ellipse cx={50} cy={17} rx={5} ry={3.5} fill="#5E5040" />
+          <G fill="#5E5040">
+            <Ellipse cx={12} cy={56} rx={8} ry={12} rotation={-18} origin="12,56" />
+            <Ellipse cx={88} cy={56} rx={8} ry={12} rotation={18} origin="88,56" />
+          </G>
+          <Path d="M6 48 L1 42 M9 46 L5 39 M13 45 L11 38 M94 48 L99 42 M91 46 L95 39 M87 45 L89 38" stroke={IVORY} strokeWidth={1.6} strokeLinecap="round" />
+        </G>
+      );
   }
 }
 
