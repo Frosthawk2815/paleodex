@@ -114,7 +114,7 @@ function TutorialGame() {
   const { profile, update } = useProfile();
   const palette = usePalette();
   const t = useT();
-  const [{ s: first, roles }] = useState(() => tutorialGame(profile, profile.name || t('You'), t('Practice opponent')));
+  const [{ s: first, roles }] = useState(() => tutorialGame(profile, profile.name || t('You'), 'Múinteoirmanac'));
   const [state, setState] = useState<GameState>(first);
   const [step, setStep] = useState(0);
   // The move the current lesson asks for, once its message is closed.
