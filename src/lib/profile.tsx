@@ -64,6 +64,9 @@ export type Profile = {
   champions: string[];
   // Losses against each champion, to find the one the player struggled with most.
   championLosses: Record<string, number>;
+  // True once the Bone War tutorial has been played to the end (it then leaves the opponent list,
+  // staying under How to play).
+  tutorialDone?: boolean;
   settings: Settings;
 };
 // Something another screen (e.g. the profile) asks the main screen to show when it returns to it.

@@ -111,7 +111,7 @@ function ComputerGame({ champion: style, shadow = false }: { champion?: Champion
 // the board pings where to tap, and only that move is allowed. The opponent can't win: the
 // player's HP never drops below 1.
 function TutorialGame() {
-  const { profile } = useProfile();
+  const { profile, update } = useProfile();
   const palette = usePalette();
   const t = useT();
   const [{ s: first, roles }] = useState(() => tutorialGame(profile, profile.name || t('You'), t('Practice opponent')));
@@ -170,6 +170,12 @@ function TutorialGame() {
       return () => clearTimeout(id);
     }
   }, [state, roles]);
+
+  // Finishing it (winning the practice game) takes it off the opponent list.
+  const finished = state.over && state.winner === ME;
+  useEffect(() => {
+    if (finished && !profile.tutorialDone) update({ tutorialDone: true });
+  }, [finished, profile.tutorialDone, update]);
 
   const close = () => {
     if (!lesson) return;

@@ -1,10 +1,12 @@
-import { Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
 
 import { useProfileStyles } from '@/components/profile-ui';
 import { DECK_SIZE, MIN_DECK } from '@/lib/bone-war';
 import { useT } from '@/lib/i18n';
 
-// The basic rules of Bone War, shown on the Bone War menu and under the deck builder.
+// The basic rules of Bone War, shown on the Bone War menu and under the deck builder, with a
+// button to play the guided tutorial.
 export function BoneWarRules() {
   const st = useProfileStyles();
   const t = useT();
@@ -23,6 +25,10 @@ export function BoneWarRules() {
     <>
       <Text style={st.heading}>{t('How to play')}</Text>
       <View style={[st.card, { padding: 16, gap: 8 }]}>
+        {/* The tutorial is always here, even after it has left the opponent list. */}
+        <Pressable onPress={() => router.push({ pathname: '/profile/bone-war-game', params: { mode: 'tutorial' } })} accessibilityRole="button" style={({ pressed }) => [st.button, pressed && st.pressed]}>
+          <Text style={st.buttonText}>{t('Play the tutorial')}</Text>
+        </Pressable>
         {lines.map((l) => (
           <Text key={l} style={st.text}>
             {l}

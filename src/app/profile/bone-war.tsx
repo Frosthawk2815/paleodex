@@ -76,7 +76,8 @@ export default function BoneWarScreen() {
 
       <LoadoutPicker />
 
-      {row(t('Tutorial: learn to play'), t('A guided practice game you can’t lose. Uses loadout 1, your deck, or a random loadout.'), () => router.push({ pathname: '/profile/bone-war-game', params: { mode: 'tutorial' } }))}
+      {/* The tutorial heads the list until it has been finished; after that it's under How to play. */}
+      {!profile.tutorialDone && row(t('Tutorial: learn to play'), t('A guided practice game you can’t lose. Uses loadout 1, your deck, or a random loadout.'), () => router.push({ pathname: '/profile/bone-war-game', params: { mode: 'tutorial' } }))}
       {row(t('Play the computer'), ready ? t('A practice battle against Animal Almanac') : t('Build a deck first'), () => router.push({ pathname: '/profile/bone-war-game', params: { mode: 'ai' } }), !ready)}
       {row(t('Play a friend'), ready ? t('Two phones, connected with a battle code') : t('Build a deck first'), () => router.push({ pathname: '/profile/bone-war-game', params: { mode: 'friend' } }), !ready)}
 
