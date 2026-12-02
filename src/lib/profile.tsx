@@ -17,7 +17,8 @@ export type PageRef = { kind: 'species' | 'clade' | 'event' | 'extinction'; id: 
 // eye: the colours of the crocodile eye on your cards in play (light and dark scales, iris, and the
 // white of the eye).
 export type EyeColours = { light: string; dark: string; iris: string; sclera: string };
-export type CardStyle = { back: string; border: string; layout?: 'squares' | 'rings' | 'cross' | 'bars' | 'numbers' | 'icons'; eye?: EyeColours };
+// star: the colour of the star shapes along the top of the card's face.
+export type CardStyle = { back: string; border: string; star?: string; layout?: 'squares' | 'rings' | 'cross' | 'bars' | 'numbers' | 'icons'; eye?: EyeColours };
 export type Loadout = { name: string; deck: string[]; cardStyle: CardStyle };
 export const LOADOUT_SLOTS = 5;
 // A picture of one of their favourite species, or a photo they chose from their device.

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { BoneWarCard, STAT_LAYOUTS, StatDisplay } from '@/components/bone-war-card';
+import { BoneWarCard, DEFAULT_STAR, STAT_LAYOUTS, StatDisplay } from '@/components/bone-war-card';
 import { CrocEye, DEFAULT_EYE } from '@/components/bone-war-fx';
 import { BoneWarRules } from '@/components/bone-war-rules';
 import { useProfileStyles } from '@/components/profile-ui';
@@ -17,6 +17,8 @@ const SAMPLE = { attack: 3, defence: 2, speed: 1, swim: 0 };
 
 // Every colour offered for card backs and borders: each swatch's light and dark shade.
 const COLOURS = SWATCHES.flatMap((s) => [s.dark, s.light]).concat(['#C9A227', '#8C1C13']);
+// Star colours: gold, white and black first, then the card colours.
+const STAR_COLOURS = [DEFAULT_STAR, '#FFFFFF', '#111111', ...COLOURS];
 
 // Choices for the crocodile eye on your cards in play.
 const EYE_CHOICES: Record<keyof EyeColours, string[]> = {
@@ -54,10 +56,10 @@ export default function BoneWarDeckScreen() {
     update({ deck: [...inDeck, ...rest].slice(0, DECK_SIZE) });
   };
 
-  const swatchRow = (which: 'back' | 'border') => (
+  const swatchRow = (which: 'back' | 'border' | 'star') => (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      {COLOURS.map((c) => {
-        const on = profile.cardStyle[which].toLowerCase() === c.toLowerCase();
+      {(which === 'star' ? STAR_COLOURS : COLOURS).map((c) => {
+        const on = (profile.cardStyle[which] ?? DEFAULT_STAR).toLowerCase() === c.toLowerCase();
         return (
           <Pressable
             key={`${which}-${c}`}
@@ -84,6 +86,9 @@ export default function BoneWarDeckScreen() {
       {swatchRow('back')}
       <Text style={st.rowTitle}>{t('Card colour (face and border)')}</Text>
       {swatchRow('border')}
+      <Text style={st.rowTitle}>{t('Stars')}</Text>
+      <Text style={st.muted}>{t('The row of stars along the top of a card shows its rank, 1 to 5.')}</Text>
+      {swatchRow('star')}
       <Text style={st.rowTitle}>{t('Crocodile eye')}</Text>
       <Text style={st.muted}>{t('Shown on your cards in play: closed while your opponent hasn’t seen the card, open once it’s revealed. Only you see it.')}</Text>
       <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
@@ -308,7 +313,7 @@ function Loadouts() {
               </Pressable>
             )}
             <Pressable
-              onPress={() => setSlot(i, { name: l?.name || t('Loadout {n}', { n: i + 1 }), deck: [...profile.deck], cardStyle: { back: profile.cardStyle.back, border: profile.cardStyle.border } })}
+              onPress={() => setSlot(i, { name: l?.name || t('Loadout {n}', { n: i + 1 }), deck: [...profile.deck], cardStyle: { back: profile.cardStyle.back, border: profile.cardStyle.border, star: profile.cardStyle.star } })}
               disabled={profile.deck.length === 0}
               accessibilityRole="button"
               style={({ pressed }) => [st.button, { flex: 1, paddingVertical: 8, backgroundColor: palette.card, borderWidth: 1, borderColor: palette.border }, pressed && st.pressed, profile.deck.length === 0 && { opacity: 0.5 }]}>

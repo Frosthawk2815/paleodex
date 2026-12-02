@@ -25,6 +25,24 @@ export function CardBackIcon({ size = 18 }: { size?: number }) {
   );
 }
 
+// The colour of the stars along the top of a card, unless the player picks another.
+export const DEFAULT_STAR = '#FFD54A';
+const STAR_PATH = 'M12 1.6 L14.9 8.6 L22.4 9.2 L16.7 14.1 L18.5 21.5 L12 17.5 L5.5 21.5 L7.3 14.1 L1.6 9.2 L9.1 8.6 Z';
+
+// A card's rank: one flat star shape per star, in the player's star colour, on a band of the card's
+// back colour. A thin dark or light edge keeps them visible whatever the two colours are.
+export function StarRow({ stars, size, color, edge }: { stars: number; size: number; color: string; edge: string }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: size * 0.12, justifyContent: 'center', alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {Array.from({ length: stars }, (_, i) => (
+        <Svg key={i} width={size} height={size} viewBox="0 0 24 24">
+          <Path d={STAR_PATH} fill={color} stroke={edge} strokeOpacity={0.45} strokeWidth={1.4} strokeLinejoin="round" />
+        </Svg>
+      ))}
+    </View>
+  );
+}
+
 // Card proportions: 5 wide by 7 tall, like a playing card.
 export const CARD_RATIO = 7 / 5;
 
@@ -201,7 +219,7 @@ export function BoneWarCard({
   faceDown?: boolean;
   highlight?: string;
   // Another player's colours (default: this player's).
-  cardStyle?: { back: string; border: string };
+  cardStyle?: { back: string; border: string; star?: string };
   // Another player's photos (species id to picture); their cards never show this player's photos.
   art?: Record<string, string>;
   // Another player's font for the card's name (their paper theme).
@@ -210,6 +228,7 @@ export function BoneWarCard({
   const { profile } = useProfile();
   const own = useOwnPicture();
   const { back, border } = cardStyle ?? profile.cardStyle;
+  const starColour = (cardStyle ?? profile.cardStyle).star ?? DEFAULT_STAR;
   const height = width * CARD_RATIO;
   const radius = width * 0.08;
   const edge = Math.max(2, width * 0.04);
@@ -225,7 +244,6 @@ export function BoneWarCard({
 
   const ink = inkOn(border);
   const name = cardName(card);
-  const stars = '★'.repeat(card.stars);
   // Species pictures by species id; an extinction's own photo (if the player added one) by
   // "extinction:id".
   const pictured = card.kind === 'species' ? card.id : (card.speciesId ?? `extinction:${card.id}`);
@@ -241,7 +259,12 @@ export function BoneWarCard({
           ? `${name}, ${card.stars} stars. Attack ${card.stats.attack}, defence ${card.stats.defence}, speed ${card.stats.speed}, swim ${card.stats.swim}.`
           : `${name} extinction card, ${card.stars} stars.`
       }>
-      <View style={[styles.picture, { height: height * 0.4, borderTopLeftRadius: radius * 0.7, borderTopRightRadius: radius * 0.7, backgroundColor: back }]}>
+      {/* The card's rank, its stars, along the top: the level of its questions before the
+          opponent's attack or a reveal makes them easier. */}
+      <View style={{ height: height * 0.095, alignSelf: 'stretch', justifyContent: 'center', backgroundColor: back, borderTopLeftRadius: radius * 0.7, borderTopRightRadius: radius * 0.7 }}>
+        <StarRow stars={card.stars} size={height * 0.078} color={starColour} edge={inkOn(back)} />
+      </View>
+      <View style={[styles.picture, { height: height * 0.31, backgroundColor: back }]}>
         {picture ? (
           <Image source={{ uri: picture }} style={StyleSheet.absoluteFill} contentFit="cover" />
         ) : card.kind === 'extinction' ? (
@@ -254,7 +277,6 @@ export function BoneWarCard({
       <Text style={[styles.name, { color: ink, fontSize: small ? width * 0.1 : width * 0.085 }, font ? { fontFamily: font, fontWeight: 'normal' } : null]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {name}
       </Text>
-      <Text style={[styles.stars, { color: ink, fontSize: width * 0.08 }]}>{stars}</Text>
       {card.kind === 'species' ? (
         <StatDisplay
           stats={card.stats}
@@ -285,7 +307,6 @@ const styles = StyleSheet.create({
   card: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   picture: { width: '100%', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   name: { fontWeight: '800', textAlign: 'center', marginTop: 3, paddingHorizontal: 3 },
-  stars: { letterSpacing: 1 },
   extinct: { fontWeight: '700', textAlign: 'center' },
   when: { textAlign: 'center' },
 });

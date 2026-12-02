@@ -1,20 +1,24 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { Board } from '@/components/bone-war-board';
+import { Board, type Guide, sameAction } from '@/components/bone-war-board';
+import { GuidePopup } from '@/components/bone-war-guide';
 import { BoneWarFriend } from '@/components/bone-war-friend';
 import { SPECIES } from '@/data/life';
 import { deckCards, EXTINCTION_CARD_KEYS, lookOf } from '@/lib/bone-war';
 import { CHAMPIONS, championAnswers, championDeck, championMove, type ChampionStyle, BLACK, SHADOW, SHADOW_CARDS, shadowStyle } from '@/lib/bone-war-champions';
 import { useLeaveGuard } from '@/hooks/use-leave-guard';
 import { usePalette } from '@/hooks/use-palette';
-import { type Action, aiAnswers, aiDeck, aiMove, apply, type GameState, newGame } from '@/lib/bone-war-game';
+import { type Action, aiAnswers, aiDeck, aiMove, apply, type GameState, legal, newGame } from '@/lib/bone-war-game';
+import { botMove, STEPS, type TutorialCtx, tutorialGame } from '@/lib/bone-war-tutorial';
 import { useProfile } from '@/lib/profile';
 import { useT } from '@/lib/i18n';
 
 const NO_ART: Record<string, string> = {};
 const ME = 0 as const;
 const AI = 1 as const;
+const BOT = AI;
 
 export default function BoneWarGameScreen() {
   const { mode, style } = useLocalSearchParams<{ mode?: string; style?: string }>();
@@ -22,6 +26,7 @@ export default function BoneWarGameScreen() {
   // The deck comes from the saved profile, so wait for it.
   if (!loaded) return null;
   if (mode === 'friend') return <BoneWarFriend />;
+  if (mode === 'tutorial') return <TutorialGame />;
   if (mode === 'champion' && style === SHADOW) return <ComputerGame key={SHADOW} shadow />;
   const champion = mode === 'champion' ? CHAMPIONS.find((c) => c.style === style) : undefined;
   return <ComputerGame key={champion?.style ?? 'ai'} champion={champion?.style} />;
@@ -101,3 +106,98 @@ function ComputerGame({ champion: style, shadow = false }: { champion?: Champion
   return <Board state={state} me={ME} act={act} oppStyle={oppStyle} oppLook={champion ? champion.look : lookOf(palette)} oppArt={NO_ART} onExit={() => router.back()} oppGlitch={shadow} />;
 }
 
+
+// The guided tutorial: a scripted practice game. Each lesson's message must be closed by hand; then
+// the board pings where to tap, and only that move is allowed. The opponent can't win: the
+// player's HP never drops below 1.
+function TutorialGame() {
+  const { profile } = useProfile();
+  const palette = usePalette();
+  const t = useT();
+  const [{ s: first, roles }] = useState(() => tutorialGame(profile, profile.name || t('You'), t('Practice opponent')));
+  const [state, setState] = useState<GameState>(first);
+  const [step, setStep] = useState(0);
+  // The move the current lesson asks for, once its message is closed.
+  const [expected, setExpected] = useState<Action | null>(null);
+  // The lesson whose move is awaited.
+  const [doing, setDoing] = useState(0);
+  // The message shows a moment after the board settles (animations, the opponent's turn).
+  const [settledAt, setSettledAt] = useState(-1);
+
+  // Never lets the player lose.
+  const safe = (s: GameState): GameState => {
+    if (s.players[ME].hp >= 1 && !(s.over && s.winner !== ME)) return s;
+    const n: GameState = JSON.parse(JSON.stringify(s));
+    n.players[ME].hp = Math.max(1, n.players[ME].hp);
+    if (n.over && n.winner !== ME) {
+      n.over = false;
+      n.winner = null;
+    }
+    return n;
+  };
+
+  const ctx: TutorialCtx = { s: state, roles, turn: Math.floor(state.round / 2) };
+  // The current lesson: skipped ones are passed over once it's time to show them.
+  const ready = !state.pending && !state.over && state.turn === ME;
+  let cur = step;
+  while (ready && !expected && cur < STEPS.length && STEPS[cur]!.skip?.(ctx)) cur++;
+  const lesson = cur < STEPS.length ? STEPS[cur] : undefined;
+  const settled = settledAt === state.seq;
+  const showing = !!lesson && !expected && ready && settled && (!lesson.mine || state.turn === ME);
+
+  useEffect(() => {
+    if (!ready) return;
+    const seq = state.seq;
+    const id = setTimeout(() => setSettledAt(seq), state.fx?.length ? 1300 : 500);
+    return () => clearTimeout(id);
+  }, [ready, state.seq, state.fx?.length]);
+
+  // The practice opponent: scripted turns, and it always gets its questions wrong.
+  useEffect(() => {
+    if (state.over) return;
+    const p = state.pending;
+    if (p && p.answerer === BOT) {
+      const id = setTimeout(() => setState((s) => safe(apply(s, BOT, { type: 'answer', correct: false }))), 1400);
+      return () => clearTimeout(id);
+    }
+    if (!p && state.turn === BOT) {
+      const id = setTimeout(() => {
+        setState((s) => {
+          const next = apply(s, BOT, botMove(s, roles, Math.floor(s.round / 2)), () => 0.99);
+          return safe(next === s ? apply(s, BOT, { type: 'end' }) : next);
+        });
+      }, state.fx?.length ? 1700 : 1100);
+      return () => clearTimeout(id);
+    }
+  }, [state, roles]);
+
+  const close = () => {
+    if (!lesson) return;
+    const a = lesson.expect?.(ctx) ?? null;
+    if (a && legal(state, ME, a)) {
+      setExpected(a);
+      setDoing(cur);
+    }
+    setStep(cur + 1);
+  };
+
+  const act = (a: Action) => {
+    // Forfeiting just leaves the tutorial.
+    if (a.type === 'forfeit') return router.back();
+    if (expected && a.type !== 'answer') {
+      if (!sameAction(a, expected) || !legal(state, ME, a)) return;
+      setExpected(null);
+    }
+    setState((s) => safe(apply(s, ME, a)));
+  };
+
+  // Arrows: the open message's, or (while its move is awaited) the last message's.
+  const pointing = expected ? STEPS[doing] : showing ? lesson : undefined;
+  const guide: Guide = { expect: expected, arrows: pointing?.arrows?.(ctx).filter(Boolean) ?? [] };
+  return (
+    <View style={{ flex: 1 }}>
+      <Board state={state} me={ME} act={act} oppStyle={profile.cardStyle} oppLook={lookOf(palette)} oppArt={NO_ART} onExit={() => router.back()} guide={guide} />
+      {showing && lesson && <GuidePopup key={cur} text={lesson.text(ctx)} at={lesson.at ?? 'top'} onNext={close} step={cur + 1} steps={STEPS.length} />}
+    </View>
+  );
+}

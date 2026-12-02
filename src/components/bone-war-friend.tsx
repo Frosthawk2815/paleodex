@@ -16,7 +16,7 @@ import { useProfile } from '@/lib/profile';
 import { useT } from '@/lib/i18n';
 import { Board } from '@/components/bone-war-board';
 
-type Style = { back: string; border: string };
+type Style = { back: string; border: string; star?: string };
 type Stage =
   | { kind: 'start' }
   | { kind: 'host'; code: string; status: string }

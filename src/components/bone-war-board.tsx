@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BoneWarCard } from '@/components/bone-war-card';
 import { CrocEye, DefenceFx, FadeOut, Jolt, joltFor, Splash, WeaponFx } from '@/components/bone-war-fx';
+import { GuideArrow, Ping } from '@/components/bone-war-guide';
 import { GlitchText, useGlitch } from '@/components/glitch';
 import { useProfileStyles } from '@/components/profile-ui';
 import { usePalette } from '@/hooks/use-palette';
@@ -21,6 +22,18 @@ import { useT } from '@/lib/i18n';
 
 const HP_RED = '#D32F2F';
 
+// Whether two actions are the same move.
+export const sameAction = (a: Action, b: Action) => {
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  return Object.keys({ ...x, ...y }).every((k) => x[k] === y[k]);
+};
+
+// The tutorial's pointers: the one move the player may make now (pinged where to tap), and arrows
+// at cards ("hand-0", "front-1", "oppFront-2"...) or parts of the board ("stats", "hp", "oppHp",
+// "turn", "end").
+export type Guide = { expect: Action | null; arrows: string[] };
+
 // A card the player has tapped: where it is.
 type Pick = { where: 'hand' | 'front' | 'back' | 'oppFront' | 'oppBack'; i: number };
 
@@ -28,12 +41,13 @@ type Pick = { where: 'hand' | 'front' | 'back' | 'oppFront' | 'oppBack'; i: numb
 export function Board({
   state,
   me,
-  act,
+  act: send,
   oppStyle,
   oppLook,
   oppArt,
   onExit,
   oppGlitch = false,
+  guide,
 }: {
   state: GameState;
   me: 0 | 1;
@@ -45,6 +59,8 @@ export function Board({
   onExit: () => void;
   // The secret shadow champion: its health bar is hidden, and below half it glitches into view.
   oppGlitch?: boolean;
+  // The tutorial: only the expected move is allowed, and pointers show where to tap.
+  guide?: Guide;
 }) {
   const st = useProfileStyles();
   const t = useT();
@@ -71,6 +87,37 @@ export function Board({
   const oppFont = known(oppLook.font);
   const oppHeading = known(oppLook.headingFont);
   const [pick, setPick] = useState<Pick | null>(null);
+  // In the tutorial, only the expected move goes through (answers and forfeiting always do).
+  const expect = guide?.expect ?? null;
+  const act = (a: Action) => {
+    if (expect && a.type !== 'answer' && a.type !== 'forfeit' && !sameAction(a, expect)) return;
+    send(a);
+  };
+  // Where the tutorial pings: the card to tap first, then (once it's picked) where it goes and the
+  // button that does it.
+  const pings = new Set<string>();
+  if (expect && state.turn === me && !state.pending) {
+    const picked = (where: Pick['where'], i: number) => pick?.where === where && pick.i === i;
+    if (expect.type === 'play') {
+      if (picked('hand', expect.hand)) pings.add(`${expect.row}-${expect.slot}`);
+      else pings.add(`hand-${expect.hand}`);
+    } else if (expect.type === 'advance') {
+      if (picked('back', expect.from)) pings.add(`front-${expect.to}`);
+      else pings.add(`back-${expect.from}`);
+    } else if (expect.type === 'challenge' || expect.type === 'attack') {
+      if (!picked('oppFront', expect.slot)) pings.add(`oppFront-${expect.slot}`);
+    } else if (expect.type === 'swim' || expect.type === 'strike') {
+      if (!picked('back', expect.slot)) pings.add(`back-${expect.slot}`);
+    } else if (expect.type === 'end') pings.add('end');
+  }
+  const arrows = new Set(guide?.arrows ?? []);
+  // An arrow and a ping on a part of the board (not a card).
+  const pointers = (id: string) => (
+    <>
+      {arrows.has(id) && <GuideArrow />}
+      {pings.has(id) && <PingFill />}
+    </>
+  );
   // Questions already asked this game, so a second try at a card brings a new one.
   const [asked] = useState(() => new Set<string>());
   const opp = (1 - me) as 0 | 1;
@@ -111,6 +158,7 @@ export function Board({
     key?: string,
     outline?: string,
     at?: { where: Pick['where']; i: number },
+    gid?: string,
   ) => {
     const h = w * 1.4;
     const here = at ? fxAt(at.where, at.i) : [];
@@ -122,7 +170,7 @@ export function Board({
     );
     const fxKey = `${state.seq}`;
     return (
-      <Pressable key={key} onPress={onPress} disabled={!onPress} accessibilityRole="button" style={{ width: w, zIndex: here.length ? 2 : 0 }}>
+      <Pressable key={key} onPress={onPress} disabled={!onPress} accessibilityRole="button" style={{ width: w, zIndex: here.length || (gid && (pings.has(gid) || arrows.has(gid))) ? 2 : 0 }}>
         {g ? (
           <View>
             {weapon ? (
@@ -149,6 +197,8 @@ export function Board({
         {weapon?.result === 'held' && g && defenceOf(g.key) && <DefenceFx key={`d${fxKey}`} defence={defenceOf(g.key)!} w={w} h={h} speciesId={g.key.split(':')[1]} />}
         {weapon && <WeaponFx key={`w${fxKey}`} weapon={weaponOf(weapon.by)} w={w} h={h} blocked={weapon.result === 'held'} attacker={weapon.by.split(':')[1]} fromAbove={style === undefined} />}
         {(splash || gone?.how === 'ambush') && <Splash key={`s${fxKey}`} w={w} h={h} big={gone?.how === 'ambush'} />}
+        {!!gid && pings.has(gid) && <Ping w={w} h={h} />}
+        {!!gid && arrows.has(gid) && <GuideArrow w={w} />}
       </Pressable>
     );
   };
@@ -166,6 +216,7 @@ export function Board({
           `${where}-${i}`,
           outline,
           { where, i },
+          `${where}-${i}`,
         ),
       )}
     </View>
@@ -214,7 +265,7 @@ export function Board({
         buttons.push({ label: t('Attack with {name} (⚔️ {n})', { name: bc.species.common || bc.species.name, n: bc.stats.attack }), a: { type: 'attack', from: i, slot: pick.i } });
       });
     }
-    const usable = buttons.filter((b) => legal(state, me, b.a));
+    const usable = buttons.filter((b) => legal(state, me, b.a) && (!expect || sameAction(b.a, expect)));
     return (
       <View style={[styles.panel, { backgroundColor: palette.card, borderColor: palette.border }]}>
         <BoneWarCard card={c} width={130} faceDown={!face} cardStyle={ours ? undefined : oppStyle} art={ours ? undefined : oppArt} />
@@ -239,6 +290,7 @@ export function Board({
                 accessibilityRole="button"
                 style={({ pressed }) => [st.button, { paddingVertical: 8 }, pressed && st.pressed]}>
                 <Text style={st.buttonText}>{b.label}</Text>
+                {!!expect && <PingFill />}
               </Pressable>
             ))}
           {myTurn && pick.where === 'hand' && <Text style={st.muted}>{t('Or tap an empty slot to place it.')}</Text>}
@@ -250,6 +302,7 @@ export function Board({
   const struck = (p: typeof mine) => fx.find((f): f is Extract<Fx, { t: 'strike' }> => f.t === 'strike' && state.players[f.side] === p);
   const hp = (p: typeof mine, who: string, look?: Look) => (
     <View style={styles.hpRow}>
+      {pointers(look ? 'oppHp' : 'hp')}
       {/* A strike lands on the player's health bar. */}
       {!!struck(p) && (
         <View pointerEvents="none" style={styles.strikeBox}>
@@ -328,6 +381,8 @@ export function Board({
         {hp(mine, mine.name)}
         {/* Your backline together, seen only by you: best attack, defence left this turn, total speed
             and the swim you still have to use. */}
+        <View style={{ alignSelf: 'flex-end' }}>
+        {pointers('stats')}
         <View style={styles.statsRow} accessibilityLabel={t('Your backline: attack {a}, defence {d} of {dm}, speed {s}, swim {w} left', { a: myAttack, d: myShield, dm: myDefence, s: mySpeed, w: mySwim })}>
           <Text style={st.rowTitle}>⚔️ {myAttack}</Text>
           <Text style={[st.rowTitle, myShield < myDefence && { color: HP_RED }]}>
@@ -337,14 +392,21 @@ export function Board({
           <Text style={st.rowTitle}>⚡ {mySpeed}</Text>
           <Text style={st.rowTitle}>🌊 {mySwim}</Text>
         </View>
+        </View>
+        <View style={{ alignSelf: 'flex-start' }}>
+        {pointers('turn')}
         <Text style={st.muted}>
           {state.turn === me
-            ? t('Your turn · {n} actions left · deck {d}', { n: state.actions, d: mine.deck.length })
+            ? state.actions === 1
+              ? t('Your turn · 1 action left · deck {d}', { d: mine.deck.length })
+              : t('Your turn · {n} actions left · deck {d}', { n: state.actions, d: mine.deck.length })
             : t('{name} is playing…', { name: theirs.name })}
           {state.finalTurns !== null ? ` · ${t('{n} turns left', { n: state.finalTurns })}` : ''}
         </Text>
-        <ScrollView horizontal contentContainerStyle={{ gap: 8 }}>
-          {mine.hand.map((g, i) => card(g, true, handW, undefined, () => setPick({ where: 'hand', i }), pick?.where === 'hand' && pick.i === i, `hand-${g.uid}`))}
+        </View>
+        {/* In the tutorial, room above the hand for an arrow, and around it for a ping. */}
+        <ScrollView horizontal contentContainerStyle={{ gap: 8, paddingTop: guide ? 36 : 0, paddingBottom: guide ? 10 : 0, paddingHorizontal: guide ? 4 : 0 }}>
+          {mine.hand.map((g, i) => card(g, true, handW, undefined, () => setPick({ where: 'hand', i }), pick?.where === 'hand' && pick.i === i, `hand-${g.uid}`, undefined, undefined, `hand-${i}`))}
         </ScrollView>
         {panel()}
         <Text style={st.muted} numberOfLines={2}>
@@ -359,6 +421,7 @@ export function Board({
             accessibilityRole="button"
             style={({ pressed }) => [st.button, pressed && st.pressed]}>
             <Text style={st.buttonText}>{t('End turn')}</Text>
+            {pointers('end')}
           </Pressable>
         )}
         </View>
@@ -369,6 +432,16 @@ export function Board({
           <Text style={st.rowTitle}>{t('{name} is answering…', { name: theirs.name })}</Text>
         </View>
       )}
+    </View>
+  );
+}
+
+// A ping filling its container (a button or a part of the board), measured once laid out.
+function PingFill() {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {size && <Ping w={size.w} h={size.h} />}
     </View>
   );
 }
