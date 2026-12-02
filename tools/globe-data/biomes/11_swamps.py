@@ -8,7 +8,10 @@ Inputs (WORK/coal/sites.json, built from these two downloads, each site tagged w
   https://paleobiodb.org/data1.2/colls/list.json?lithology=coal&show=loc,lith,strat&vocab=pbdb
   https://paleobiodb.org/data1.2/colls/list.json?envtype=<terrother|fluvial|lacustrine>&show=env,lith&vocab=pbdb
   (environments: mire/swamp, wet floodplain, delta plain, lake and pond settings)
-Sites dated less precisely than 25 million years are left out.
+Plus coal deposits from Cao et al. (2019, Geological Magazine 156, 331-354; CC BY 4.0), compiled from
+Boucot, Chen & Scotese (2013): Cao_etal_2018_GM.zip from earthbyte.org, the Scotese (2008) shapefile
+PresentDay_Coals_Scotese2008_410-0Ma.shp, using its FROMAGE/TOAGE map windows.
+PBDB sites dated less precisely than 25 million years, and atlas windows over 40, are left out.
 Usage: python3 11_swamps.py WORK src/data/globe/swamps.json
 """
 import sys, json, os, math
