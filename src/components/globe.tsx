@@ -21,6 +21,7 @@ import { useT } from '@/lib/i18n';
 import { useUnitText } from '@/lib/profile';
 import { globalTemperatureAt } from '@/lib/temperature';
 import { CrocEye } from '@/components/bone-war-fx';
+import { GlobeLegend } from '@/components/globe-legend';
 import { landColourAt, landCoverNote } from '@/lib/vegetation';
 
 const GRATICULE = geoGraticule10();
@@ -920,6 +921,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
             style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
             <CrocEye open={!hideSites} size={26} badge={false} />
           </Pressable>
+          <GlobeLegend timeMa={timeMa} />
         </View>
       )}
 

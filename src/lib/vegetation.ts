@@ -12,7 +12,7 @@ export const LOW_PLANTS = '#9DBF7A';
 const FIRST_LAND_PLANTS_MA = 470;
 const GREEN_LAND_MA = 385;
 export const GRASS_SPREAD_MA = 66;
-const GRASSLANDS_MA = 23;
+export const GRASSLANDS_MA = 23;
 
 const mix = (a: string, b: string, f: number) => {
   const c = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
