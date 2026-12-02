@@ -43,6 +43,41 @@ export function StarRow({ stars, size, color, edge }: { stars: number; size: num
   );
 }
 
+// The tab the stars sit on: it rises from the picture to the top of the card, just wide enough for
+// its stars, with sides sloping at 60 degrees and soft corners. Either side of it the card's border
+// colour shows, so a 1-star card has the widest border and a 5-star card the narrowest.
+function StarTab({ stars, width, height, size, fill }: { stars: number; width: number; height: number; size: number; fill: string }) {
+  const starsW = stars * size + (stars - 1) * size * 0.12;
+  const dx = height / Math.tan(Math.PI / 3);
+  const r = Math.min(height * 0.35, size * 0.45);
+  // The tab's top edge, centred, with room for the slopes and corners inside the card.
+  const half = Math.min(starsW / 2 + size * 0.45, width / 2 - dx - r);
+  const x0 = width / 2 - half;
+  const x1 = width / 2 + half;
+  const h = height + 0.5;
+  // Along the slope from (ax, ay) towards (bx, by) by distance d.
+  const along = (ax: number, ay: number, bx: number, by: number, d: number) => {
+    const len = Math.hypot(bx - ax, by - ay);
+    return `${ax + ((bx - ax) * d) / len} ${ay + ((by - ay) * d) / len}`;
+  };
+  const d = [
+    `M ${x0 - dx - r} ${h}`,
+    `Q ${x0 - dx} ${h} ${along(x0 - dx, h, x0, 0, r)}`,
+    `L ${along(x0, 0, x0 - dx, h, r)}`,
+    `Q ${x0} 0 ${x0 + r} 0`,
+    `L ${x1 - r} 0`,
+    `Q ${x1} 0 ${along(x1, 0, x1 + dx, h, r)}`,
+    `L ${along(x1 + dx, h, x1, 0, r)}`,
+    `Q ${x1 + dx} ${h} ${x1 + dx + r} ${h}`,
+    'Z',
+  ].join(' ');
+  return (
+    <Svg width={width} height={h} style={StyleSheet.absoluteFill}>
+      <Path d={d} fill={fill} />
+    </Svg>
+  );
+}
+
 // Card proportions: 5 wide by 7 tall, like a playing card.
 export const CARD_RATIO = 7 / 5;
 
@@ -261,7 +296,8 @@ export function BoneWarCard({
       }>
       {/* The card's rank, its stars, along the top: the level of its questions before the
           opponent's attack or a reveal makes them easier. */}
-      <View style={{ height: height * 0.095, alignSelf: 'stretch', justifyContent: 'center', backgroundColor: back, borderTopLeftRadius: radius * 0.7, borderTopRightRadius: radius * 0.7 }}>
+      <View style={{ height: height * 0.095, alignSelf: 'stretch', justifyContent: 'center' }}>
+        <StarTab stars={card.stars} width={width - 2 * ring.borderWidth} height={height * 0.095} size={height * 0.078} fill={back} />
         <StarRow stars={card.stars} size={height * 0.078} color={starColour} edge={inkOn(back)} />
       </View>
       <View style={[styles.picture, { height: height * 0.31, backgroundColor: back }]}>
