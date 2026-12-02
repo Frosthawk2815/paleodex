@@ -67,8 +67,9 @@ function wetlandsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
   return [...today, ...swampsAt(timeMa, cache), ...drawnWetlandsAt(timeMa, cache)];
 }
 
-// Ancient swamps proven by fossils in coal or from mires (Paleobiology Database), one map every
-// 5 million years: patchy, as places with no such fossils recorded show nothing.
+// Ancient swamps, floodplains and lakes around fossil sites in coal or from mires, wet floodplains,
+// deltas and lakes (Paleobiology Database), filled over low ground and spread through humid climate
+// zones nearby; one map every 5 million years. Places with no such sites nearby show nothing.
 const SWAMPS = swampData as unknown as { stepMa: number; slices: { age: number; swamps: Layer }[] };
 function swampsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
   if (timeMa <= HOLOCENE_MA) return [];

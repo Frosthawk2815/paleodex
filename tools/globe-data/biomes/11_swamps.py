@@ -1,12 +1,13 @@
-"""Ancient swamps for the globe's teal layer, from fossil collections in the Paleobiology Database
-(PBDB, CC BY 4.0) that were found in coal (a fossil peat swamp) or whose setting is recorded as a
-mire or swamp. Each site becomes a patch about 165 km across while its rocks were forming; patches
-that touch merge. It only shows where swamps are proven, so it is patchy: places with no coal or
-fossils recorded show nothing.
+"""Wetlands, step 3: ancient swamps, floodplains and lakes for the globe's teal layer, from fossil
+collections in the Paleobiology Database (PBDB, CC BY 4.0) found in coal (a fossil peat swamp) or
+recorded from a mire, wet floodplain, delta plain, lake or pond. Around each site, low ground is
+filled (13_wet_cells.ts) and merged into smoothed polygons here. Places with no such fossils
+recorded show nothing unless a nearby site and a humid climate suggest wetland.
 
 Inputs (WORK/coal/sites.json, built from these two downloads, each site tagged with its plate):
   https://paleobiodb.org/data1.2/colls/list.json?lithology=coal&show=loc,lith,strat&vocab=pbdb
-  https://paleobiodb.org/data1.2/colls/list.json?envtype=terrother&show=env,lith&vocab=pbdb   (environment 'mire/swamp')
+  https://paleobiodb.org/data1.2/colls/list.json?envtype=<terrother|fluvial|lacustrine>&show=env,lith&vocab=pbdb
+  (environments: mire/swamp, wet floodplain, delta plain, lake and pond settings)
 Sites dated less precisely than 25 million years are left out.
 Usage: python3 11_swamps.py WORK src/data/globe/swamps.json
 """
@@ -19,23 +20,13 @@ SP, OUT = sys.argv[1], sys.argv[2]
 here = os.path.dirname(os.path.abspath(__file__))
 src = open(f'{here}/9_mountain_polygons.py').read()
 exec(src[src.index('def enc'):src.index('def polys')])  # enc
-STEP, SLACK, RADIUS = 5, 3, 1.5  # Myr between maps; Myr either side of a site's age; patch radius (degrees)
-sites = json.load(open(f'{SP}/coal/sites.json'))
-def patch(s):
-    # A circle about RADIUS degrees across on the ground (wider in longitude away from the equator).
-    k = 1 / max(0.2, math.cos(math.radians(s['lat'])))
-    return Polygon([(s['lon'] + RADIUS * k * math.cos(a), s['lat'] + RADIUS * math.sin(a)) for a in [i * math.pi / 12 for i in range(24)]])
+src2 = src[src.index('def polys'):src.index('cells = json.load')]
+exec(src2)  # polys, layer
+cells = json.load(open(f'{SP}/coal/wet_cells.json'))
 slices = []
-for age in range(STEP, 425, STEP):
-    by = {}
-    for s in sites:
-        if s['min'] - SLACK <= age <= s['max'] + SLACK: by.setdefault(s['plate'], []).append(patch(s))
-    L = []
-    for plate, ps in by.items():
-        g = unary_union(ps).simplify(0.1, preserve_topology=True)
-        for p in (list(g.geoms) if isinstance(g, MultiPolygon) else [g]):
-            p = orient(p, sign=-1.0)
-            L.append([int(plate), enc(list(p.exterior.coords))] + [enc(list(h.coords)) for h in p.interiors])
-    if L: slices.append({'age': age, 'swamps': L})
-json.dump({'source': 'Paleobiology Database: fossil collections in coal or from mires and swamps (CC BY 4.0)', 'stepMa': STEP, 'slices': slices}, open(OUT, 'w'), separators=(',', ':'))
+for age in sorted(cells, key=int):
+    by = {int(p): {(i // 360, i % 360) for i in cs} for p, cs in cells[age].items()}
+    L = layer(by, 1.0, 360, 90, -180, 0.2, 0.9)
+    if L: slices.append({'age': int(age), 'swamps': L})
+json.dump({'source': 'Paleobiology Database wetland fossil sites (CC BY 4.0), shaped to low ground on the PALEOMAP PaleoDEMs and spread through humid climate zones of Pohl et al. (2022)', 'stepMa': 5, 'slices': slices}, open(OUT, 'w'), separators=(',', ':'))
 print(os.path.getsize(OUT), len(slices), 'maps;', [(s['age'], len(s['swamps'])) for s in slices[::8]])
