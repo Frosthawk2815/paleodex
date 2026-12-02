@@ -667,8 +667,8 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
               {desert !== '' && <Path d={desert} fill="#E2C98B" />}
               {mountains !== '' && <Path d={mountains} fill="#5C4030" />}
               {/* Lakes over mountains: basin lakes such as Bonneville sat among high ground. Swamps dark green-teal, open water teal. */}
-              {swamps !== '' && <Path d={swamps} fill="#2B8C68" stroke="#A3E0C6" strokeWidth={1} strokeDasharray="3 3" strokeLinejoin="round" />}
-              {wetlands !== '' && <Path d={wetlands} fill="#1FA39A" stroke="#7FD8D0" strokeWidth={1} strokeDasharray="3 3" strokeLinejoin="round" />}
+              {swamps !== '' && <Path d={swamps} fill="#2B8C68" />}
+              {wetlands !== '' && <Path d={wetlands} fill="#1FA39A" />}
               {ice !== '' && <Path d={ice} fill="#F3F6F8" />}
             </G>
           )}
