@@ -21,7 +21,7 @@ function entries(timeMa: number): Entry[] {
     { colour: '#4E7F3A', label: 'Thick forest', note: 'From about 385 million years ago' },
     { colour: '#E2C98B', label: 'Desert' },
     { colour: BARE_GROUND, label: 'Bare ground', note: 'Before plants spread onto land' },
-    { colour: '#1FA39A', label: 'Great wetlands and lakes', note: 'Today’s from ecoregion maps; past ones such as the Pebas wetland and ice-age lakes drawn by hand, outlines approximate' },
+    { colour: '#1FA39A', label: 'Great wetlands and lakes', note: 'Today’s from ecoregion maps; ancient swamps as patches around fossil sites in coal or swamp rocks (only where recorded); big past lakes and wetlands drawn by hand, outlines approximate' },
     { colour: '#5C4030', label: 'Mountains', note: 'Ground above 1,500 m' },
     { colour: '#F3F6F8', label: 'Ice and snow' },
     { colour: '#FF7043', label: 'Range of the chosen species' },

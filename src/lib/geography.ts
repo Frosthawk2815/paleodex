@@ -15,6 +15,7 @@ import deepData from '@/data/globe/deep-continents.json';
 import mountainData from '@/data/globe/mountains.json';
 import { WETLANDS } from '@/data/globe/wetlands';
 import presentWetlandData from '@/data/globe/wetlands-present.json';
+import swampData from '@/data/globe/swamps.json';
 import { DEG, plateRotation, type Quat, rotate, rotatePoint } from '@/lib/plates';
 
 export const QUATERNARY_MA = 2.58;
@@ -63,7 +64,16 @@ const HOLOCENE_MA = 0.0117;
 // Hand-drawn great wetlands and lakes (e.g. the Pebas mega-wetland) active at a time, moved with their plate.
 function wetlandsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
   const today = timeMa <= HOLOCENE_MA ? reconstruct(PRESENT_WETLANDS, timeMa, cache) : [];
-  return [...today, ...drawnWetlandsAt(timeMa, cache)];
+  return [...today, ...swampsAt(timeMa, cache), ...drawnWetlandsAt(timeMa, cache)];
+}
+
+// Ancient swamps proven by fossils in coal or from mires (Paleobiology Database), one map every
+// 5 million years: patchy, as places with no such fossils recorded show nothing.
+const SWAMPS = swampData as unknown as { stepMa: number; slices: { age: number; swamps: Layer }[] };
+function swampsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
+  if (timeMa <= HOLOCENE_MA) return [];
+  const s = nearest(SWAMPS.slices, timeMa);
+  return Math.abs(s.age - timeMa) <= SWAMPS.stepMa / 2 ? reconstruct(s.swamps, timeMa, cache) : [];
 }
 
 function drawnWetlandsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
