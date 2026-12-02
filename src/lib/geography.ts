@@ -55,7 +55,8 @@ const BIOMES = biomeData as unknown as {
 // Mountains: ground above 1,500 m on the Scotese & Wright (2018, CC BY 4.0) PaleoDEMs, one map
 // every 10 million years from today back to 540 million years ago.
 const MOUNTAINS = mountainData as unknown as { slices: { age: number; mountains: Layer }[] };
-export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[]; mountains: Polygon[]; wetlands: Polygon[] };
+// wetlands: lakes, ponds and river floodplains (teal); swamps: swamps and mires (dark green-teal).
+export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[]; mountains: Polygon[]; wetlands: Polygon[]; swamps: Polygon[] };
 
 // Today's great wetlands (RESOLVE ecoregions), shown through the Holocene.
 const PRESENT_WETLANDS = (presentWetlandData as unknown as { wetlands: Layer }).wetlands;
@@ -64,17 +65,17 @@ const HOLOCENE_MA = 0.0117;
 // Hand-drawn great wetlands and lakes (e.g. the Pebas mega-wetland) active at a time, moved with their plate.
 function wetlandsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
   const today = timeMa <= HOLOCENE_MA ? reconstruct(PRESENT_WETLANDS, timeMa, cache) : [];
-  return [...today, ...swampsAt(timeMa, cache), ...drawnWetlandsAt(timeMa, cache)];
+  return [...today, ...siteWetlandsAt(timeMa, cache, 'water'), ...drawnWetlandsAt(timeMa, cache)];
 }
 
 // Ancient swamps, floodplains and lakes around fossil sites in coal or from mires, wet floodplains,
 // deltas and lakes (Paleobiology Database), filled over low ground and spread through humid climate
 // zones nearby; one map every 5 million years. Places with no such sites nearby show nothing.
-const SWAMPS = swampData as unknown as { stepMa: number; slices: { age: number; swamps: Layer }[] };
-function swampsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
+const SWAMPS = swampData as unknown as { stepMa: number; slices: { age: number; water: Layer; swamp: Layer }[] };
+function siteWetlandsAt(timeMa: number, cache: Map<number, Quat>, kind: 'water' | 'swamp'): Polygon[] {
   if (timeMa <= HOLOCENE_MA) return [];
   const s = nearest(SWAMPS.slices, timeMa);
-  return Math.abs(s.age - timeMa) <= SWAMPS.stepMa / 2 ? reconstruct(s.swamps, timeMa, cache) : [];
+  return Math.abs(s.age - timeMa) <= SWAMPS.stepMa / 2 ? reconstruct(s[kind], timeMa, cache) : [];
 }
 
 function drawnWetlandsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
@@ -267,13 +268,13 @@ function biomesAt(timeMa: number, cache: Map<number, Quat>, seaLevel?: number): 
   if (timeMa <= QUATERNARY_MA) {
     const q = seaLevel === undefined ? undefined : quaternaryIceAt(timeMa, seaLevel);
     const set = BIOMES.present;
-    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])], mountains: r(MOUNTAINS.slices[0]!.mountains), wetlands: wetlandsAt(timeMa, cache) };
+    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])], mountains: r(MOUNTAINS.slices[0]!.mountains), wetlands: wetlandsAt(timeMa, cache), swamps: siteWetlandsAt(timeMa, cache, 'swamp') };
   }
   const last = BIOMES.slices[BIOMES.slices.length - 1]!.age;
   if (timeMa > last + 10) return undefined;
   const set = nearest(BIOMES.slices, timeMa);
   const ice = nearest(BIOMES.iceSlices, timeMa);
-  return { forest: r(set.forest), desert: r(set.desert), ice: r(ice.ice), sheet: [], mountains: r(nearest(MOUNTAINS.slices, timeMa).mountains), wetlands: wetlandsAt(timeMa, cache) };
+  return { forest: r(set.forest), desert: r(set.desert), ice: r(ice.ice), sheet: [], mountains: r(nearest(MOUNTAINS.slices, timeMa).mountains), wetlands: wetlandsAt(timeMa, cache), swamps: siteWetlandsAt(timeMa, cache, 'swamp') };
 }
 
 export function geographyAt(timeMa: number): Geography {

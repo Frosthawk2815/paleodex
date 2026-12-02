@@ -28,8 +28,10 @@ exec(src2)  # polys, layer
 cells = json.load(open(f'{SP}/coal/wet_cells.json'))
 slices = []
 for age in sorted(cells, key=int):
-    by = {int(p): {(i // 360, i % 360) for i in cs} for p, cs in cells[age].items()}
-    L = layer(by, 1.0, 360, 90, -180, 0.2, 0.9)
-    if L: slices.append({'age': int(age), 'swamps': L})
-json.dump({'source': 'Paleobiology Database wetland fossil sites (CC BY 4.0), shaped to low ground on the PALEOMAP PaleoDEMs and spread through humid climate zones of Pohl et al. (2022)', 'stepMa': 5, 'slices': slices}, open(OUT, 'w'), separators=(',', ':'))
-print(os.path.getsize(OUT), len(slices), 'maps;', [(s['age'], len(s['swamps'])) for s in slices[::8]])
+    entry = {'age': int(age)}
+    for kind in ('water', 'swamp'):
+        by = {int(p): {(i // 360, i % 360) for i in cs} for p, cs in cells[age][kind].items()}
+        entry[kind] = layer(by, 1.0, 360, 90, -180, 0.2, 0.9)
+    if entry['water'] or entry['swamp']: slices.append(entry)
+json.dump({'source': 'Paleobiology Database wetland fossil sites and the Cao et al. (2019) coal atlas (CC BY 4.0), shaped to low ground on the PALEOMAP PaleoDEMs and spread through humid climate zones of Pohl et al. (2022)', 'stepMa': 5, 'slices': slices}, open(OUT, 'w'), separators=(',', ':'))
+print(os.path.getsize(OUT), len(slices), 'maps;', [(s['age'], len(s['water']), len(s['swamp'])) for s in slices[::8]])
