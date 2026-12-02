@@ -25,8 +25,8 @@ export const WORLD_EVENTS: DataSet = {
       summary: [
         'For about 15 million years, where the western Amazon rainforest grows today, there was a maze of shallow lakes, swamps and slow rivers covering more than a million square kilometres, perhaps 1.5 million at its largest. It is shown in teal on the globe (outline approximate).',
         'The Andes made it. Their weight pressed down the land to their east into a vast sinking lowland, and they blocked the rivers from the Pacific, so water gathered there. Rivers flowed north to the Caribbean through the Llanos basin of Colombia and Venezuela, and at times the sea seems to have reached in the same way, bringing brackish water (how salty it became is contested).',
-        'The wetland teemed with life. Its molluscs and tiny shelled crustaceans (ostracods) split into dozens of species found nowhere else. Crocodilians were especially varied: Gnatusuchus dug for clams in the mud, Mourasuchus strained small prey with a flat duck-like snout, Gryposuchus was a long-snouted gharial, and Purussaurus was one of the largest crocodilians ever, perhaps 10 m long or more. Giant turtles such as Stupendemys, river dolphins and huge rodents lived there too.',
-        'A later burst of Andean uplift ended it. From about 12 to 7 million years ago the northern Andes rose fast, closing the way to the Caribbean and pouring sediment into the lowland. The wetland shrank to the river-dominated Acre wetland in the south-west, then the land tilted, the water broke through the Purus Arch, a ridge of old rock to the east, and drained to the Atlantic: the start of the modern Amazon River. When it first flowed all the way across the continent is contested, from about 9 to about 4.5 million years ago.',
+        'The wetland teemed with life. Its molluscs and tiny shelled crustaceans (ostracods) split into dozens of species found nowhere else. Crocodilians were especially varied: Gnatusuchus dug for clams in the mud, Mourasuchus strained small prey with a flat duck-like snout, Gryposuchus was a long-snouted gharial, and Purussaurus was one of the largest crocodilians ever, perhaps 10 m long or more. River dolphins lived there too, and giant turtles such as Stupendemys and huge rodents lived in and around it.',
+        'A later burst of Andean uplift ended it. From about 12 to 7 million years ago the northern Andes rose fast, closing the way to the Caribbean and pouring sediment into the lowland. The wetland shrank to the river-dominated Acre wetland in the south-west, then the land tilted, the water broke through the Purus Arch, a ridge of old rock to the east, and drained to the Atlantic: the start of the modern Amazon River. When it first flowed all the way across the continent is contested: sea-floor sediments off its mouth suggest about 9.4 to 9 million years ago (Hoorn et al. 2017), while other studies argue for much later.',
       ],
       facts: [
         { label: 'When', value: 'About 23 to 7 million years ago; the Pebas phase about 16 to 11.3 million years ago' },
@@ -49,8 +49,8 @@ export const WORLD_EVENTS: DataSet = {
       ],
       summary: [
         'In the middle of the Triassic’s hot, dry world, the climate turned much wetter for around 1 to 2 million years: about 1.2 million by counting rock cycles, about 1.6 to 1.7 million by other methods. It was not one long downpour but several pulses of humid climate, with stronger monsoons, more rivers and lakes, and deserts giving way to wetter land.',
-        'It was first noticed in the 1980s, when geologists found a layer of river sand and clay cutting through the dry rocks of the Alps and British Triassic. The likely trigger was a burst of volcanic eruptions that poured out the Wrangellia basalts, now in Alaska and British Columbia, releasing carbon dioxide and warming the climate (the link is likely but contested, as the eruptions are not precisely dated).',
-        'Many groups suffered, at sea and on land. Afterwards the living world looked more modern: dinosaurs became far more varied and common, and the episode also saw the rise of modern-style corals and reefs, early modern conifers and the first calcareous plankton.',
+        'In 1989 Michael Simms and Alastair Ruffell pulled the evidence together: river sandstones between dry red rocks in Britain’s Mercia Mudstone and Germany’s Schilfsandstein, and the loss of sea creatures such as sea lilies. The idea was long doubted until studies in the Dolomites backed it from the late 2000s. The likely trigger was a burst of volcanic eruptions that poured out the Wrangellia basalts, now in Alaska and British Columbia, releasing carbon dioxide and warming the climate (the link is likely but contested, as the eruptions are not precisely dated).',
+        'Many groups suffered, at sea and on land. Afterwards the living world looked more modern: dinosaurs became far more varied and common, and the episode also saw the first reefs of modern-style corals, the first rock-forming chalky plankton, and new conifers, insects, crocodile relatives, lizards, turtles and mammal relatives.',
       ],
       facts: [
         { label: 'When', value: 'About 234 to 232 million years ago' },
@@ -71,8 +71,8 @@ export const WORLD_EVENTS: DataSet = {
         pt({ lon: -89, lat: 38.5, plate: 101, label: 'Rainforest collapse', fromMa: 307, toMa: 303, jumpMa: 305, jumpLabel: 'The coal forests break up, about 305 million years ago', icon: 'flag' }),
       ],
       summary: [
-        'The great coal swamps of the Carboniferous, forests of giant club mosses up to 40 m tall, covered huge areas along the equator. Around 305 million years ago they broke up into scattered islands as the climate swung between wet and dry, and drier-ground plants such as tree ferns and early conifers took over. Why exactly is contested: changing ice ages in the south and falling carbon dioxide are both suggested.',
-        'For land animals the change mattered greatly. Amphibians, which needed wet ground, declined, while reptiles and the ancestors of mammals, whose eggs and skin resist drying, spread and diversified on each forest island.',
+        'The great coal swamps of the Carboniferous, forests of giant club mosses 30 to 40 m tall, covered huge areas along the equator. Around 305 million years ago they broke up into scattered islands as the climate swung between wet and dry, and tree ferns and seed ferns took over. Why exactly is contested: a drier climate linked to ice ages in the south is the main idea.',
+        'For land animals the change mattered greatly. Amphibians, which needed wet ground, declined, while reptiles and the ancestors of mammals, whose eggs and skin resist drying, diversified, with new plant-eaters and predators (whether each forest island then had its own animals is contested).',
       ],
       facts: [
         { label: 'When', value: 'About 305 million years ago (Moscovian to Kasimovian)' },
@@ -93,12 +93,12 @@ export const WORLD_EVENTS: DataSet = {
         pt({ lon: -99, lat: 38.8, plate: 101, label: 'Western Interior Seaway', fromMa: 100, toMa: 66, jumpMa: 85, jumpLabel: 'The seaway, about 85 million years ago', icon: 'sea', zoom: 2 }),
       ],
       summary: [
-        'In the Late Cretaceous, with sea levels far higher than today, a shallow sea flooded the middle of North America, up to about 1,000 km wide and only a few hundred metres deep at most. It split the continent into two: Laramidia in the west, home of Tyrannosaurus and Triceratops, and Appalachia in the east, each with its own dinosaurs.',
+        'In the Late Cretaceous, with sea levels far higher than today, a shallow sea flooded the middle of North America, about 1,000 km wide or more, mostly around 200 m deep and perhaps 600 to 760 m at its deepest. It split the continent into two: Laramidia in the west, home of Tyrannosaurus and Triceratops, and Appalachia in the east, each with its own dinosaurs.',
         'Its warm waters were full of mosasaurs, plesiosaurs, giant fish such as Xiphactinus, sharks and huge clams, with Pteranodon flying overhead. The chalk of Kansas and the shales of the Dakotas are its sea floor. As sea level fell towards the end of the Cretaceous, the sea drained away to the south and north.',
       ],
       facts: [
         { label: 'When', value: 'About 100 to 66 million years ago' },
-        { label: 'Size', value: 'Up to about 1,000 km wide; a few hundred metres deep at most' },
+        { label: 'Size', value: 'About 1,000 km wide or more; mostly about 200 m deep' },
         { label: 'Split', value: 'Laramidia (west) from Appalachia (east)' },
         { label: 'Rocks', value: 'Niobrara Chalk, Pierre Shale' },
       ],
@@ -114,14 +114,14 @@ export const WORLD_EVENTS: DataSet = {
         pt({ lon: -108.3, lat: 44.3, plate: 101, label: 'PETM', fromMa: 56.05, toMa: 55.85, jumpMa: 55.95, jumpLabel: 'The heat spike, 56 million years ago', icon: 'flag' }),
       ],
       summary: [
-        'Within a few thousand years, a huge release of carbon warmed the whole Earth by about 5 to 8 °C, on top of an already warm climate. Where the carbon came from is contested: volcanic activity as the North Atlantic opened, and methane from the sea floor or from melting permafrost, are the main ideas. It took about 200,000 years to cool again.',
-        'The oceans turned more acidic and many deep-sea creatures died out. On land, forests reached the Arctic, and new mammals spread across North America, Europe and Asia almost at once: the first primates, even-toed hoofed mammals and early horses. Some mammals shrank in the heat: the early horse Sifrhippus got about a third smaller, then grew again as it cooled.',
+        'Within a few thousand years, a huge release of carbon warmed the whole Earth by about 5 to 8 °C (estimates vary), on top of an already warm climate. Where the carbon came from is contested: volcanic activity as the North Atlantic opened, and methane from the sea floor or from melting permafrost, are the main ideas. It took about 170,000 to 200,000 years to cool again.',
+        'The oceans turned more acidic and many deep-sea creatures died out. On land, forests reached the Arctic, and new mammals spread across North America, Europe and Asia almost at once: the first primates, even-toed hoofed mammals and early horses. Some mammals shrank in the heat: the early horse Sifrhippus shrank by about 30%, to the size of a small house cat, then grew again as it cooled (Secord et al. 2012).',
         'It is studied closely as the best natural example of what a rapid rise in carbon dioxide does.',
       ],
       facts: [
         { label: 'When', value: 'About 56 million years ago' },
         { label: 'Warming', value: 'About 5 to 8 °C worldwide' },
-        { label: 'How long', value: 'About 200,000 years' },
+        { label: 'How long', value: 'About 170,000 to 200,000 years' },
         { label: 'Carbon source', value: 'Volcanoes and methane (contested)' },
       ],
       keywords: ['petm', 'paleocene eocene thermal maximum', 'thermal maximum', 'global warming', 'hyperthermal', 'sifrhippus', 'eocene', 'paleocene'],
@@ -137,12 +137,12 @@ export const WORLD_EVENTS: DataSet = {
       ],
       summary: [
         'About 34 million years ago the warm “greenhouse” world of the Eocene ended. As carbon dioxide fell, and as Antarctica was cut off by a cold current circling it, a permanent ice sheet spread across Antarctica in a few hundred thousand years. Global temperatures dropped, and the world has had ice at its poles ever since.',
-        'In Europe the change is called the Grande Coupure, the “great break”. Many of the continent’s own mammals, such as the horse-like palaeotheres, died out, and newcomers from Asia arrived as sea levels fell and land bridges opened: rhinos, new rodents, and new carnivores.',
+        'In Europe the change is called the Grande Coupure, the “great break”. Many of the continent’s own mammals died out, including most of the horse-like palaeotheres and about three quarters of its native even-toed hoofed mammals, while newcomers from Asia arrived as the seaways between them closed: rhinos, new rodents and new carnivores. Whether the cooling or the newcomers did most of the damage is contested.',
       ],
       facts: [
         { label: 'When', value: 'About 34 million years ago (33.9)' },
         { label: 'What changed', value: 'Antarctica’s ice sheet formed; the world cooled' },
-        { label: 'In Europe', value: 'Native mammals replaced by Asian immigrants' },
+        { label: 'In Europe', value: 'Native mammals replaced by newcomers from Asia (cause contested)' },
       ],
       keywords: ['grande coupure', 'eocene oligocene', 'eocene-oligocene transition', 'antarctic ice', 'cooling', 'palaeothere', 'oligocene'],
     },
@@ -157,12 +157,12 @@ export const WORLD_EVENTS: DataSet = {
         pt({ lon: -5.6, lat: 35.95, plate: 707, label: 'Zanclean flood', fromMa: 5.335, toMa: 5.32, jumpMa: 5.333, jumpLabel: 'The Atlantic pours back in, 5.33 million years ago', icon: 'river', zoom: 4 }),
       ],
       summary: [
-        'As Africa pushed into Europe, the channels joining the Mediterranean to the Atlantic closed. Cut off, the sea lost water to evaporation faster than rivers could replace it, and over about 640,000 years it largely dried out, leaving salt more than a kilometre thick in places under today’s sea floor. How low it fell is contested, perhaps more than a kilometre below the ocean in its deepest basins.',
-        'Rivers such as the Nile and the Rhône cut deep canyons down to the new low level. Then, 5.33 million years ago, the Atlantic broke back through at Gibraltar in the Zanclean flood. Some studies suggest it refilled the basin in a few years or less, with a flow far larger than any river today (contested: others argue for a slower refilling).',
+        'As Africa pushed into Europe, the channels joining the Mediterranean to the Atlantic closed. Cut off, the sea lost water to evaporation faster than rivers could replace it, and over about 640,000 years it largely dried out, leaving nearly a million cubic kilometres of salt under today’s sea floor, about 4% of all the salt in the oceans. How low it fell is contested, perhaps about 1.5 km below the ocean.',
+        'Rivers such as the Nile and the Rhône cut deep canyons down to the new low level. Then, 5.33 million years ago, the Atlantic broke back through at Gibraltar in the Zanclean flood. One model suggests a trickle for perhaps thousands of years, then 90% of the water in a few months to two years, raising the sea by more than 10 m a day at its peak (Garcia-Castellanos et al. 2009; contested: others argue for a slower refilling).',
       ],
       facts: [
         { label: 'When', value: 'About 5.97 to 5.33 million years ago' },
-        { label: 'Salt left behind', value: 'Over a million cubic kilometres' },
+        { label: 'Salt left behind', value: 'Nearly a million cubic kilometres' },
         { label: 'How it ended', value: 'The Zanclean flood through the Strait of Gibraltar' },
         { label: 'Refilling speed', value: 'Months to a few years, or slower (contested)' },
       ],
@@ -198,12 +198,12 @@ export const WORLD_EVENTS: DataSet = {
         pt({ lon: 98.8, lat: 2.6, plate: 616, label: 'Toba eruption', fromMa: 0.0745, toMa: 0.0735, jumpMa: 0.074, jumpLabel: 'The eruption, about 74,000 years ago', icon: 'ash', zoom: 4 }),
       ],
       summary: [
-        'The largest volcanic eruption of the last 2 million years blew out about 2,800 cubic kilometres of magma and left a crater about 100 km long, now Lake Toba. Ash fell across South Asia, in places metres thick in India, and drifted as far as Africa.',
-        'It was once argued that a “volcanic winter” afterwards nearly wiped out early humans, squeezing our ancestors down to a few thousand people. That is now widely doubted (contested): stone tools in India from just below and above the ash, and sites in South Africa, suggest people carried on through it.',
+        'The largest volcanic eruption of the last 2 million years blew out thousands of cubic kilometres of magma (estimates range from 2,000 to 6,000; a recent one is about 3,800) and left a crater about 100 km long, now Lake Toba. Ash fell across South Asia, and fine glass from it has been found as far away as South Africa, Ethiopia and Lake Malawi.',
+        'It was once argued that a “volcanic winter” afterwards nearly wiped out early humans, squeezing our ancestors down to a few thousand people. That is now widely doubted (contested): stone tools in India from just below and above the ash, and sites in South Africa, suggest people carried on through it, and ash in Lake Malawi shows no volcanic winter in East Africa.',
       ],
       facts: [
         { label: 'When', value: 'About 74,000 years ago' },
-        { label: 'Size', value: 'About 2,800 km³ of magma (VEI 8)' },
+        { label: 'Size', value: 'Thousands of km³ of magma, perhaps about 3,800 (VEI 8)' },
         { label: 'Effect on humans', value: 'A near-extinction idea, now widely doubted (contested)' },
       ],
       keywords: ['toba', 'supereruption', 'lake toba', 'sumatra', 'volcanic winter', 'bottleneck', 'youngest toba tuff', 'volcano'],
@@ -212,18 +212,18 @@ export const WORLD_EVENTS: DataSet = {
       id: 'missoula-floods',
       kind: 'Megaflood',
       title: 'Missoula floods',
-      dateText: 'About 18,000 to 15,500 years ago (end of the last ice age)',
+      dateText: 'About 20,000 to 14,000 years ago (end of the last ice age)',
       placeText: 'Montana, Idaho, Washington and Oregon, USA',
       points: [
-        pt({ lon: -118.5, lat: 47.3, plate: 124, label: 'Missoula floods', fromMa: 0.018, toMa: 0.0155, jumpMa: 0.016, jumpLabel: 'The floods, about 16,000 years ago', icon: 'river', zoom: 5 }),
+        pt({ lon: -118.5, lat: 47.3, plate: 124, label: 'Missoula floods', fromMa: 0.02, toMa: 0.014, jumpMa: 0.016, jumpLabel: 'The floods, about 16,000 years ago', icon: 'river', zoom: 5 }),
       ],
       summary: [
-        'A tongue of the ice sheet blocked the Clark Fork River in Idaho, damming Glacial Lake Missoula in western Montana, which held about half as much water as Lake Michigan. Each time the lake grew deep enough the ice dam floated and burst, and the lake emptied in a few days, sending a wall of water across Washington to the Columbia River and the Pacific.',
-        'It happened again and again, dozens of times. The floods stripped the soil to bare rock and carved dry waterfalls, giant ripple marks and deep channels: the Channeled Scablands. Geologist J Harlen Bretz proposed the idea of a great flood in the 1920s and was ridiculed for decades before he was proved right.',
+        'A tongue of the ice sheet blocked the Clark Fork River in Idaho, damming Glacial Lake Missoula in western Montana, which held about half as much water as Lake Michigan. Each time the lake grew deep enough the ice dam floated and burst, and the lake drained in a great rush, sending a wall of water across Washington to the Columbia River and the Pacific.',
+        'It happened again and again: dozens of times, perhaps more than a hundred. The floods stripped the soil to bare rock and carved dry waterfalls, giant ripple marks and deep channels: the Channeled Scablands. Geologist J Harlen Bretz proposed the idea of a great flood in the 1920s and was ridiculed for decades before he was proved right.',
       ],
       facts: [
-        { label: 'When', value: 'About 18,000 to 15,500 years ago' },
-        { label: 'How many', value: 'Dozens of floods (perhaps 40 or more)' },
+        { label: 'When', value: 'About 20,000 to 14,000 years ago' },
+        { label: 'How many', value: 'Dozens, perhaps more than 100 (contested)' },
         { label: 'Left behind', value: 'The Channeled Scablands, Dry Falls, giant ripples' },
       ],
       keywords: ['missoula floods', 'lake missoula', 'channeled scablands', 'bretz', 'megaflood', 'ice age flood', 'dry falls', 'washington'],
@@ -238,13 +238,13 @@ export const WORLD_EVENTS: DataSet = {
         pt({ lon: 15, lat: 15, plate: 715, label: 'Green Sahara', fromMa: 0.0145, toMa: 0.0055, jumpMa: 0.009, jumpLabel: 'The green Sahara, about 9,000 years ago', icon: 'lake', zoom: 3 }),
       ],
       summary: [
-        'Small changes in Earth’s orbit made northern summers stronger, pulling the African monsoon far north. The Sahara turned to grassland and scrub with rivers and lakes; Lake Chad swelled into Lake Mega-Chad, perhaps 350,000 km², nearly the size of the Caspian Sea today.',
+        'Small changes in Earth’s orbit made northern summers stronger, pulling the African monsoon far north. The Sahara turned to grassland and scrub with rivers and lakes; Lake Chad swelled into Lake Mega-Chad, about 361,000 km² and up to 160 m deep, nearly the size of the Caspian Sea today.',
         'Hippos, crocodiles, elephants and giraffes lived across what is now desert, and people fished and herded cattle there, leaving rock paintings of swimmers and cattle. As the orbit kept shifting the rains retreated south and the desert returned, ending around 5,500 years ago; whether the end was sudden or gradual is contested.',
       ],
       facts: [
         { label: 'When', value: 'About 14,500 to 5,500 years ago' },
         { label: 'Cause', value: 'Earth’s orbit strengthening the African monsoon' },
-        { label: 'Biggest lake', value: 'Lake Mega-Chad, perhaps 350,000 km²' },
+        { label: 'Biggest lake', value: 'Lake Mega-Chad, about 361,000 km²' },
       ],
       keywords: ['green sahara', 'african humid period', 'sahara', 'lake mega-chad', 'mega chad', 'monsoon', 'holocene', 'rock art'],
     },
@@ -259,7 +259,7 @@ export const WORLD_EVENTS: DataSet = {
       ],
       summary: [
         'When the ice sheets held so much water that the sea was over 100 m lower, Britain was joined to Europe by a broad lowland of hills, marshes, lakes and rivers, now named Doggerland after the Dogger Bank. Mammoths, red deer and aurochs lived there, and hunter-gatherers fished and hunted along its rivers.',
-        'As the ice melted the sea rose and slowly drowned it. By about 8,000 years ago Britain had become an island, and a huge undersea landslide off Norway, the Storegga Slide, sent a tsunami across the North Sea about 8,150 years ago. Fishing boats still drag up mammoth bones and stone and antler tools from the sea floor.',
+        'As the ice melted the sea rose and slowly drowned it. By about 8,000 years ago Britain had become an island, and a huge undersea landslide off Norway, the Storegga Slide, sent a tsunami across the North Sea about 8,150 years ago (how much of the last land it flooded is contested). Fishing boats still drag up mammoth bones and stone and antler tools from the sea floor.',
       ],
       facts: [
         { label: 'Drowned', value: 'Mostly by about 8,000 years ago' },
