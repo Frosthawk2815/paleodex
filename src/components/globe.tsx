@@ -263,6 +263,14 @@ const K_PG = EXTINCTIONS.find((e) => e.cause === 'asteroid')!;
 
 // A common name mid-sentence: lower-case first letter, except names named after people
 // (Steller’s sea cow).
+// A quick fingerprint of a path (its length and a sample of its characters), to name a clip by.
+function pathTag(d: string): string {
+  let h = d.length;
+  const step = Math.max(1, Math.floor(d.length / 64));
+  for (let i = 0; i < d.length; i += step) h = (h * 31 + d.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
 const inSentence = (name: string) => (/^[A-Z][a-z]*['’]s\b/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
 
 export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDragging, rangeId, onClearRange, onSelectSpecies, reduceMotion, userPlaces }: Props) {
@@ -368,7 +376,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   const rotLat = anchorPos ? -anchorPos[1] + camera.lat : -centre[1] * 0.6 + camera.lat;
 
   // Unique per globe, so two globes on one web page don't share a clip.
-  const clipId = `land${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const clipBase = `land${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const { land, shelf, forest, desert, ice, sheet, polar, grid, rangeD, projection } = useMemo(() => {
     const p = geoOrthographic()
       .scale(earthR)
@@ -397,6 +405,10 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
       projection: p,
     };
   }, [geo, earthR, ex, ey, rotLon, rotLat, w, h, zoom, phase]);
+
+  // A new clip name whenever the coastline changes: on Android, react-native-svg keeps the shape a
+  // clip first had, so the forests and deserts stayed cut to today's coastline as the globe turned.
+  const clipId = `${clipBase}v${pathTag(land)}`;
 
   // The asteroid hangs just above the impact site, enlarged so it shows at country zoom.
   let asteroid: { x: number; y: number; size: number } | null = null;
