@@ -379,7 +379,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
 
   // Unique per globe, so two globes on one web page don't share a clip.
   const clipBase = `land${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const { land, shelf, forest, desert, mountains, ice, sheet, polar, grid, rangeD, projection } = useMemo(() => {
+  const { land, shelf, forest, desert, wetlands, mountains, ice, sheet, polar, grid, rangeD, projection } = useMemo(() => {
     const p = geoOrthographic()
       .scale(earthR)
       .translate([ex, ey])
@@ -396,6 +396,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
       shelf: path({ type: 'MultiPolygon', coordinates: geo.shelf }) ?? '',
       forest: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.forest }) ?? '') : '',
       desert: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.desert }) ?? '') : '',
+      wetlands: geo.biomes?.wetlands.length ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.wetlands }) ?? '') : '',
       mountains: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.mountains }) ?? '') : '',
       ice: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.ice }) ?? '') : '',
       sheet: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.sheet }) ?? '') : '',
@@ -655,11 +656,12 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
             <Path d={land} fill={landFill} stroke={landFill} strokeWidth={zoom > 2 ? 2.5 : 0.8} strokeLinejoin="round" />
           )}
           {polar !== '' && <Path d={polar} fill="#F3F6F8" fillOpacity={0.85} />}
-          {/* Land cover, kept inside the coastline: thick forest, desert, mountains, then ice on top. */}
-          {(forest !== '' || desert !== '' || mountains !== '' || ice !== '') && (
+          {/* Land cover, kept inside the coastline: thick forest, desert, great wetlands (teal), mountains, then ice. */}
+          {(forest !== '' || desert !== '' || wetlands !== '' || mountains !== '' || ice !== '') && (
             <G clipPath={`url(#${clipId})`}>
               {forest !== '' && <Path d={forest} fill="#4E7F3A" />}
               {desert !== '' && <Path d={desert} fill="#E2C98B" />}
+              {wetlands !== '' && <Path d={wetlands} fill="#1FA39A" stroke="#7FD8D0" strokeWidth={1} strokeDasharray="3 3" strokeLinejoin="round" />}
               {mountains !== '' && <Path d={mountains} fill="#5C4030" />}
               {ice !== '' && <Path d={ice} fill="#F3F6F8" />}
             </G>

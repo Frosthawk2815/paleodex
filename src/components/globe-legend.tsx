@@ -21,6 +21,7 @@ function entries(timeMa: number): Entry[] {
     { colour: '#4E7F3A', label: 'Thick forest', note: 'From about 385 million years ago' },
     { colour: '#E2C98B', label: 'Desert' },
     { colour: BARE_GROUND, label: 'Bare ground', note: 'Before plants spread onto land' },
+    { colour: '#1FA39A', label: 'Great wetlands', note: 'Such as the Pebas wetland of the Amazon, 23 to 7 million years ago · outline approximate' },
     { colour: '#5C4030', label: 'Mountains', note: 'Ground above 1,500 m' },
     { colour: '#F3F6F8', label: 'Ice and snow' },
     { colour: '#FF7043', label: 'Range of the chosen species' },

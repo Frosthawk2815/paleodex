@@ -13,7 +13,8 @@ import seaLevelData from '@/data/globe/sealevel.json';
 import biomeData from '@/data/globe/biomes.json';
 import deepData from '@/data/globe/deep-continents.json';
 import mountainData from '@/data/globe/mountains.json';
-import { DEG, plateRotation, type Quat, rotate } from '@/lib/plates';
+import { WETLANDS } from '@/data/globe/wetlands';
+import { DEG, plateRotation, type Quat, rotate, rotatePoint } from '@/lib/plates';
 
 export const QUATERNARY_MA = 2.58;
 
@@ -52,7 +53,17 @@ const BIOMES = biomeData as unknown as {
 // Mountains: ground above 1,500 m on the Scotese & Wright (2018, CC BY 4.0) PaleoDEMs, one map
 // every 10 million years from today back to 540 million years ago.
 const MOUNTAINS = mountainData as unknown as { slices: { age: number; mountains: Layer }[] };
-export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[]; mountains: Polygon[] };
+export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[]; mountains: Polygon[]; wetlands: Polygon[] };
+
+// Hand-drawn great wetlands (e.g. the Pebas mega-wetland) active at a time, moved with their plate.
+function wetlandsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
+  return WETLANDS.filter((w) => timeMa <= w.fromMa && timeMa > w.toMa).map((w) => {
+    const q = plateRotation(w.plate, timeMa, cache);
+    const ring: Ring = w.ring.map(([lon, lat]) => rotatePoint(q, lon, lat));
+    ring.push(ring[0]!);
+    return [ring];
+  });
+}
 
 export type Ring = [number, number][]; // [lon, lat]
 export type Polygon = Ring[]; // exterior then holes
@@ -235,13 +246,13 @@ function biomesAt(timeMa: number, cache: Map<number, Quat>, seaLevel?: number): 
   if (timeMa <= QUATERNARY_MA) {
     const q = seaLevel === undefined ? undefined : quaternaryIceAt(timeMa, seaLevel);
     const set = BIOMES.present;
-    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])], mountains: r(MOUNTAINS.slices[0]!.mountains) };
+    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])], mountains: r(MOUNTAINS.slices[0]!.mountains), wetlands: [] };
   }
   const last = BIOMES.slices[BIOMES.slices.length - 1]!.age;
   if (timeMa > last + 10) return undefined;
   const set = nearest(BIOMES.slices, timeMa);
   const ice = nearest(BIOMES.iceSlices, timeMa);
-  return { forest: r(set.forest), desert: r(set.desert), ice: r(ice.ice), sheet: [], mountains: r(nearest(MOUNTAINS.slices, timeMa).mountains) };
+  return { forest: r(set.forest), desert: r(set.desert), ice: r(ice.ice), sheet: [], mountains: r(nearest(MOUNTAINS.slices, timeMa).mountains), wetlands: wetlandsAt(timeMa, cache) };
 }
 
 export function geographyAt(timeMa: number): Geography {
