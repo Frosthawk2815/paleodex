@@ -14,6 +14,7 @@ import biomeData from '@/data/globe/biomes.json';
 import deepData from '@/data/globe/deep-continents.json';
 import mountainData from '@/data/globe/mountains.json';
 import { WETLANDS } from '@/data/globe/wetlands';
+import presentWetlandData from '@/data/globe/wetlands-present.json';
 import { DEG, plateRotation, type Quat, rotate, rotatePoint } from '@/lib/plates';
 
 export const QUATERNARY_MA = 2.58;
@@ -55,8 +56,17 @@ const BIOMES = biomeData as unknown as {
 const MOUNTAINS = mountainData as unknown as { slices: { age: number; mountains: Layer }[] };
 export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[]; mountains: Polygon[]; wetlands: Polygon[] };
 
-// Hand-drawn great wetlands (e.g. the Pebas mega-wetland) active at a time, moved with their plate.
+// Today's great wetlands (RESOLVE ecoregions), shown through the Holocene.
+const PRESENT_WETLANDS = (presentWetlandData as unknown as { wetlands: Layer }).wetlands;
+const HOLOCENE_MA = 0.0117;
+
+// Hand-drawn great wetlands and lakes (e.g. the Pebas mega-wetland) active at a time, moved with their plate.
 function wetlandsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
+  const today = timeMa <= HOLOCENE_MA ? reconstruct(PRESENT_WETLANDS, timeMa, cache) : [];
+  return [...today, ...drawnWetlandsAt(timeMa, cache)];
+}
+
+function drawnWetlandsAt(timeMa: number, cache: Map<number, Quat>): Polygon[] {
   return WETLANDS.filter((w) => timeMa <= w.fromMa && timeMa > w.toMa).map((w) => {
     const q = plateRotation(w.plate, timeMa, cache);
     const ring: Ring = w.ring.map(([lon, lat]) => rotatePoint(q, lon, lat));
@@ -246,7 +256,7 @@ function biomesAt(timeMa: number, cache: Map<number, Quat>, seaLevel?: number): 
   if (timeMa <= QUATERNARY_MA) {
     const q = seaLevel === undefined ? undefined : quaternaryIceAt(timeMa, seaLevel);
     const set = BIOMES.present;
-    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])], mountains: r(MOUNTAINS.slices[0]!.mountains), wetlands: [] };
+    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])], mountains: r(MOUNTAINS.slices[0]!.mountains), wetlands: wetlandsAt(timeMa, cache) };
   }
   const last = BIOMES.slices[BIOMES.slices.length - 1]!.age;
   if (timeMa > last + 10) return undefined;

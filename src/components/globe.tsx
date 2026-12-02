@@ -375,7 +375,10 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   const phaseIndex = range ? phaseIndexAt(range, timeMa) : -1;
   const phase = range && phaseIndex >= 0 ? range.phases[phaseIndex] : undefined;
   const rotLon = anchorPos ? -anchorPos[0] + camera.lon : -centre[0] + camera.lon;
-  const rotLat = anchorPos ? -anchorPos[1] + camera.lat : -centre[1] * 0.6 + camera.lat;
+  const rawLat = anchorPos ? -anchorPos[1] + camera.lat : -centre[1] * 0.6 + camera.lat;
+  // Never exactly 0: with no tilt, d3 fills polygons that touch a pole (Antarctica) inside out and
+  // the whole globe turns white.
+  const rotLat = Math.abs(rawLat) < 1e-3 ? 1e-3 : rawLat;
 
   // Unique per globe, so two globes on one web page don't share a clip.
   const clipBase = `land${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -656,13 +659,14 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
             <Path d={land} fill={landFill} stroke={landFill} strokeWidth={zoom > 2 ? 2.5 : 0.8} strokeLinejoin="round" />
           )}
           {polar !== '' && <Path d={polar} fill="#F3F6F8" fillOpacity={0.85} />}
-          {/* Land cover, kept inside the coastline: thick forest, desert, great wetlands (teal), mountains, then ice. */}
+          {/* Land cover, kept inside the coastline: thick forest, desert, mountains, great wetlands and lakes (teal), then ice. */}
           {(forest !== '' || desert !== '' || wetlands !== '' || mountains !== '' || ice !== '') && (
             <G clipPath={`url(#${clipId})`}>
               {forest !== '' && <Path d={forest} fill="#4E7F3A" />}
               {desert !== '' && <Path d={desert} fill="#E2C98B" />}
-              {wetlands !== '' && <Path d={wetlands} fill="#1FA39A" stroke="#7FD8D0" strokeWidth={1} strokeDasharray="3 3" strokeLinejoin="round" />}
               {mountains !== '' && <Path d={mountains} fill="#5C4030" />}
+              {/* Lakes over mountains: basin lakes such as Bonneville sat among high ground. */}
+              {wetlands !== '' && <Path d={wetlands} fill="#1FA39A" stroke="#7FD8D0" strokeWidth={1} strokeDasharray="3 3" strokeLinejoin="round" />}
               {ice !== '' && <Path d={ice} fill="#F3F6F8" />}
             </G>
           )}
