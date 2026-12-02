@@ -21,6 +21,7 @@ import { useT } from '@/lib/i18n';
 import { useUnitText } from '@/lib/profile';
 import { globalTemperatureAt } from '@/lib/temperature';
 import { CrocEye } from '@/components/bone-war-fx';
+import { landColourAt, landCoverNote } from '@/lib/vegetation';
 
 const GRATICULE = geoGraticule10();
 // SVG text defaults to a serif font on the web; match the app's sans-serif.
@@ -377,7 +378,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
 
   // Unique per globe, so two globes on one web page don't share a clip.
   const clipBase = `land${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const { land, shelf, forest, desert, ice, sheet, polar, grid, rangeD, projection } = useMemo(() => {
+  const { land, shelf, forest, desert, mountains, ice, sheet, polar, grid, rangeD, projection } = useMemo(() => {
     const p = geoOrthographic()
       .scale(earthR)
       .translate([ex, ey])
@@ -394,6 +395,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
       shelf: path({ type: 'MultiPolygon', coordinates: geo.shelf }) ?? '',
       forest: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.forest }) ?? '') : '',
       desert: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.desert }) ?? '') : '',
+      mountains: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.mountains }) ?? '') : '',
       ice: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.ice }) ?? '') : '',
       sheet: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.sheet }) ?? '') : '',
       // Ice caps of the Huronian glaciation (an illustration: the continents are unknown).
@@ -451,6 +453,9 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
         .filter(Boolean)
         .join(' · ');
   const enlarged = moonOnScreen && rPx < MIN_EARTH_PX * 1.5;
+  // Land greens as plants spread onto it (bare before about 470 million years ago).
+  const landFill = landColourAt(timeMa);
+  const coverNote = geo.deep || geo.stage ? '' : t(landCoverNote(timeMa));
 
   // Label the place tied to the current extinction (other than the asteroid, which is drawn).
   let siteLabel: { x: number; y: number; name: string } | null = null;
@@ -635,7 +640,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
           {/* Outlines in the fill colour hide hairline gaps between neighbouring plate fragments. */}
           <Path d={shelf} fill="#2F6F9A" stroke="#2F6F9A" strokeWidth={zoom > 2 ? 2 : 0.8} strokeLinejoin="round" />
           {geo.stage === 'molten' && <Circle cx={ex} cy={ey} r={earthR} fill="url(#magma)" />}
-          {/* Before 540 million years ago: bare rock (no land plants yet), dashed where only an illustration. */}
+          {/* Bare rock before land plants (always before 540 million years ago), dashed where only an illustration. */}
           {geo.deep ? (
             <Path
               d={land}
@@ -646,14 +651,15 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
               strokeLinejoin="round"
             />
           ) : (
-            <Path d={land} fill="#9DBF7A" stroke="#9DBF7A" strokeWidth={zoom > 2 ? 2.5 : 0.8} strokeLinejoin="round" />
+            <Path d={land} fill={landFill} stroke={landFill} strokeWidth={zoom > 2 ? 2.5 : 0.8} strokeLinejoin="round" />
           )}
           {polar !== '' && <Path d={polar} fill="#F3F6F8" fillOpacity={0.85} />}
-          {/* Land cover, kept inside the coastline: thick forest, desert, then ice on top. */}
-          {(forest !== '' || desert !== '' || ice !== '') && (
+          {/* Land cover, kept inside the coastline: thick forest, desert, mountains, then ice on top. */}
+          {(forest !== '' || desert !== '' || mountains !== '' || ice !== '') && (
             <G clipPath={`url(#${clipId})`}>
               {forest !== '' && <Path d={forest} fill="#4E7F3A" />}
               {desert !== '' && <Path d={desert} fill="#E2C98B" />}
+              {mountains !== '' && <Path d={mountains} fill="#5C4030" />}
               {ice !== '' && <Path d={ice} fill="#F3F6F8" />}
             </G>
           )}
@@ -930,9 +936,10 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
           {markers.length > 0 && <Text style={styles.readoutNote}>{t('Tap a marker to read about it')}</Text>}
         </View>
       ) : (
-        readout !== '' && (
+        (readout !== '' || coverNote !== '') && (
           <View pointerEvents="none" style={styles.readout}>
-            <Text style={styles.readoutText}>{readout}</Text>
+            {readout !== '' && <Text style={styles.readoutText}>{readout}</Text>}
+            {!moonOnScreen && coverNote !== '' && <Text style={styles.readoutNote}>{coverNote}</Text>}
             {enlarged && <Text style={styles.readoutNote}>{t('Earth and Moon enlarged · distance to scale')}</Text>}
             {moonOnScreen && <Text style={styles.readoutNote}>{t('Tap the Moon to look closer')}</Text>}
           </View>

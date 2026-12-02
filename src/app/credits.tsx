@@ -27,7 +27,7 @@ export default function CreditsScreen() {
     <View>
       <Text style={[styles.heading, { color: palette.text }]}>{t('Map and timeline data')}</Text>
       <Text style={[styles.body, { color: palette.text }]}>
-        {t('Ancient land and sea: Scotese & Wright (2018), PALEOMAP PaleoAtlas. Sea level: Spratt & Lisiecki (2016); Bintanja & van de Wal (2008). Geological time scale and colours: ICS International Chronostratigraphic Chart.')}
+        {t('Ancient land, sea and mountains (ground above 1,500 m): Scotese & Wright (2018), PALEOMAP PaleoDEMs, CC BY 4.0. Sea level: Spratt & Lisiecki (2016); Bintanja & van de Wal (2008). Geological time scale and colours: ICS International Chronostratigraphic Chart.')}
       </Text>
       <Text style={[styles.body, { color: palette.text }]}>
         {t('Forests, deserts and ice today: RESOLVE Ecoregions 2017, Dinerstein et al. (2017), CC BY 4.0. In the past: modelled climate zones from Pohl, Wong Hearing, Franc, Sepulchre & Scotese (2022), CC BY 4.0.')}

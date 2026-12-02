@@ -12,6 +12,7 @@ import paleoData from '@/data/globe/paleogeography.json';
 import seaLevelData from '@/data/globe/sealevel.json';
 import biomeData from '@/data/globe/biomes.json';
 import deepData from '@/data/globe/deep-continents.json';
+import mountainData from '@/data/globe/mountains.json';
 import { DEG, plateRotation, type Quat, rotate } from '@/lib/plates';
 
 export const QUATERNARY_MA = 2.58;
@@ -48,7 +49,10 @@ const BIOMES = biomeData as unknown as {
   iceSlices: { age: number; ice: Layer }[];
   quaternaryIce: QuaternaryIce[];
 };
-export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[] };
+// Mountains: ground above 1,500 m on the Scotese & Wright (2018, CC BY 4.0) PaleoDEMs, one map
+// every 10 million years from today back to 540 million years ago.
+const MOUNTAINS = mountainData as unknown as { slices: { age: number; mountains: Layer }[] };
+export type Biomes = { forest: Polygon[]; desert: Polygon[]; ice: Polygon[]; sheet: Polygon[]; mountains: Polygon[] };
 
 export type Ring = [number, number][]; // [lon, lat]
 export type Polygon = Ring[]; // exterior then holes
@@ -231,13 +235,13 @@ function biomesAt(timeMa: number, cache: Map<number, Quat>, seaLevel?: number): 
   if (timeMa <= QUATERNARY_MA) {
     const q = seaLevel === undefined ? undefined : quaternaryIceAt(timeMa, seaLevel);
     const set = BIOMES.present;
-    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])] };
+    return { forest: r(set.forest), desert: r(set.desert), ice: [], sheet: [...r(set.sheet), ...(q ? r(q.ice) : [])], mountains: r(MOUNTAINS.slices[0]!.mountains) };
   }
   const last = BIOMES.slices[BIOMES.slices.length - 1]!.age;
   if (timeMa > last + 10) return undefined;
   const set = nearest(BIOMES.slices, timeMa);
   const ice = nearest(BIOMES.iceSlices, timeMa);
-  return { forest: r(set.forest), desert: r(set.desert), ice: r(ice.ice), sheet: [] };
+  return { forest: r(set.forest), desert: r(set.desert), ice: r(ice.ice), sheet: [], mountains: r(nearest(MOUNTAINS.slices, timeMa).mountains) };
 }
 
 export function geographyAt(timeMa: number): Geography {
