@@ -1,11 +1,11 @@
-import { geoCircle, geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
+import { geoCircle, geoDistance, geoGraticule10, geoPath } from 'd3-geo';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PanResponder, Platform, Pressable, type HostInstance, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, Line, LinearGradient, Path, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 
 import { asteroidVisible } from '@/lib/impact';
 import { EARTH_RADIUS_KM, MOON_DISTANCE_TODAY_KM, MOON_RADIUS_KM, moonDistanceKm } from '@/lib/moon';
-import { geographyAt, landCentre, QUATERNARY_MA } from '@/lib/geography';
+import { geographyAt, landCentre, type Polygon, QUATERNARY_MA } from '@/lib/geography';
 import { EXTINCTIONS, extinctionAt } from '@/lib/extinctions';
 import { siteAt } from '@/lib/plates';
 import { badgeBg, pointPosition, pointVisible, visiblePoints } from '@/lib/events';
@@ -21,6 +21,7 @@ import { useT } from '@/lib/i18n';
 import { useUnitText } from '@/lib/profile';
 import { globalTemperatureAt } from '@/lib/temperature';
 import { CrocEye } from '@/components/bone-war-fx';
+import { type GlobeView, layerPath, pathTag, viewProjection } from '@/lib/globe-math';
 import { GlobeLegend } from '@/components/globe-legend';
 import { landColourAt, landCoverNote } from '@/lib/vegetation';
 
@@ -265,14 +266,6 @@ const K_PG = EXTINCTIONS.find((e) => e.cause === 'asteroid')!;
 
 // A common name mid-sentence: lower-case first letter, except names named after people
 // (Steller’s sea cow).
-// A quick fingerprint of a path (its length and a sample of its characters), to name a clip by.
-function pathTag(d: string): string {
-  let h = d.length;
-  const step = Math.max(1, Math.floor(d.length / 64));
-  for (let i = 0; i < d.length; i += step) h = (h * 31 + d.charCodeAt(i)) | 0;
-  return (h >>> 0).toString(36);
-}
-
 const inSentence = (name: string) => (/^[A-Z][a-z]*['’]s\b/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
 
 export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDragging, rangeId, onClearRange, onSelectSpecies, reduceMotion, userPlaces }: Props) {
@@ -376,34 +369,34 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
   const phase = range && phaseIndex >= 0 ? range.phases[phaseIndex] : undefined;
   const rotLon = anchorPos ? -anchorPos[0] + camera.lon : -centre[0] + camera.lon;
   const rawLat = anchorPos ? -anchorPos[1] + camera.lat : -centre[1] * 0.6 + camera.lat;
-  // Never exactly 0: with no tilt, d3 fills polygons that touch a pole (Antarctica) inside out and
-  // the whole globe turns white.
-  const rotLat = Math.abs(rawLat) < 1e-3 ? 1e-3 : rawLat;
+  const rotLat = rawLat; // viewProjection keeps the tilt off 0
 
   // Unique per globe, so two globes on one web page don't share a clip.
   const clipBase = `land${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const { land, shelf, forest, desert, wetlands, swamps, mountains, ice, sheet, polar, grid, rangeD, projection } = useMemo(() => {
-    const p = geoOrthographic()
-      .scale(earthR)
-      .translate([ex, ey])
-      .rotate([rotLon, rotLat])
-      .clipAngle(90)
-      .clipExtent([
+    const view: GlobeView = {
+      scale: earthR,
+      translate: [ex, ey],
+      rotate: [rotLon, rotLat],
+      extent: [
         [-2, -2],
         [w + 2, h + 2],
-      ])
-      .precision(zoom > 4 ? 0.2 : 0.5);
+      ],
+      precision: zoom > 4 ? 0.2 : 0.5,
+    };
+    const p = viewProjection(view);
     const path = geoPath(p);
+    const layer = (polys: Polygon[] | undefined) => (polys ? layerPath(polys, view) : '');
     return {
-      land: path({ type: 'MultiPolygon', coordinates: geo.land }) ?? '',
-      shelf: path({ type: 'MultiPolygon', coordinates: geo.shelf }) ?? '',
-      forest: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.forest }) ?? '') : '',
-      desert: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.desert }) ?? '') : '',
-      swamps: geo.biomes?.swamps.length ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.swamps }) ?? '') : '',
-      wetlands: geo.biomes?.wetlands.length ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.wetlands }) ?? '') : '',
-      mountains: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.mountains }) ?? '') : '',
-      ice: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.ice }) ?? '') : '',
-      sheet: geo.biomes ? (path({ type: 'MultiPolygon', coordinates: geo.biomes.sheet }) ?? '') : '',
+      land: layer(geo.land),
+      shelf: layer(geo.shelf),
+      forest: layer(geo.biomes?.forest),
+      desert: layer(geo.biomes?.desert),
+      swamps: layer(geo.biomes?.swamps),
+      wetlands: layer(geo.biomes?.wetlands),
+      mountains: layer(geo.biomes?.mountains),
+      ice: layer(geo.biomes?.ice),
+      sheet: layer(geo.biomes?.sheet),
       // Ice caps of the Huronian glaciation (an illustration: the continents are unknown).
       polar: geo.polarIce
         ? [90, -90].map((lat) => path(geoCircle().center([0, lat]).radius(geo.polarIce!)()) ?? '').join(' ')

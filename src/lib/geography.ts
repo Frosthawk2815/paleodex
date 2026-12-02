@@ -8,6 +8,8 @@
 // time, from a sea-level curve (Spratt & Lisiecki 2016; Bintanja & van de Wal 2008 before 798 ka).
 // That is what exposes land bridges such as Doggerland during ice ages.
 
+import { geoArea } from 'd3-geo';
+
 import paleoData from '@/data/globe/paleogeography.json';
 import seaLevelData from '@/data/globe/sealevel.json';
 import biomeData from '@/data/globe/biomes.json';
@@ -136,7 +138,9 @@ export function decodeLonLatRing(s: string): Ring {
 function decodeRing(s: string): Float64Array {
   const bytes = ringBytes(s);
   const count = bytes.length / 4;
-  const out = new Float64Array(count * 3);
+  const xs = new Int32Array(count);
+  const ys = new Int32Array(count);
+  const seen = new Map<number, number>();
   let x = 0;
   let y = 0;
   for (let k = 0; k < count; k++) {
@@ -146,22 +150,81 @@ function decodeRing(s: string): Float64Array {
     if (dy > 32767) dy -= 65536;
     x += dx;
     y += dy;
-    const lon = (x / 100) * DEG;
-    const lat = (y / 100) * DEG;
-    out[k * 3] = Math.cos(lat) * Math.cos(lon);
-    out[k * 3 + 1] = Math.cos(lat) * Math.sin(lon);
-    out[k * 3 + 2] = Math.sin(lat);
+    xs[k] = x;
+    ys[k] = y;
+    const key = (((x % 36000) + 36000) % 36000) * 20000 + y;
+    seen.set(key, (seen.get(key) ?? 0) + 1);
   }
+  const out = new Float64Array(count * 3);
+  let n = 0;
+  for (let k = 0; k < count; k++) {
+    // A point the ring passes through three or more times is left out: map grids traced along the
+    // map's edge keep returning to the point that was the pole, and a ring touching itself like that
+    // is drawn inside out when the globe's edge passes near the pole.
+    if ((seen.get((((xs[k] % 36000) + 36000) % 36000) * 20000 + ys[k]) ?? 0) >= 3) continue;
+    const lon = (xs[k] / 100) * DEG;
+    const lat = (ys[k] / 100) * DEG;
+    out[n * 3] = Math.cos(lat) * Math.cos(lon);
+    out[n * 3 + 1] = Math.cos(lat) * Math.sin(lon);
+    out[n * 3 + 2] = Math.sin(lat);
+    n++;
+  }
+  return cleanRing(out.subarray(0, n * 3));
+}
+
+// Removes repeated points and out-and-back spikes (A → B → back to A) from a ring of unit vectors.
+// Map grids traced along the edge of the map leave such spikes to the pole, and a ring that keeps
+// touching itself there makes d3 draw it inside out when the globe's edge passes near the pole.
+// tools/globe-data/check_globe.ts tests for this.
+function cleanRing(v: Float64Array): Float64Array {
+  const pts: number[] = [];
+  for (let i = 0; i < v.length; i += 3) pts.push(i);
+  const d = (a: number, b: number) => Math.hypot(v[a] - v[b], v[a + 1] - v[b + 1], v[a + 2] - v[b + 2]);
+  let changed = true;
+  while (changed && pts.length > 3) {
+    changed = false;
+    for (let k = 0; k < pts.length && pts.length > 3; k++) {
+      const a = pts[(k - 1 + pts.length) % pts.length];
+      const b = pts[k];
+      const c = pts[(k + 1) % pts.length];
+      const ab = d(a, b);
+      if (ab < 1e-9 || d(a, c) < 0.05 * Math.min(ab, d(b, c))) {
+        pts.splice(k, 1);
+        k--;
+        changed = true;
+      }
+    }
+  }
+  if (pts.length * 3 === v.length) return v;
+  const out = new Float64Array(pts.length * 3);
+  pts.forEach((p, k) => out.set(v.subarray(p, p + 3), k * 3));
   return out;
 }
 
 type Decoded = { plate: number; rings: Float64Array[] }[];
 const decoded = new Map<Layer, Decoded>();
 
+// Whether a ring (unit vectors) encloses a real area: at least 4 points, and an area between about
+// 1 km² and half the sphere (a hole is wound the other way, so its own area is measured from outside).
+function solid(r: Float64Array, hole: boolean): boolean {
+  if (r.length < 12) return false;
+  const ring: [number, number][] = [];
+  for (let i = 0; i < r.length; i += 3) ring.push([Math.atan2(r[i + 1], r[i]) / DEG, Math.asin(Math.max(-1, Math.min(1, r[i + 2]))) / DEG]);
+  ring.push(ring[0]!);
+  const a = geoArea({ type: 'Polygon', coordinates: [ring] });
+  const area = hole ? 4 * Math.PI - a : a;
+  return area > 2.5e-8 && area < 2 * Math.PI;
+}
+
 function decodeLayer(layer: Layer): Decoded {
   let d = decoded.get(layer);
   if (!d) {
-    d = layer.map(([plate, ...rings]) => ({ plate: plate as number, rings: (rings as string[]).map(decodeRing) }));
+    // Outlines and holes left with under 4 points, or with almost no area (a line of points), are
+    // slivers: d3 can draw them inside out, so they are dropped.
+    d = layer
+      .map(([plate, ...rings]) => ({ plate: plate as number, rings: (rings as string[]).map(decodeRing) }))
+      .filter((p) => p.rings[0] !== undefined && solid(p.rings[0], false))
+      .map((p) => ({ plate: p.plate, rings: [p.rings[0]!, ...p.rings.slice(1).filter((r) => solid(r, true))] }));
     decoded.set(layer, d);
   }
   return d;
