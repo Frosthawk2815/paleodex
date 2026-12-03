@@ -103,6 +103,53 @@ const DEFAULT: Profile = {
   settings: { theme: 'system', textSize: 'normal', highContrast: false, reduceMotion: false, custom: DEFAULT_CUSTOM, paper: 'mixed', units: 'metric', language: 'system', music: true, hearBossMusic: true },
 };
 
+// A saved profile brought up to date: older saves are given the fields added since, with any
+// renamed cards carried over.
+function normalise(saved: Partial<Profile>): Profile {
+  // Profiles from before points existed start with credit for their recent pages.
+  const visited = saved.visited ?? (saved.recent ?? []).map((r) => `${r.kind}:${r.id}`);
+  // Cards used to be collected by favouriting: those cards (and any in a deck or loadout)
+  // become the collection, so nobody loses a card.
+  const collection =
+    saved.collection ??
+    [
+      ...new Set([
+        ...(saved.favourites ?? []).filter((f) => f.kind === 'species' || f.kind === 'extinction').map((f) => `${f.kind}:${f.id}`),
+        ...(saved.deck ?? []),
+        ...(saved.loadouts ?? []).flatMap((l) => l?.deck ?? []),
+      ]),
+    ].filter((k) => !!saved.cards?.[k]);
+  // The two Late Devonian extinction cards became one card ("extinction:late-devonian").
+  const merge = (k: string) => (k === 'extinction:kellwasser' || k === 'extinction:hangenberg' ? 'extinction:late-devonian' : k);
+  const keys = (ks: string[] | undefined) => (ks ? [...new Set(ks.map(merge))] : ks);
+  const cards: Record<string, number> = {};
+  for (const [k, v] of Object.entries(saved.cards ?? {})) cards[merge(k)] = Math.max(cards[merge(k)] ?? 0, v);
+  return {
+    ...DEFAULT,
+    ...saved,
+    visited,
+    cards,
+    collection: keys(collection) ?? [],
+    wishlist: keys(saved.wishlist) ?? [],
+    deck: keys(saved.deck) ?? [],
+    loadouts: (saved.loadouts ?? []).map((l) => (l ? { ...l, deck: keys(l.deck) ?? [] } : l)),
+    settings: { ...DEFAULT.settings, ...saved.settings },
+  };
+}
+
+// A save sent from another device (see lib/save-transfer.ts), checked to look like a profile and
+// ready to use here, or null. A profile picture chosen from that device's photos can't come with
+// it (the file stays there), so it is left out.
+export function importedProfile(data: unknown): Profile | null {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const saved = data as Partial<Profile>;
+  const list = (v: unknown) => v === undefined || Array.isArray(v);
+  const record = (v: unknown) => v === undefined || (!!v && typeof v === 'object' && !Array.isArray(v));
+  if (typeof saved.name !== 'string' || !list(saved.visited) || !list(saved.titles) || !list(saved.collection) || !list(saved.deck) || !record(saved.cards) || !record(saved.settings)) return null;
+  const p = normalise(saved);
+  return p.avatar?.kind === 'upload' ? { ...p, avatar: null } : p;
+}
+
 const samePage = (a: PageRef, b: PageRef) => a.kind === b.kind && a.id === b.id;
 
 type ProfileContext = {
@@ -117,6 +164,8 @@ type ProfileContext = {
   // Records something seen that is not a page, e.g. "time:69" for a visit to 69 million years ago
   // on the timeline (for titles; it earns no points).
   markVisited: (key: string) => void;
+  // Replaces the whole profile with one brought from another device (from importedProfile).
+  replaceProfile: (p: Profile) => void;
   // Reduce motion is on if the user turned it on here or in their device's settings.
   reduceMotion: boolean;
   request: OpenRequest | null;
@@ -140,36 +189,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
         if (!raw) return;
-        const saved = JSON.parse(raw) as Partial<Profile>;
-        // Profiles from before points existed start with credit for their recent pages.
-        const visited = saved.visited ?? (saved.recent ?? []).map((r) => `${r.kind}:${r.id}`);
-        // Cards used to be collected by favouriting: those cards (and any in a deck or loadout)
-        // become the collection, so nobody loses a card.
-        const collection =
-          saved.collection ??
-          [
-            ...new Set([
-              ...(saved.favourites ?? []).filter((f) => f.kind === 'species' || f.kind === 'extinction').map((f) => `${f.kind}:${f.id}`),
-              ...(saved.deck ?? []),
-              ...(saved.loadouts ?? []).flatMap((l) => l?.deck ?? []),
-            ]),
-          ].filter((k) => !!saved.cards?.[k]);
-        // The two Late Devonian extinction cards became one card ("extinction:late-devonian").
-        const merge = (k: string) => (k === 'extinction:kellwasser' || k === 'extinction:hangenberg' ? 'extinction:late-devonian' : k);
-        const keys = (ks: string[] | undefined) => (ks ? [...new Set(ks.map(merge))] : ks);
-        const cards: Record<string, number> = {};
-        for (const [k, v] of Object.entries(saved.cards ?? {})) cards[merge(k)] = Math.max(cards[merge(k)] ?? 0, v);
-        setProfile({
-          ...DEFAULT,
-          ...saved,
-          visited,
-          cards,
-          collection: keys(collection) ?? [],
-          wishlist: keys(saved.wishlist) ?? [],
-          deck: keys(saved.deck) ?? [],
-          loadouts: (saved.loadouts ?? []).map((l) => (l ? { ...l, deck: keys(l.deck) ?? [] } : l)),
-          settings: { ...DEFAULT.settings, ...saved.settings },
-        });
+        setProfile(normalise(JSON.parse(raw) as Partial<Profile>));
       })
       .catch(() => {})
       .finally(() => {
@@ -219,6 +239,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   );
   const clearRecent = useCallback(() => setProfile((p) => ({ ...p, recent: [] })), []);
   const markVisited = useCallback((key: string) => setProfile((p) => (p.visited.includes(key) ? p : { ...p, visited: [...p.visited, key] })), []);
+  const replaceProfile = useCallback((p: Profile) => setProfile(p), []);
 
   const value = useMemo(
     () => ({
@@ -230,12 +251,13 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       addRecent,
       clearRecent,
       markVisited,
+      replaceProfile,
       reduceMotion: profile.settings.reduceMotion || systemReduceMotion,
       request,
       setRequest,
       loaded: isLoaded,
     }),
-    [profile, update, updateSettings, isFavourite, toggleFavourite, addRecent, clearRecent, markVisited, systemReduceMotion, request, isLoaded],
+    [profile, update, updateSettings, isFavourite, toggleFavourite, addRecent, clearRecent, markVisited, replaceProfile, systemReduceMotion, request, isLoaded],
   );
   return <Context value={value}>{children}</Context>;
 }

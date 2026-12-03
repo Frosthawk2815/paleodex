@@ -40,6 +40,7 @@ function Screens() {
         <Stack.Screen name="profile/bone-war-deck" options={{ title: t('Bone War cards') }} />
         <Stack.Screen name="profile/bone-war-game" options={{ title: t('Bone War'), headerShown: false }} />
         <Stack.Screen name="profile/settings" options={{ title: t('Settings') }} />
+        <Stack.Screen name="profile/transfer" options={{ title: t('Transfer save') }} />
         <Stack.Screen name="profile/edit" options={{ title: t('Edit profile') }} />
       </Stack>
     </ThemeProvider>

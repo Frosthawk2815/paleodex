@@ -32,6 +32,7 @@ export default function ProfileScreen() {
     { label: t('Your Images'), detail: allPhotos.length === 1 ? t('1 photo') : t('{n} photos', { n: allPhotos.length }), href: '/profile/images' },
     { label: t('Settings'), detail: t('Theme, text size, units and accessibility'), href: '/profile/settings' },
     { label: t('Edit profile'), detail: t('Name, birth date and picture'), href: '/profile/edit' },
+    { label: t('Transfer save'), detail: t('Move your progress and photos to another device'), href: '/profile/transfer' },
   ];
 
   return (

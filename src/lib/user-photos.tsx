@@ -26,7 +26,35 @@ type UserPhotosContext = {
   setMain: (speciesId: string, photoId: string | undefined) => void;
   // Every photo the user has added, with its species, newest first.
   allPhotos: (UserPhoto & { speciesId: string })[];
+  // Save transfer (lib/save-transfer.ts): a photo as base64 data, and adding one sent from another
+  // device (skipped if it's already here). Gives the photo's address here, or null if it couldn't
+  // be saved (on the web, when there's no room left).
+  photoData: (uri: string) => Promise<{ base64: string; mime: string }>;
+  importPhoto: (speciesId: string, photo: UserPhoto, main: boolean, data: { base64: string; mime: string }) => Promise<string | null>;
 };
+
+// Room for photos in the browser's storage, which is small (about 5 MB for everything).
+const WEB_PHOTO_BUDGET = 3_500_000;
+
+// On the web, a photo from another device is shrunk to fit the browser's storage: at most 1024
+// pixels across, as a JPEG.
+function shrinkForWeb(dataUri: string): Promise<{ uri: string; width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const img = new window.Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return reject(new Error('no canvas'));
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve({ uri: canvas.toDataURL('image/jpeg', 0.7), width: canvas.width, height: canvas.height });
+    };
+    img.onerror = () => reject(new Error('unreadable'));
+    img.src = dataUri;
+  });
+}
 
 const EMPTY: SpeciesPhotos = { photos: [] };
 const Context = createContext<UserPhotosContext | null>(null);
@@ -121,6 +149,47 @@ export function UserPhotosProvider({ children }: { children: ReactNode }) {
     setStore((s) => (s[speciesId] ? { ...s, [speciesId]: { ...s[speciesId], mainId: photoId } } : s));
   }, []);
 
+  const photoData = useCallback(async (uri: string) => {
+    if (uri.startsWith('data:')) {
+      const m = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(uri);
+      return { base64: m?.[3] ?? '', mime: m?.[1] ?? 'image/jpeg' };
+    }
+    return { base64: await new File(uri).base64(), mime: uri.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg' };
+  }, []);
+
+  // The store as it is right now, for importing several photos one after another.
+  const latest = useRef(store);
+  useEffect(() => {
+    latest.current = store;
+  }, [store]);
+  const importPhoto = useCallback(async (speciesId: string, photo: UserPhoto, main: boolean, data: { base64: string; mime: string }) => {
+    const here = latest.current[speciesId]?.photos.find((p) => p.id === photo.id);
+    if (here) return here.uri;
+    let uri: string;
+    let { width, height } = photo;
+    if (isWeb) {
+      const small = await shrinkForWeb(`data:${data.mime};base64,${data.base64}`);
+      const used = Object.values(latest.current).reduce((n, sp) => n + sp.photos.reduce((m, p) => m + p.uri.length, 0), 0);
+      if (used + small.uri.length > WEB_PHOTO_BUDGET) return null;
+      ({ uri, width, height } = small);
+    } else {
+      const dest = new File(folder(), `${speciesId}-${photo.id}.${data.mime === 'image/png' ? 'png' : 'jpg'}`);
+      if (dest.exists) dest.delete();
+      await dest.write(data.base64, { encoding: 'base64' });
+      uri = dest.uri;
+    }
+    const added: UserPhoto = { id: photo.id, uri, width, height, addedAt: photo.addedAt };
+    const next = (s: Record<string, SpeciesPhotos>) => {
+      const cur = s[speciesId] ?? EMPTY;
+      if (cur.photos.some((p) => p.id === photo.id)) return s;
+      const photos = [...cur.photos, added].sort((a, b) => b.addedAt - a.addedAt);
+      return { ...s, [speciesId]: { photos, mainId: main ? photo.id : cur.mainId } };
+    };
+    latest.current = next(latest.current);
+    setStore(next);
+    return uri;
+  }, []);
+
   const allPhotos = useMemo(
     () =>
       Object.entries(store)
@@ -128,7 +197,7 @@ export function UserPhotosProvider({ children }: { children: ReactNode }) {
         .sort((a, b) => b.addedAt - a.addedAt),
     [store],
   );
-  const value = useMemo(() => ({ photosOf, addPhotos, removePhoto, setMain, allPhotos }), [photosOf, addPhotos, removePhoto, setMain, allPhotos]);
+  const value = useMemo(() => ({ photosOf, addPhotos, removePhoto, setMain, allPhotos, photoData, importPhoto }), [photosOf, addPhotos, removePhoto, setMain, allPhotos, photoData, importPhoto]);
   return <Context value={value}>{children}</Context>;
 }
 
