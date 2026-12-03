@@ -10,14 +10,21 @@ import { AppState } from 'react-native';
 
 import { useProfile } from '@/lib/profile';
 
-// "The Changing Plain", the main theme. Champions' own versions can be added here later; players'
-// boss music (lib/boss-music.ts) is played from its file.
-const TRACKS = {
+// Boss music: tracks a player who has beaten the shadow can choose from in the deck builder. In
+// friend games you hear your opponent's choice, or your own if they have none. Add each one as
+// { id, name, source: require('../../assets/audio/<file>.m4a') }; ids must never change, as they
+// are saved in profiles and sent to the other phone.
+export const BOSS_TRACKS: { id: string; name: string; source: number }[] = [];
+
+// "The Changing Plain", the main theme, then the boss tracks. Champions' own versions can be added
+// here later.
+const TRACKS: Record<string, number> = {
   theme: require('../../assets/audio/bone-war-theme.m4a'),
-} as const;
-// A built-in track, a song file on the phone (boss music), or null for no music.
-export type BoneWarTrack = keyof typeof TRACKS | { uri: string } | null;
-const keyOf = (t: NonNullable<BoneWarTrack>) => (typeof t === 'string' ? t : t.uri);
+  ...Object.fromEntries(BOSS_TRACKS.map((b) => [b.id, b.source])),
+};
+export const isBossTrack = (id: unknown): id is string => typeof id === 'string' && BOSS_TRACKS.some((b) => b.id === id);
+// A track id ('theme' or a boss track's), or null for no music.
+export type BoneWarTrack = string | null;
 
 const VOLUME = 0.5;
 // Wait this long before pausing, so a screen that blurs and refocuses straight away doesn't make
@@ -29,7 +36,7 @@ const RELEASE_AFTER_MS = 60_000;
 
 let player: AudioPlayer | null = null;
 let playing: string | null = null;
-let wanted: NonNullable<BoneWarTrack> | null = null;
+let wanted: string | null = null;
 let screens = 0;
 let pauseTimer: ReturnType<typeof setTimeout> | undefined;
 let releaseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -43,15 +50,15 @@ function startOrResume() {
     // Quiet when the phone is on silent; don't stop the player's own music or podcast.
     setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
   }
-  if (player && playing !== keyOf(wanted)) {
+  if (player && playing !== wanted) {
     player.remove();
     player = null;
   }
   if (!player) {
-    player = createAudioPlayer(typeof wanted === 'string' ? TRACKS[wanted] : wanted);
+    player = createAudioPlayer(TRACKS[wanted] ?? TRACKS.theme);
     player.loop = true;
     player.volume = VOLUME;
-    playing = keyOf(wanted);
+    playing = wanted;
   }
   player.play();
 }
@@ -66,7 +73,7 @@ AppState.addEventListener('change', (state) => {
   else if (screens > 0) startOrResume();
 });
 
-function enter(track: NonNullable<BoneWarTrack>) {
+function enter(track: string) {
   clearTimeout(pauseTimer);
   clearTimeout(releaseTimer);
   screens += 1;
@@ -91,25 +98,16 @@ function leave() {
   }, PAUSE_AFTER_MS);
 }
 
-// Lets go of a song file straight away if it's the one loaded (before deleting the file).
-export function releaseTrack(uri: string) {
-  if (playing !== uri || !player) return;
-  player.remove();
-  player = null;
-  playing = null;
-}
-
 // Plays a track while the screen calling this is the one on show (and the Music setting is on);
 // changing the track switches to it. Turning Music off while it plays stops it straight away.
 export function useBoneWarMusic(track: BoneWarTrack = 'theme') {
   const { profile } = useProfile();
   const on = profile.settings.music !== false;
-  const key = track === null ? null : keyOf(track);
   useFocusEffect(
     useCallback(() => {
-      if (!on || key === null) return;
-      enter(key in TRACKS ? (key as keyof typeof TRACKS) : { uri: key });
+      if (!on || track === null) return;
+      enter(track in TRACKS ? track : 'theme');
       return leave;
-    }, [on, key]),
+    }, [on, track]),
   );
 }

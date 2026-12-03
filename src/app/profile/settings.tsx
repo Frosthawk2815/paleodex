@@ -143,7 +143,7 @@ export default function SettingsScreen() {
         <View style={st.divider} />
         <Toggle
           label={t('Hear opponents’ boss music')}
-          detail={t('In friend games, players who have unlocked boss music can play a song they chose from their own phone. When this is off, their song isn’t sent to your phone at all.')}
+          detail={t('In friend games, hear the boss music your opponent chose. When this is off, you hear your own boss music or the main theme.')}
           value={s.hearBossMusic}
           onChange={(hearBossMusic) => updateSettings({ hearBossMusic })}
         />

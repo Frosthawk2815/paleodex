@@ -12,13 +12,10 @@ import { shrink } from '@/lib/battle/avatar';
 import { useOwnPicture } from '@/lib/user-photos';
 import { type Action, apply, type GameState, newGame } from '@/lib/bone-war-game';
 import { type Link, newBattleCode, openLink } from '@/lib/battle/link';
-import { type BoneWarTrack, releaseTrack, useBoneWarMusic } from '@/lib/bone-war-music';
-import { bossMusicPresent, bossReceiver, sendBossMusic } from '@/lib/boss-music';
+import { type BoneWarTrack, isBossTrack, useBoneWarMusic } from '@/lib/bone-war-music';
 import { useProfile } from '@/lib/profile';
 import { useT } from '@/lib/i18n';
 import { Board } from '@/components/bone-war-board';
-
-const BOSS_WAIT_MS = 45_000;
 
 type Style = { back: string; border: string; star?: string };
 type Stage =
@@ -51,38 +48,17 @@ export function BoneWarFriend() {
   const stateRef = useRef<GameState | null>(null);
   const myDeck = deckCards(profile).map((c) => ({ key: c.key, stars: c.stars }));
 
-  // Boss music. Each phone says whether it has some and whether its player wants to hear the
-  // other's; a song is only sent to a phone that asked for it. You hear your opponent's boss music
-  // if they have some (silence while it arrives, so it isn't preceded by another song), otherwise
-  // your own, otherwise the main theme.
+  // Boss music: each phone sends the id of its player's boss track (a track built into the app). You
+  // hear your opponent's if they have one (and Hear opponents' boss music is on), otherwise your
+  // own, otherwise the main theme.
   const hear = profile.settings.hearBossMusic !== false;
-  const ownBoss = bossMusicPresent(profile.bossMusic) ? profile.bossMusic : null;
-  const [theirBoss, setTheirBoss] = useState<'none' | 'coming' | { uri: string }>('none');
-  const receiver = useRef(bossReceiver());
-  const theirUri = useRef<string | null>(null);
-  const sentBoss = useRef(false);
-  const left = useRef(false);
-  const track: BoneWarTrack =
-    stage.kind !== 'play' ? 'theme' : typeof theirBoss === 'object' ? theirBoss : theirBoss === 'coming' ? null : ownBoss ? { uri: ownBoss.uri } : 'theme';
+  const ownBoss = isBossTrack(profile.bossMusic) ? profile.bossMusic : null;
+  const [theirBoss, setTheirBoss] = useState<string | null>(null);
+  const track: BoneWarTrack = stage.kind !== 'play' ? 'theme' : ((hear ? theirBoss : null) ?? ownBoss ?? 'theme');
   useBoneWarMusic(track);
-  // If their song hasn't arrived in this long (a dropped or very slow link), stop waiting for it.
-  useEffect(() => {
-    if (theirBoss !== 'coming') return;
-    const timer = setTimeout(() => setTheirBoss((b) => (b === 'coming' ? 'none' : b)), BOSS_WAIT_MS);
-    return () => clearTimeout(timer);
-  }, [theirBoss]);
-  const sendMusicInfo = () => link.current?.send({ t: 'bw-music', has: !!ownBoss, hear });
+  const sendMusicInfo = () => link.current?.send({ t: 'bw-music', boss: ownBoss });
 
-  useEffect(
-    () => () => {
-      link.current?.close();
-      // The opponent's song is deleted as soon as you leave the match.
-      left.current = true;
-      if (theirUri.current) releaseTrack(theirUri.current);
-      receiver.current.discard();
-    },
-    [],
-  );
+  useEffect(() => () => link.current?.close(), []);
 
   const publish = (s: GameState) => {
     stateRef.current = s;
@@ -104,20 +80,8 @@ export function BoneWarFriend() {
 
   const handle = (m: Record<string, unknown>) => {
     if (m.t === 'bw-music') {
-      if (m.has === true && hear) setTheirBoss((b) => (b === 'none' ? 'coming' : b));
-      if (m.hear === true && ownBoss && link.current && !sentBoss.current) {
-        sentBoss.current = true;
-        sendBossMusic(link.current, ownBoss, () => left.current);
-      }
-      return;
-    }
-    if (m.t === 'bw-boss') {
-      if (!hear) return;
-      receiver.current.add(m).then((uri) => {
-        if (!uri) return;
-        theirUri.current = uri;
-        setTheirBoss({ uri });
-      });
+      // Only a boss track this version of the app has; anything else is ignored.
+      setTheirBoss(isBossTrack(m.boss) ? m.boss : null);
       return;
     }
     if (m.t === 'bw-look') {

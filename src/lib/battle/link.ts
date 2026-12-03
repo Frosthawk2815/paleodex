@@ -38,8 +38,7 @@ export type LinkState =
   | { kind: 'closed' }
   | { kind: 'error'; reason: 'code-taken' | 'no-host' | 'failed' | 'server' };
 
-// buffered: bytes still waiting to go, for senders of big things (boss music) to pace themselves.
-export type Link = { send: (msg: object) => void; close: () => void; buffered?: () => number };
+export type Link = { send: (msg: object) => void; close: () => void };
 
 const randomToken = () => Math.random().toString(36).slice(2, 12);
 export const newBattleCode = () => String(Math.floor(100000 + Math.random() * 900000));
@@ -266,7 +265,6 @@ export function openLink(
     send: (msg) => {
       if (channel && channel.readyState === 'open') channel.send(JSON.stringify(msg));
     },
-    buffered: () => (channel && channel.readyState === 'open' ? (channel.bufferedAmount ?? 0) : 0),
     close: () => {
       if (channel && channel.readyState === 'open') channel.send(JSON.stringify({ t: 'bye' }));
       finish({ kind: 'closed' });
