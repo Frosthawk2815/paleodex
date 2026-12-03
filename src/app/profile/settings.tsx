@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useProfileStyles } from '@/components/profile-ui';
@@ -165,6 +166,11 @@ export default function SettingsScreen() {
           onChange={(reduceMotion) => updateSettings({ reduceMotion })}
         />
       </View>
+
+      {/* Which code this build was made from (app.config.js), to match a build to the code. */}
+      <Text style={[st.muted, { textAlign: 'center', marginTop: 8 }]} selectable>
+        {t('Animal Almanac {version} · build {commit}', { version: Constants.expoConfig?.version ?? '?', commit: String(Constants.expoConfig?.extra?.commit ?? 'unknown') })}
+      </Text>
     </ScrollView>
   );
 }
