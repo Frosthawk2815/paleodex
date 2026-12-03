@@ -290,6 +290,7 @@ const PAGE_TITLES: [string, string, PageTarget, string?][] = [
   ['smol', 'the smallest animal in Animal Almanac, the springtail Rhyniella', ['rhyniella-praecursor']],
   ['little foot', 'Apatosaurus or Brontosaurus', ['apatosaurus-ajax', 'brontosaurus-excelsus']],
   ['nice view from up here', 'the Apollo 11 Moon landing', { event: 'apollo-11' }],
+  ['Know that we’ll still have each other', 'the Carnian Pluvial Episode, when it rained for about two million years', { event: 'carnian-pluvial-episode' }],
   ['gone but not forgotten', 'a mass extinction', { extinctions: 'any' }],
   ['Its ok to cry sometimes', 'every mass extinction', { extinctions: 'all' }],
   ['early bird gets the worm', 'Archaeopteryx', ['archaeopteryx-lithographica']],
