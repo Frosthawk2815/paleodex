@@ -1,7 +1,7 @@
 {
   "name": "animal-almanac-desktop",
   "productName": "Animal Almanac",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Animal Almanac for Windows",
   "author": "Frosthawk",
   "private": true,
