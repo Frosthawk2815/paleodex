@@ -9,5 +9,9 @@ VERSION=$(node -p "require('./package.json').version")
 rm -rf app dist
 (cd .. && ALMANAC_DESKTOP=1 npx expo export -p web --output-dir desktop/app)
 npx electron-builder --win --x64 --dir
+# The exact list of the program's files, for the installer to remove when updating or uninstalling.
+(cd dist/win-unpacked && for f in *; do
+  if [ -d "$f" ]; then echo "  RMDir /r \"\$INSTDIR\\$f\""; else echo "  Delete \"\$INSTDIR\\$f\""; fi
+done) > files.nsh
 makensis -V2 -DVERSION="$VERSION" installer.nsi
 ls -la dist/*.exe

@@ -36,6 +36,20 @@ BrandingText "${APPNAME} ${VERSION}"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 
+; The app's own files and folders, by name (what electron-builder put in dist/win-unpacked, and the
+; icon), so nothing else in the folder is ever deleted.
+!macro REMOVE_APP_FILES
+  ; files.nsh is written by build.sh: one line per file and folder in dist/win-unpacked.
+  !include "files.nsh"
+  Delete "$INSTDIR\icon.ico"
+!macroend
+Function RemoveAppFiles
+  !insertmacro REMOVE_APP_FILES
+FunctionEnd
+Function un.RemoveAppFiles
+  !insertmacro REMOVE_APP_FILES
+FunctionEnd
+
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "${APPNAME} installer"
@@ -43,7 +57,19 @@ VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "${APPNAME}"
 
+; The app always goes in a folder of its own: if the user picks an existing folder (say Documents),
+; it's installed in an "Animal Almanac" folder inside it, never loose among their files.
+Function .onVerifyInstDir
+  StrCpy $1 "$INSTDIR" "" -14
+  StrCmp $1 "${APPNAME}" ok
+  StrCpy $INSTDIR "$INSTDIR\${APPNAME}"
+  ok:
+FunctionEnd
+
 Section "Install"
+  StrCpy $1 "$INSTDIR" "" -14
+  StrCmp $1 "${APPNAME}" +2
+  StrCpy $INSTDIR "$INSTDIR\${APPNAME}"
   ; A copy that's open can't be replaced: ask the user to close it.
   retry:
   IfFileExists "$INSTDIR\${EXE}" 0 closed
@@ -55,8 +81,9 @@ Section "Install"
   FileClose $0
   closed:
 
-  ; Replace any older version's files.
-  RMDir /r "$INSTDIR"
+  ; Replace an older version: remove only the app's own files and folders (never anything else
+  ; that happens to be in the folder).
+  Call RemoveAppFiles
   SetOutPath "$INSTDIR"
   File /r "dist\win-unpacked\*.*"
   File "icon.ico"
@@ -83,13 +110,17 @@ SectionEnd
 Section "Uninstall"
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
   Delete "$DESKTOP\${APPNAME}.lnk"
-  RMDir /r "$INSTDIR"
+  Call un.RemoveAppFiles
+  Delete "$INSTDIR\Uninstall ${APPNAME}.exe"
+  ; Removes the folder only if it's now empty: anything else the user put there stays.
+  RMDir "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\AnimalAlmanac"
-  ; The save (progress, cards, photos and settings) is in the app's data folder. Kept unless the
-  ; user chooses to delete it; a silent uninstall keeps it.
+  ; The save (progress, cards, settings and the app's copies of photos: the user's originals are
+  ; never in here) is in the app's data folder. Kept unless the user chooses to delete it; a silent
+  ; uninstall keeps it.
   IfFileExists "$APPDATA\${APPNAME}\*.*" 0 kept
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Also delete your ${APPNAME} save?$\r$\n$\r$\nThis removes your progress, cards, decks, titles, photos and settings from this PC for good. Choose No to keep them for if you install ${APPNAME} again." /SD IDNO IDYES wipe IDNO kept
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Also delete your ${APPNAME} save?$\r$\n$\r$\nThis removes your progress, cards, decks, titles and settings, and the app's own copies of the photos you added, from this PC for good. Your original photos are not touched.$\r$\n$\r$\nChoose No to keep your save for if you install ${APPNAME} again." /SD IDNO IDYES wipe IDNO kept
   wipe:
   RMDir /r "$APPDATA\${APPNAME}"
   kept:
