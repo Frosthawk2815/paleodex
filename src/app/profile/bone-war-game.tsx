@@ -92,7 +92,7 @@ function ComputerGame({ champion: style, shadow = false }: { champion?: Champion
       }, state.fx?.length ? 1700 : 900);
       return () => clearTimeout(id);
     }
-  }, [state, champion]);
+  }, [state, champion, shadow]);
 
   // Beating a champion is remembered, which earns its title; losses are counted, to choose the
   // shadow champion's style.
