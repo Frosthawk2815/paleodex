@@ -6,6 +6,8 @@ export type RtcCandidate = { candidate?: string; sdpMid?: string | null; sdpMLin
 
 export interface RtcChannel {
   readyState: string;
+  // Bytes queued to send (both the browser and react-native-webrtc have it).
+  bufferedAmount?: number;
   send(data: string): void;
   close(): void;
   addEventListener(type: 'open' | 'close' | 'error', fn: () => void): void;

@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
+import type { BossMusic } from '@/lib/boss-music';
 import type { LanguageSetting } from '@/lib/i18n';
 import { type CustomTheme, DEFAULT_CUSTOM, type PaperStyle } from '@/lib/theme';
 import { yearToMa } from '@/lib/time';
@@ -26,7 +27,7 @@ export type Avatar = { kind: 'species'; id: string } | { kind: 'upload'; uri: st
 export type Theme = 'system' | 'light' | 'dark' | 'custom' | 'paper';
 export type TextSize = 'normal' | 'large' | 'larger';
 // language: 'system' follows the device; see lib/i18n.ts.
-export type Settings = { theme: Theme; textSize: TextSize; highContrast: boolean; reduceMotion: boolean; custom: CustomTheme; paper: PaperStyle; units: Units; language: LanguageSetting; music: boolean };
+export type Settings = { theme: Theme; textSize: TextSize; highContrast: boolean; reduceMotion: boolean; custom: CustomTheme; paper: PaperStyle; units: Units; language: LanguageSetting; music: boolean; hearBossMusic: boolean };
 export type Profile = {
   name: string;
   // 'YYYY-MM-DD', or null if they haven't set one.
@@ -67,6 +68,8 @@ export type Profile = {
   // True once the Bone War tutorial has been played to the end (it then leaves the opponent list,
   // staying under How to play).
   tutorialDone?: boolean;
+  // Unlocked by beating the shadow: a song from their own phone, played in friend games.
+  bossMusic?: BossMusic | null;
   settings: Settings;
 };
 // Something another screen (e.g. the profile) asks the main screen to show when it returns to it.
@@ -97,7 +100,7 @@ const DEFAULT: Profile = {
   loadouts: [],
   champions: [],
   championLosses: {},
-  settings: { theme: 'system', textSize: 'normal', highContrast: false, reduceMotion: false, custom: DEFAULT_CUSTOM, paper: 'mixed', units: 'metric', language: 'system', music: true },
+  settings: { theme: 'system', textSize: 'normal', highContrast: false, reduceMotion: false, custom: DEFAULT_CUSTOM, paper: 'mixed', units: 'metric', language: 'system', music: true, hearBossMusic: true },
 };
 
 const samePage = (a: PageRef, b: PageRef) => a.kind === b.kind && a.id === b.id;

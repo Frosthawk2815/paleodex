@@ -5,9 +5,11 @@ import { Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } fro
 import { BoneWarCard, DEFAULT_STAR, STAT_LAYOUTS, StatDisplay } from '@/components/bone-war-card';
 import { CrocEye, DEFAULT_EYE } from '@/components/bone-war-fx';
 import { BoneWarRules } from '@/components/bone-war-rules';
+import { BossMusicCard } from '@/components/boss-music-card';
 import { useProfileStyles } from '@/components/profile-ui';
 import { usePalette } from '@/hooks/use-palette';
 import { type Card, cardKeyOf, cardName, DECK_SIZE, loadoutInUse, MIN_DECK, ownedCards } from '@/lib/bone-war';
+import { SHADOW } from '@/lib/bone-war-champions';
 import { type EyeColours, LOADOUT_SLOTS, type Loadout, useProfile } from '@/lib/profile';
 import { SWATCHES } from '@/lib/theme';
 import { useT } from '@/lib/i18n';
@@ -18,7 +20,7 @@ const SAMPLE = { attack: 3, defence: 2, speed: 1, swim: 0 };
 // Every colour offered for card backs and borders: each swatch's light and dark shade.
 const COLOURS = SWATCHES.flatMap((s) => [s.dark, s.light]).concat(['#C9A227', '#8C1C13']);
 // Star colours: gold, white and black first, then the card colours.
-const STAR_COLOURS = [DEFAULT_STAR, '#FFFFFF', '#111111', ...COLOURS];
+const STAR_COLOURS = [...new Set([DEFAULT_STAR, '#FFFFFF', '#111111', ...COLOURS].map((c) => c.toUpperCase()))];
 
 // Choices for the crocodile eye on your cards in play.
 const EYE_CHOICES: Record<keyof EyeColours, string[]> = {
@@ -140,6 +142,8 @@ export default function BoneWarDeckScreen() {
           );
         })}
       </View>
+
+      {profile.champions.includes(SHADOW) && <BossMusicCard />}
 
       <Text style={st.heading}>{t('Your deck')}</Text>
       {owned.length === 0 ? (

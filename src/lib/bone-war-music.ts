@@ -10,11 +10,14 @@ import { AppState } from 'react-native';
 
 import { useProfile } from '@/lib/profile';
 
-// "The Changing Plain", the main theme. Champions' own versions can be added here later.
+// "The Changing Plain", the main theme. Champions' own versions can be added here later; players'
+// boss music (lib/boss-music.ts) is played from its file.
 const TRACKS = {
   theme: require('../../assets/audio/bone-war-theme.m4a'),
 } as const;
-export type BoneWarTrack = keyof typeof TRACKS;
+// A built-in track, a song file on the phone (boss music), or null for no music.
+export type BoneWarTrack = keyof typeof TRACKS | { uri: string } | null;
+const keyOf = (t: NonNullable<BoneWarTrack>) => (typeof t === 'string' ? t : t.uri);
 
 const VOLUME = 0.5;
 // Wait this long before pausing, so a screen that blurs and refocuses straight away doesn't make
@@ -25,8 +28,8 @@ const PAUSE_AFTER_MS = 400;
 const RELEASE_AFTER_MS = 60_000;
 
 let player: AudioPlayer | null = null;
-let playing: BoneWarTrack | null = null;
-let wanted: BoneWarTrack | null = null;
+let playing: string | null = null;
+let wanted: NonNullable<BoneWarTrack> | null = null;
 let screens = 0;
 let pauseTimer: ReturnType<typeof setTimeout> | undefined;
 let releaseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -40,15 +43,15 @@ function startOrResume() {
     // Quiet when the phone is on silent; don't stop the player's own music or podcast.
     setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
   }
-  if (player && playing !== wanted) {
+  if (player && playing !== keyOf(wanted)) {
     player.remove();
     player = null;
   }
   if (!player) {
-    player = createAudioPlayer(TRACKS[wanted]);
+    player = createAudioPlayer(typeof wanted === 'string' ? TRACKS[wanted] : wanted);
     player.loop = true;
     player.volume = VOLUME;
-    playing = wanted;
+    playing = keyOf(wanted);
   }
   player.play();
 }
@@ -63,7 +66,7 @@ AppState.addEventListener('change', (state) => {
   else if (screens > 0) startOrResume();
 });
 
-function enter(track: BoneWarTrack) {
+function enter(track: NonNullable<BoneWarTrack>) {
   clearTimeout(pauseTimer);
   clearTimeout(releaseTimer);
   screens += 1;
@@ -88,16 +91,25 @@ function leave() {
   }, PAUSE_AFTER_MS);
 }
 
-// Plays Bone War's music while the screen calling this is the one on show (and the Music setting is
-// on). Turning Music off while it plays stops it straight away.
+// Lets go of a song file straight away if it's the one loaded (before deleting the file).
+export function releaseTrack(uri: string) {
+  if (playing !== uri || !player) return;
+  player.remove();
+  player = null;
+  playing = null;
+}
+
+// Plays a track while the screen calling this is the one on show (and the Music setting is on);
+// changing the track switches to it. Turning Music off while it plays stops it straight away.
 export function useBoneWarMusic(track: BoneWarTrack = 'theme') {
   const { profile } = useProfile();
   const on = profile.settings.music !== false;
+  const key = track === null ? null : keyOf(track);
   useFocusEffect(
     useCallback(() => {
-      if (!on) return;
-      enter(track);
+      if (!on || key === null) return;
+      enter(key in TRACKS ? (key as keyof typeof TRACKS) : { uri: key });
       return leave;
-    }, [on, track]),
+    }, [on, key]),
   );
 }

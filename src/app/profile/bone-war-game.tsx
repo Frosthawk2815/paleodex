@@ -24,7 +24,8 @@ const BOT = AI;
 export default function BoneWarGameScreen() {
   const { mode, style } = useLocalSearchParams<{ mode?: string; style?: string }>();
   const { loaded } = useProfile();
-  useBoneWarMusic();
+  // Friend games choose their own music (an opponent's or your own boss music).
+  useBoneWarMusic(mode === 'friend' ? null : 'theme');
   // The deck comes from the saved profile, so wait for it.
   if (!loaded) return null;
   if (mode === 'friend') return <BoneWarFriend />;
