@@ -1,6 +1,6 @@
 // The app's music. "The Changing Plain" plays everywhere, and during a Bone War match the battle
 // music (or boss music) takes over; afterwards the app theme carries on where it left off. Music
-// pauses when the app goes to the background, follows the phone's silent switch, and plays
+// pauses when the app goes to the background, follows the iPhone's silent switch, and plays
 // alongside (not over) anything else the phone is playing. The Music setting turns it all off.
 
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
@@ -78,8 +78,9 @@ function apply() {
   const key = wanted();
   if (key && !modeSet) {
     modeSet = true;
-    // Quiet when the phone is on silent; don't stop the player's own music or podcast.
-    setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
+    // On iPhone, quiet when the silent switch is on; on Android, follow the media volume as games
+    // do (otherwise vibrate mode would stop it). Don't stop the player's own music or podcast.
+    setAudioModeAsync({ playsInSilentMode: Platform.OS === 'android', interruptionMode: 'mixWithOthers', shouldPlayInBackground: false }).catch(() => {});
   }
   for (const [k, p] of players) {
     if (k === key) continue;
