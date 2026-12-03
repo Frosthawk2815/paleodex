@@ -1,0 +1,39 @@
+{
+  "name": "animal-almanac-desktop",
+  "productName": "Animal Almanac",
+  "version": "1.0.2",
+  "description": "Animal Almanac for Windows",
+  "author": "Frosthawk",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "export": "cd .. && cross-env ALMANAC_DESKTOP=1 npx expo export -p web --output-dir desktop/app",
+    "start": "electron .",
+    "build": "npm run export && electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "cross-env": "7.0.3",
+    "electron": "45.3.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.frosthawk.animalalmanac",
+    "productName": "Animal Almanac",
+    "copyright": "Animal Almanac",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "app/**/*", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Animal Almanac",
+      "artifactName": "Animal Almanac Setup ${version}.${ext}"
+    }
+  }
+}

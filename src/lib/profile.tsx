@@ -1,11 +1,11 @@
 // The user's profile, kept on this device: their name, birth date and picture, favourite pages, the
 // pages they viewed most recently, and their display and accessibility settings.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 import type { LanguageSetting } from '@/lib/i18n';
+import { storage } from '@/lib/storage';
 import { type CustomTheme, DEFAULT_CUSTOM, type PaperStyle } from '@/lib/theme';
 import { yearToMa } from '@/lib/time';
 import { toImperial, type Units } from '@/lib/units';
@@ -186,7 +186,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   // Load the saved profile once; storage can be unavailable (e.g. private browsing), so fall back
   // to the defaults.
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
+    storage.getItem(STORAGE_KEY)
       .then((raw) => {
         if (!raw) return;
         setProfile(normalise(JSON.parse(raw) as Partial<Profile>));
@@ -201,7 +201,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   // Save every change after the first load.
   useEffect(() => {
     if (!loaded.current) return;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(profile)).catch(() => {});
+    storage.setItem(STORAGE_KEY, JSON.stringify(profile)).catch(() => {});
   }, [profile]);
 
   useEffect(() => {

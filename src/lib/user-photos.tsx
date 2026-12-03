@@ -1,13 +1,14 @@
 // The user's own photos of species (their pet, a museum skeleton...), kept on this device. On phones
 // each photo is copied into the app's documents folder so it survives the picker's temporary files
 // being cleared; the browser has no such folder, so there photos are kept as data in local storage,
-// which has far less room.
+// which has far less room (except in the desktop version, which keeps them in files: lib/storage.ts).
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Directory, File, Paths } from 'expo-file-system';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
+
+import { isDesktop, storage } from '@/lib/storage';
 
 export type UserPhoto = { id: string; uri: string; width?: number; height?: number; addedAt: number };
 // A species' photos, newest first, and the one shown at the top of its page (if any).
@@ -70,7 +71,7 @@ export function UserPhotosProvider({ children }: { children: ReactNode }) {
   const loaded = useRef(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
+    storage.getItem(STORAGE_KEY)
       .then((raw) => {
         if (raw) setStore(JSON.parse(raw));
       })
@@ -82,7 +83,7 @@ export function UserPhotosProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded.current) return;
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(store)).catch(() => {});
+    storage.setItem(STORAGE_KEY, JSON.stringify(store)).catch(() => {});
   }, [store]);
 
   const photosOf = useCallback((speciesId: string) => store[speciesId] ?? EMPTY, [store]);
@@ -91,7 +92,7 @@ export function UserPhotosProvider({ children }: { children: ReactNode }) {
     try {
       const result = await launchImageLibraryAsync({
         mediaTypes: ['images'],
-        quality: isWeb ? 0.5 : 0.7,
+        quality: isWeb && !isDesktop ? 0.5 : 0.7,
         base64: isWeb,
       });
       if (result.canceled) return null;
@@ -167,7 +168,9 @@ export function UserPhotosProvider({ children }: { children: ReactNode }) {
     if (here) return here.uri;
     let uri: string;
     let { width, height } = photo;
-    if (isWeb) {
+    if (isWeb && isDesktop) {
+      uri = `data:${data.mime};base64,${data.base64}`;
+    } else if (isWeb) {
       const small = await shrinkForWeb(`data:${data.mime};base64,${data.base64}`);
       const used = Object.values(latest.current).reduce((n, sp) => n + sp.photos.reduce((m, p) => m + p.uri.length, 0), 0);
       if (used + small.uri.length > WEB_PHOTO_BUDGET) return null;
