@@ -1,0 +1,11 @@
+Animal Almanac for Windows (version VERSION)
+
+1. Extract this zip (right-click it, then "Extract All").
+2. Double-click "Animal Almanac Setup VERSION.exe".
+3. If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
+   (The app isn't signed by Microsoft yet; it is safe to run.)
+4. Follow the installer. Animal Almanac appears in your Start menu and on your desktop.
+
+Updating: run a newer installer over the old one. Your save is kept.
+Uninstalling: Settings > Apps > Animal Almanac > Uninstall. You'll be asked whether to delete
+your save too. Your own original photos are never touched.
