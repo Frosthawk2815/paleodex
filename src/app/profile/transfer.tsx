@@ -1,6 +1,7 @@
-// Move your save to another device (a new phone, a tablet or the desktop version): one device sends
-// with a transfer code, the other receives it and chooses whether to replace its own save. The
-// profile goes first; the sender's species photos follow once it has been taken.
+// Move a save between two devices (a new phone, a tablet or the desktop version). One device
+// generates a join code and the other enters it. The device with the code then chooses to send its
+// save or to receive the other device's; the device that joined is asked to agree before anything
+// is sent or overwritten.
 
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useRef, useState } from 'react';
@@ -10,22 +11,33 @@ import { useProfileStyles } from '@/components/profile-ui';
 import { usePalette } from '@/hooks/use-palette';
 import type { Link, LinkState } from '@/lib/battle/link';
 import { useT } from '@/lib/i18n';
-import { levelOf, tallyOf } from '@/lib/points';
 import { importedProfile, type Profile, useProfile } from '@/lib/profile';
-import { newTransferCode, receiveSave, sendSave } from '@/lib/save-transfer';
+import { isSummary, newJoinCode, openTransfer, saveReceiver, saveSender, type Summary, summarise } from '@/lib/save-transfer';
 import { useUserPhotos } from '@/lib/user-photos';
+
+// 'send': the host sends its save to the joined device; 'receive': the host receives the joined
+// device's save.
+type Direction = 'send' | 'receive';
 
 type Stage =
   | { kind: 'start' }
-  | { kind: 'send'; code: string; status: string }
+  | { kind: 'hosting'; code: string; status: string }
   | { kind: 'enter' }
-  | { kind: 'receive'; status: string }
+  // The joined device, connected, waiting for the host to choose.
+  | { kind: 'joined'; status: string }
+  // The host, connected: send or receive.
+  | { kind: 'choose'; note?: string }
+  | { kind: 'asked' }
+  // The joined device, asked to agree.
+  | { kind: 'ask'; dir: Direction; summary: Summary }
+  | { kind: 'busy'; status: string }
   | { kind: 'confirm'; save: Profile; photos: number }
   | { kind: 'photos'; done: number; total: number }
   | { kind: 'done'; message: string }
   | { kind: 'error'; message: string };
 
-type Transfer = Link & { take?: () => void; refuse?: () => void };
+type Sender = ReturnType<typeof saveSender>;
+type Receiver = ReturnType<typeof saveReceiver>;
 
 export default function TransferScreen() {
   const st = useProfileStyles();
@@ -36,91 +48,73 @@ export default function TransferScreen() {
   const [stage, setStage] = useState<Stage>({ kind: 'start' });
   const [code, setCode] = useState('');
   const [copied, setCopied] = useState(false);
-  const link = useRef<Transfer | null>(null);
+  const link = useRef<Link | null>(null);
+  const role = useRef<'host' | 'guest'>('host');
+  const sender = useRef<Sender | null>(null);
+  const receiver = useRef<Receiver | null>(null);
   // Whether the transfer has ended (so the link closing afterwards isn't an error).
   const finished = useRef(false);
   // Photos there was no room for on this device.
   const noRoom = useRef(0);
+  // The latest of these, for messages that arrive later.
+  const now = useRef({ profile, allPhotos });
+  useEffect(() => {
+    now.current = { profile, allPhotos };
+  }, [profile, allPhotos]);
 
   useEffect(() => () => link.current?.close(), []);
 
-  const linkError = (s: LinkState) => {
-    if (s.kind !== 'error') return null;
-    if (s.reason === 'no-host') return t('No device is sending with that code. Check the code on the other device.');
-    if (s.reason === 'code-taken') return t('That code is in use. Try again.');
-    return t('The connection failed. Check both devices are online and try again.');
-  };
-
-  const send = () => {
-    const c = newTransferCode();
-    finished.current = false;
-    setCopied(false);
-    setStage({ kind: 'send', code: c, status: t('Connecting…') });
+  const end = (s: Stage) => {
+    finished.current = true;
+    sender.current?.stop();
     link.current?.close();
-    const photos = allPhotos.map(({ speciesId, ...photo }) => ({ speciesId, photo, main: photosOf(speciesId).mainId === photo.id }));
-    const avatar = profile.avatar;
-    const avatarPhotoId = avatar?.kind === 'upload' ? allPhotos.find((p) => p.uri === avatar.uri)?.id : undefined;
-    link.current = sendSave(c, {
-      profile,
+    link.current = null;
+    setStage(s);
+  };
+  const restart = () => end({ kind: 'start' });
+
+  // ---- Sending this device's save.
+  const startSending = () => {
+    const l = link.current;
+    if (!l) return;
+    const { profile: p, allPhotos: all } = now.current;
+    const photos = all.map(({ speciesId, ...photo }) => ({ speciesId, photo, main: photosOf(speciesId).mainId === photo.id }));
+    const avatar = p.avatar;
+    const avatarPhotoId = avatar?.kind === 'upload' ? all.find((x) => x.uri === avatar.uri)?.id : undefined;
+    setStage({ kind: 'busy', status: t('Sending the save…') });
+    sender.current = saveSender(l, {
+      profile: p,
       photos,
       avatarPhotoId,
       read: (photo) => photoData(photo.uri),
-      onState: (s) => {
-        if (finished.current) return;
-        const err = linkError(s);
-        if (err) setStage({ kind: 'error', message: err });
-        else if (s.kind === 'waiting') setStage((x) => (x.kind === 'send' ? { ...x, status: t('Waiting for the other device…') } : x));
-        else if (s.kind === 'open') setStage((x) => (x.kind === 'send' ? { ...x, status: t('Sent. Waiting for the other device to accept it…') } : x));
-        else if (s.kind === 'closed')
-          setStage((x) =>
-            x.kind === 'photos'
-              ? { kind: 'error', message: t('The other device closed the transfer after {n} of {total} photos. Send again to finish: photos already there are skipped.', { n: x.done, total: x.total }) }
-              : { kind: 'error', message: t('The other device closed the transfer before taking the save.') },
-          );
-      },
       onReply: (taken) => {
         if (!taken) {
-          finished.current = true;
-          setStage({ kind: 'done', message: t('The other device chose not to take the save.') });
+          sender.current = null;
+          setStage(role.current === 'host' ? { kind: 'choose', note: t('The other device chose not to take the save.') } : { kind: 'joined', status: t('This device’s save wasn’t taken. Waiting for the other device…') });
         } else if (photos.length) setStage({ kind: 'photos', done: 0, total: photos.length });
       },
       onPhotos: (done, total) => setStage({ kind: 'photos', done, total }),
-      onFinished: () => {
-        finished.current = true;
-        setStage({ kind: 'done', message: t('Your save is on the other device now. This device keeps its copy too.') });
-      },
+      onFinished: () => end({ kind: 'done', message: t('Your save is on the other device now. This device keeps its copy too.') }),
     });
+    sender.current.start();
   };
 
-  const receive = () => {
-    finished.current = false;
+  // ---- Receiving the other device's save. `agreed`: this device already agreed to take it.
+  const startReceiving = (agreed: boolean) => {
+    const l = link.current;
+    if (!l) return;
     noRoom.current = 0;
-    setStage({ kind: 'receive', status: t('Connecting…') });
-    link.current?.close();
     let avatarId: string | null = null;
-    link.current = receiveSave(code, {
-      onState: (s) => {
-        if (finished.current) return;
-        const err = linkError(s);
-        if (err) setStage({ kind: 'error', message: err });
-        else if (s.kind === 'open') setStage((x) => (x.kind === 'receive' ? { ...x, status: t('Connected. Receiving the save…') } : x));
-        else if (s.kind === 'closed')
-          setStage((x) =>
-            x.kind === 'photos'
-              ? { kind: 'done', message: t('Your save arrived, but the connection closed after {n} of {total} photos. Send again to get the rest: photos already here are skipped.', { n: x.done, total: x.total }) }
-              : { kind: 'error', message: t('The other device closed the transfer.') },
-          );
-      },
-      onProgress: (f) => setStage((x) => (x.kind === 'receive' ? { ...x, status: t('Receiving the save… {n}%', { n: Math.round(f * 100) }) } : x)),
+    const r: Receiver = saveReceiver(l, {
+      onProgress: (f) => setStage({ kind: 'busy', status: t('Receiving the save… {n}%', { n: Math.round(f * 100) }) }),
       onSave: (data, photos, avatar) => {
         avatarId = avatar;
         const save = importedProfile(data);
-        if (save) setStage({ kind: 'confirm', save, photos });
-        else {
-          finished.current = true;
-          link.current?.close();
-          setStage({ kind: 'error', message: t('That save couldn’t be read. Make sure both devices have the latest version of Animal Almanac.') });
-        }
+        if (!save) {
+          r.refuse();
+          end({ kind: 'error', message: t('That save couldn’t be read. Make sure both devices have the latest version of Animal Almanac.') });
+        } else if (agreed) take(r, save, photos);
+        else setStage({ kind: 'confirm', save, photos });
       },
       savePhoto: importPhoto,
       onPhoto: (done, total, uri, photoId) => {
@@ -129,68 +123,135 @@ export default function TransferScreen() {
         if (uri && photoId && photoId === avatarId) update({ avatar: { kind: 'upload', uri } });
         setStage({ kind: 'photos', done, total });
       },
-      onPhotosDone: () => {
-        finished.current = true;
-        link.current?.close();
-        link.current = null;
-        setStage({
+      onPhotosDone: () =>
+        end({
           kind: 'done',
-          message: noRoom.current
-            ? t('Done! Your save is here, but {n} photos didn’t fit in this device’s storage.', { n: noRoom.current })
-            : t('Done! Your save is on this device now.'),
-        });
-      },
+          message: noRoom.current ? t('Done! The save is on this device now, but {n} photos didn’t fit in its storage.', { n: noRoom.current }) : t('Done! The save is on this device now.'),
+        }),
     });
+    receiver.current = r;
   };
-
-  const answer = (take: boolean, save: Profile, photos: number) => {
-    if (!take) {
-      finished.current = true;
-      link.current?.refuse?.();
-      link.current = null;
-      setStage({ kind: 'start' });
-      return;
-    }
+  const take = (r: Receiver, save: Profile, photos: number) => {
     replaceProfile(save);
     if (photos) setStage({ kind: 'photos', done: 0, total: photos });
-    link.current?.take?.();
+    r.take();
   };
 
-  const restart = () => {
-    finished.current = true;
-    link.current?.close();
-    link.current = null;
-    setStage({ kind: 'start' });
+  // ---- Messages: the host's question and the answer; the rest belongs to the transfer itself.
+  const onMessage = (m: Record<string, unknown>) => {
+    if (role.current === 'guest' && m.t === 'xfer-ask' && (m.dir === 'send' || m.dir === 'receive')) {
+      const dir = m.dir;
+      const summary = dir === 'send' ? m.summary : summarise(now.current.profile, now.current.allPhotos.length);
+      if (isSummary(summary)) setStage({ kind: 'ask', dir, summary });
+      return;
+    }
+    if (role.current === 'host' && m.t === 'xfer-ok') {
+      if (sender.current === null && receiver.current === null) startSending();
+      else setStage({ kind: 'busy', status: t('Receiving the save…') });
+      return;
+    }
+    if (role.current === 'host' && m.t === 'xfer-no') {
+      receiver.current = null;
+      setStage({ kind: 'choose', note: t('The other device said no.') });
+      return;
+    }
+    sender.current?.handle(m);
+    receiver.current?.handle(m);
   };
+
+  const onState = (s: LinkState) => {
+    if (finished.current) return;
+    if (s.kind === 'error') {
+      const message =
+        s.reason === 'no-host'
+          ? t('No device was found with that join code. Check the code on the other device.')
+          : s.reason === 'code-taken'
+            ? t('That code is in use. Try again.')
+            : t('The connection failed. Check both devices are online and try again.');
+      end({ kind: 'error', message });
+    } else if (s.kind === 'waiting') setStage((x) => (x.kind === 'hosting' ? { ...x, status: t('Waiting for the other device to join…') } : x));
+    else if (s.kind === 'open') setStage(role.current === 'host' ? { kind: 'choose' } : { kind: 'joined', status: t('Connected. Waiting for the other device to choose…') });
+    else if (s.kind === 'closed')
+      setStage((x) => {
+        finished.current = true;
+        sender.current?.stop();
+        return x.kind === 'photos'
+          ? { kind: 'done', message: t('The connection closed after {n} of {total} photos. Transfer again to finish: photos already there are skipped.', { n: x.done, total: x.total }) }
+          : { kind: 'error', message: t('The other device left the transfer.') };
+      });
+  };
+
+  const connect = (r: 'host' | 'guest', c: string) => {
+    role.current = r;
+    finished.current = false;
+    sender.current = null;
+    receiver.current = null;
+    link.current?.close();
+    link.current = openTransfer(r, c, onState, onMessage);
+  };
+
+  // The host's choice: ask the other device first.
+  const choose = (dir: Direction) => {
+    sender.current = null;
+    receiver.current = null;
+    if (dir === 'receive') startReceiving(false);
+    link.current?.send({ t: 'xfer-ask', dir, summary: dir === 'send' ? summarise(now.current.profile, now.current.allPhotos.length) : undefined });
+    setStage({ kind: 'asked' });
+  };
+
+  // The joined device's answer.
+  const reply = (yes: boolean, dir: Direction) => {
+    if (!yes) {
+      link.current?.send({ t: 'xfer-no' });
+      setStage({ kind: 'joined', status: t('You said no. Waiting for the other device…') });
+      return;
+    }
+    link.current?.send({ t: 'xfer-ok' });
+    if (dir === 'send') {
+      // The other device sends; this device takes it as soon as it arrives.
+      setStage({ kind: 'busy', status: t('Receiving the save…') });
+      startReceiving(true);
+    } else startSending();
+  };
+
+  const secondary = [st.button, { alignSelf: 'stretch' as const, backgroundColor: palette.card }];
 
   return (
     <ScrollView style={st.screen} contentContainerStyle={st.content} keyboardShouldPersistTaps="handled">
       {stage.kind === 'start' && (
         <>
           <Text style={st.text}>
-            {t('Move your progress to another device, such as a new phone or the desktop version: pages visited, points and titles, cards, decks, quiz scores, champions beaten, settings and your photos.')}
+            {t('Move a save between two devices, such as a new phone or the desktop version: pages visited, points and titles, cards, decks, quiz scores, champions beaten, settings and your photos.')}
           </Text>
-          <Text style={st.muted}>{t('Your own species photos come after the rest, so they can take a little while.')}</Text>
-          <Pressable onPress={send} accessibilityRole="button" style={({ pressed }) => [st.card, st.row, pressed && st.pressed]}>
+          <Pressable
+            onPress={() => {
+              const c = newJoinCode();
+              setCopied(false);
+              setStage({ kind: 'hosting', code: c, status: t('Connecting…') });
+              connect('host', c);
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => [st.card, st.row, pressed && st.pressed]}>
             <View style={st.rowText}>
-              <Text style={st.rowTitle}>{t('Send this device’s save')}</Text>
-              <Text style={st.rowSub}>{t('Get a transfer code to type in on the other device')}</Text>
+              <Text style={st.rowTitle}>{t('Generate a join code')}</Text>
+              <Text style={st.rowSub}>{t('Then choose to send or receive save data')}</Text>
             </View>
             <Text style={st.chevron}>›</Text>
           </Pressable>
           <Pressable onPress={() => setStage({ kind: 'enter' })} accessibilityRole="button" style={({ pressed }) => [st.card, st.row, pressed && st.pressed]}>
             <View style={st.rowText}>
-              <Text style={st.rowTitle}>{t('Receive a save on this device')}</Text>
-              <Text style={st.rowSub}>{t('Type in the code shown on the device sending its save')}</Text>
+              <Text style={st.rowTitle}>{t('Enter a join code')}</Text>
+              <Text style={st.rowSub}>{t('The code shown on the other device')}</Text>
             </View>
             <Text style={st.chevron}>›</Text>
           </Pressable>
+          <HowItWorks />
         </>
       )}
 
-      {stage.kind === 'send' && (
+      {stage.kind === 'hosting' && (
         <View style={{ alignItems: 'center', gap: 12 }}>
-          <Text style={st.heading}>{t('Your transfer code')}</Text>
+          <Text style={st.heading}>{t('Your join code')}</Text>
           <Text style={[st.title, { fontSize: 40, letterSpacing: 6 }]} selectable>
             {stage.code}
           </Text>
@@ -200,15 +261,12 @@ export default function TransferScreen() {
               setCopied(true);
             }}
             accessibilityRole="button"
-            style={({ pressed }) => [st.button, { alignSelf: 'stretch', backgroundColor: palette.card }, pressed && st.pressed]}>
+            style={({ pressed }) => [...secondary, pressed && st.pressed]}>
             <Text style={[st.buttonText, { color: palette.text }]}>{copied ? t('Copied!') : t('📋 Copy code')}</Text>
           </Pressable>
-          <Text style={[st.muted, { textAlign: 'center' }]}>
-            {t('On the other device, open Profile, then Transfer save, then Receive, and type in this code. Keep Animal Almanac open on both until it’s done.')}
-          </Text>
-          <Text style={[st.muted, { textAlign: 'center' }]}>{t('Keep this code to yourself: whoever types it in first gets a copy of your save.')}</Text>
+          <Text style={[st.muted, { textAlign: 'center' }]}>{t('On the other device, open Profile, then Transfer save at the bottom, then Enter a join code. Keep Animal Almanac open on both.')}</Text>
           <Text style={st.muted}>{stage.status}</Text>
-          <Pressable onPress={restart} accessibilityRole="button" style={({ pressed }) => [st.button, { alignSelf: 'stretch', backgroundColor: palette.card }, pressed && st.pressed]}>
+          <Pressable onPress={restart} accessibilityRole="button" style={({ pressed }) => [...secondary, pressed && st.pressed]}>
             <Text style={[st.buttonText, { color: palette.text }]}>{t('Cancel')}</Text>
           </Pressable>
         </View>
@@ -216,8 +274,7 @@ export default function TransferScreen() {
 
       {stage.kind === 'enter' && (
         <>
-          <Text style={st.heading}>{t('Receive a save')}</Text>
-          <Text style={st.text}>{t('On the device with your save, open Profile, then Transfer save, then Send, and type in the code it shows.')}</Text>
+          <Text style={st.heading}>{t('Enter a join code')}</Text>
           <TextInput
             value={code}
             onChangeText={(x) => setCode(x.replace(/\D/g, '').slice(0, 8))}
@@ -225,24 +282,106 @@ export default function TransferScreen() {
             placeholderTextColor={palette.muted}
             keyboardType="number-pad"
             style={st.input}
-            accessibilityLabel={t('Transfer code')}
+            accessibilityLabel={t('Join code')}
           />
           <Pressable
             disabled={!/^\d{8}$/.test(code)}
-            onPress={receive}
+            onPress={() => {
+              setStage({ kind: 'joined', status: t('Connecting…') });
+              connect('guest', code);
+            }}
             accessibilityRole="button"
             style={({ pressed }) => [st.button, !/^\d{8}$/.test(code) && { opacity: 0.5 }, pressed && st.pressed]}>
-            <Text style={st.buttonText}>{t('Connect')}</Text>
+            <Text style={st.buttonText}>{t('Join')}</Text>
           </Pressable>
-          <Pressable onPress={restart} accessibilityRole="button" style={({ pressed }) => [st.button, { backgroundColor: palette.card }, pressed && st.pressed]}>
+          <Pressable onPress={restart} accessibilityRole="button" style={({ pressed }) => [...secondary, pressed && st.pressed]}>
             <Text style={[st.buttonText, { color: palette.text }]}>{t('Back')}</Text>
           </Pressable>
         </>
       )}
 
-      {stage.kind === 'receive' && <Text style={st.muted}>{stage.status}</Text>}
+      {stage.kind === 'joined' && (
+        <>
+          <Text style={st.text}>{stage.status}</Text>
+          <Pressable onPress={restart} accessibilityRole="button" style={({ pressed }) => [...secondary, pressed && st.pressed]}>
+            <Text style={[st.buttonText, { color: palette.text }]}>{t('Leave')}</Text>
+          </Pressable>
+        </>
+      )}
 
-      {stage.kind === 'confirm' && <Confirm save={stage.save} photos={stage.photos} onAnswer={(take) => answer(take, stage.save, stage.photos)} />}
+      {stage.kind === 'choose' && (
+        <>
+          <Text style={st.heading}>{t('Connected')}</Text>
+          {stage.note && <Text style={st.text}>{stage.note}</Text>}
+          <Text style={st.muted}>{t('The other device will be asked to agree first.')}</Text>
+          <Pressable onPress={() => choose('send')} accessibilityRole="button" style={({ pressed }) => [st.card, st.row, pressed && st.pressed]}>
+            <View style={st.rowText}>
+              <Text style={st.rowTitle}>{t('Send save data')}</Text>
+              <Text style={st.rowSub}>{t('Copy this device’s save to the other device, replacing its save')}</Text>
+            </View>
+            <Text style={st.chevron}>›</Text>
+          </Pressable>
+          <Pressable onPress={() => choose('receive')} accessibilityRole="button" style={({ pressed }) => [st.card, st.row, pressed && st.pressed]}>
+            <View style={st.rowText}>
+              <Text style={st.rowTitle}>{t('Receive save data')}</Text>
+              <Text style={st.rowSub}>{t('Copy the other device’s save to this device, replacing this one')}</Text>
+            </View>
+            <Text style={st.chevron}>›</Text>
+          </Pressable>
+          <Pressable onPress={restart} accessibilityRole="button" style={({ pressed }) => [...secondary, pressed && st.pressed]}>
+            <Text style={[st.buttonText, { color: palette.text }]}>{t('Cancel')}</Text>
+          </Pressable>
+        </>
+      )}
+
+      {stage.kind === 'asked' && <Text style={st.text}>{t('Waiting for the other device to agree…')}</Text>}
+
+      {stage.kind === 'ask' && (
+        <>
+          <Text style={st.heading}>{stage.dir === 'send' ? t('Take the other device’s save?') : t('Send this device’s save?')}</Text>
+          <SummaryCard summary={stage.summary} />
+          <Text style={st.text}>
+            {stage.dir === 'send'
+              ? t('This save replaces everything saved on this device: progress, titles, cards, decks and settings. This can’t be undone. Its photos are added to any already here.')
+              : t('The other device wants a copy of this save, including your photos. It will replace the save on that device. This device keeps its copy.')}
+          </Text>
+          <Pressable onPress={() => reply(true, stage.dir)} accessibilityRole="button" style={({ pressed }) => [st.button, pressed && st.pressed]}>
+            <Text style={st.buttonText}>{stage.dir === 'send' ? t('Yes, replace this device’s save') : t('Yes, send it')}</Text>
+          </Pressable>
+          <Pressable onPress={() => reply(false, stage.dir)} accessibilityRole="button" style={({ pressed }) => [...secondary, pressed && st.pressed]}>
+            <Text style={[st.buttonText, { color: palette.text }]}>{t('No')}</Text>
+          </Pressable>
+        </>
+      )}
+
+      {stage.kind === 'busy' && <Text style={st.text}>{stage.status}</Text>}
+
+      {stage.kind === 'confirm' && (
+        <>
+          <Text style={st.heading}>{t('A save arrived')}</Text>
+          <SummaryCard summary={summarise(stage.save, stage.photos)} />
+          <Text style={st.text}>{t('Taking it replaces everything saved on this device: progress, titles, cards, decks and settings. This can’t be undone. Its photos are added to any already here.')}</Text>
+          <Pressable
+            onPress={() => {
+              const r = receiver.current;
+              if (r) take(r, stage.save, stage.photos);
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => [st.button, pressed && st.pressed]}>
+            <Text style={st.buttonText}>{t('Replace this device’s save')}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              receiver.current?.refuse();
+              receiver.current = null;
+              setStage({ kind: 'choose', note: t('You didn’t take the save.') });
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => [...secondary, pressed && st.pressed]}>
+            <Text style={[st.buttonText, { color: palette.text }]}>{t('Cancel')}</Text>
+          </Pressable>
+        </>
+      )}
 
       {stage.kind === 'photos' && (
         <View style={{ gap: 10 }}>
@@ -267,40 +406,53 @@ export default function TransferScreen() {
   );
 }
 
-// Whose save arrived, and what it holds, before it replaces the one on this device.
-function Confirm({ save, photos, onAnswer }: { save: Profile; photos: number; onAnswer: (take: boolean) => void }) {
+// Step by step, under the two choices.
+function HowItWorks() {
   const st = useProfileStyles();
   const t = useT();
-  const palette = usePalette();
-  const level = levelOf(tallyOf(save.visited));
-  const facts: [string, string][] = [
-    [t('Level'), `${level.level} · ${t(level.title)}`],
-    [t('Pages visited'), String(save.visited.length)],
-    [t('Titles'), String(save.titles.length)],
-    [t('Bone War cards'), String(save.collection.length)],
-    [t('Champions beaten'), String(save.champions.length)],
-    [t('Photos'), String(photos)],
+  const steps = [
+    t('Open Animal Almanac on both devices and keep it open until the transfer is done. Both need to be online.'),
+    t('On one device, tap Generate a join code. An 8-digit code appears.'),
+    t('On the other device, open Profile, then Transfer save at the bottom, tap Enter a join code and type the code in.'),
+    t('Once they connect, the device that generated the code chooses Send save data (its save goes to the other device) or Receive save data (the other device’s save comes to it).'),
+    t('The device that entered the code is shown whose save it is and asked to agree. Nothing is sent or replaced until it says yes.'),
+    t('The save goes across first, then any photos you added of species, one at a time. Photos can take a little while.'),
+    t('The device that receives the save has its own save replaced. Its photos are kept, with the new ones added. The device that sent the save keeps its copy.'),
   ];
   return (
-    <>
-      <Text style={st.heading}>{t('A save arrived')}</Text>
-      <View style={[st.card, { gap: 6 }]}>
-        <Text style={st.rowTitle}>{save.name.trim() || t('No name')}</Text>
-        {facts.map(([label, value]) => (
-          <Text key={label} style={st.rowSub}>
-            {label}: {value}
-          </Text>
-        ))}
-      </View>
-      <Text style={st.text}>
-        {t('Taking it replaces everything saved on this device: progress, titles, cards, decks and settings. This can’t be undone. Its photos are added to any already on this device.')}
-      </Text>
-      <Pressable onPress={() => onAnswer(true)} accessibilityRole="button" style={({ pressed }) => [st.button, pressed && st.pressed]}>
-        <Text style={st.buttonText}>{t('Replace this device’s save')}</Text>
-      </Pressable>
-      <Pressable onPress={() => onAnswer(false)} accessibilityRole="button" style={({ pressed }) => [st.button, { backgroundColor: palette.card }, pressed && st.pressed]}>
-        <Text style={[st.buttonText, { color: palette.text }]}>{t('Cancel')}</Text>
-      </Pressable>
-    </>
+    <View style={{ gap: 8 }}>
+      <Text style={st.heading}>{t('How it works')}</Text>
+      {steps.map((step, i) => (
+        <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
+          <Text style={[st.text, { fontWeight: '700', minWidth: 18 }]}>{i + 1}.</Text>
+          <Text style={[st.text, { flex: 1 }]}>{step}</Text>
+        </View>
+      ))}
+      <Text style={st.muted}>{t('The save travels directly between the two devices and isn’t stored anywhere else. Only give the join code to your own devices.')}</Text>
+    </View>
+  );
+}
+
+// Whose save it is and what it holds.
+function SummaryCard({ summary: s }: { summary: Summary }) {
+  const st = useProfileStyles();
+  const t = useT();
+  const facts: [string, string][] = [
+    [t('Level'), `${s.level} · ${t(s.levelTitle)}`],
+    [t('Pages visited'), String(s.pages)],
+    [t('Titles'), String(s.titles)],
+    [t('Bone War cards'), String(s.cards)],
+    [t('Champions beaten'), String(s.champions)],
+    [t('Photos'), String(s.photos)],
+  ];
+  return (
+    <View style={[st.card, { gap: 6 }]}>
+      <Text style={st.rowTitle}>{s.name || t('No name')}</Text>
+      {facts.map(([label, value]) => (
+        <Text key={label} style={st.rowSub}>
+          {label}: {value}
+        </Text>
+      ))}
+    </View>
   );
 }

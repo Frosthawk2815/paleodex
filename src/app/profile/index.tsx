@@ -32,7 +32,6 @@ export default function ProfileScreen() {
     { label: t('Your Images'), detail: allPhotos.length === 1 ? t('1 photo') : t('{n} photos', { n: allPhotos.length }), href: '/profile/images' },
     { label: t('Settings'), detail: t('Theme, text size, units and accessibility'), href: '/profile/settings' },
     { label: t('Edit profile'), detail: t('Name, birth date and picture'), href: '/profile/edit' },
-    { label: t('Transfer save'), detail: t('Move your progress and photos to another device'), href: '/profile/transfer' },
   ];
 
   return (
@@ -107,6 +106,16 @@ export default function ProfileScreen() {
       <Text style={st.muted}>
         {t('This app is not intended to be a one-stop shop for all information related to prehistoric or modern animals. I encourage you to do more research. This was built on my knowledge and aided by AI (it was nice to out-niche-pick an LLM with access to the internet lol, but I couldn’t have coded this without it, or simulated Earth’s geography through time). Go forth, dear user, and discover!')}
       </Text>
+
+      <View style={st.card}>
+        <Pressable onPress={() => router.push('/profile/transfer')} accessibilityRole="button" style={({ pressed }) => [st.row, pressed && st.pressed]}>
+          <View style={st.rowText}>
+            <Text style={st.rowTitle}>{t('Transfer save')}</Text>
+            <Text style={st.rowSub}>{t('Send or receive save data and photos with another device')}</Text>
+          </View>
+          <Text style={st.chevron}>›</Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
