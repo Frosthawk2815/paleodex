@@ -127,13 +127,19 @@ const stat = (g: GCard | null, k: 'attack' | 'defence' | 'speed' | 'swim') => {
 export const backTotal = (p: PlayerState, k: 'attack' | 'defence' | 'speed' | 'swim') => p.back.reduce((n, g) => n + stat(g, k), 0);
 export const backMax = (p: PlayerState, k: 'attack' | 'defence' | 'speed' | 'swim') => Math.max(0, ...p.back.map((g) => stat(g, k)));
 
-export function newGame(decks: [{ name: string; cards: { key: string; stars: number }[] }, { name: string; cards: { key: string; stars: number }[] }], rnd: () => number = Math.random): GameState {
+// A player's cards; `opening`: a card dealt into their starting hand whatever the shuffle (a
+// champion's signature card, the first card they play).
+type DeckSpec = { name: string; cards: { key: string; stars: number }[]; opening?: { key: string; stars: number } };
+
+export function newGame(decks: [DeckSpec, DeckSpec], rnd: () => number = Math.random): GameState {
   const players = decks.map((d, pi) => {
     const deck = shuffle(
       d.cards.map((c, i) => ({ uid: `${pi}-${i}`, key: c.key, stars: c.stars, seen: false })),
       rnd,
     );
-    return { name: d.name, hp: START_HP, deck: deck.slice(5), hand: deck.slice(0, 5), front: Array(FRONT).fill(null), back: Array(BACK).fill(null), shield: 0 };
+    const first: GCard[] = d.opening ? [{ uid: `${pi}-o`, key: d.opening.key, stars: d.opening.stars, seen: false }] : [];
+    const dealt = 5 - first.length;
+    return { name: d.name, hp: START_HP, deck: deck.slice(dealt), hand: [...first, ...deck.slice(0, dealt)], front: Array(FRONT).fill(null), back: Array(BACK).fill(null), shield: 0 };
   }) as [PlayerState, PlayerState];
   const turn = rnd() < 0.5 ? 0 : 1;
   const state: GameState = { players, turn, actions: ACTIONS, pending: null, winner: null, over: false, finalTurns: null, round: 1, log: [], seq: 0 };

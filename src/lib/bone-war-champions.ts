@@ -19,6 +19,8 @@ export type Champion = {
   // Their colours: the board above the divider, and their card backs and borders.
   look: Look;
   cardStyle: { back: string; border: string };
+  // The species of their signature card, the first card they play in every match.
+  signature: string;
 };
 
 // Red, green, yellow and blue themes, old parchment, and black (for the shadow).
@@ -31,11 +33,11 @@ const PARCHMENT: Look = { background: '#EAD9B2', card: '#E1CB9B', text: '#2B1C0E
 export const BLACK: Look = { background: '#000000', card: '#141414', text: '#F5F5F5', muted: '#A0A0A0', accent: '#E0E0E0', border: '#3A3A3A', track: '#262626' };
 
 export const CHAMPIONS: Champion[] = [
-  { style: 'aggressive', name: 'The Tyrant', blurb: 'Hard-hitting attackers and a thin front line. Expect constant challenges and card attacks.', title: 'tyrant-of-the-cards', titleName: 'Tyrant of the Cards', look: RED, cardStyle: { back: '#8C1C13', border: '#E53935' } },
-  { style: 'defensive', name: 'The Aegis', blurb: 'A wall of high-defence cards that shrugs off attacks, and only answers when it can open you up.', title: 'aegis-of-knowledge', titleName: 'Aegis of Knowledge', look: GREEN, cardStyle: { back: '#1B5E20', border: '#81C784' } },
-  { style: 'speedy', name: 'The Quicksilver', blurb: 'The fastest backline it can find: your clock runs short and every wrong answer costs you.', title: 'quickest-of-wits', titleName: 'Quickest of Wits', look: YELLOW, cardStyle: { back: '#B28704', border: '#FFEB3B' } },
-  { style: 'swimmer', name: 'The Leviathan', blurb: 'Swimmers that reveal your cards and ambush them from the water.', title: 'ruler-of-the-waves', titleName: 'Ruler of the Waves', look: BLUE, cardStyle: { back: '#0D47A1', border: '#29B6F6' } },
-  { style: 'mixed', name: 'The Polymath', blurb: 'A bit of everything, and every move used when it counts.', title: 'jack-of-all-trades', titleName: 'Jack of all Trades', look: PARCHMENT, cardStyle: { back: '#5A4329', border: '#C9A86A' } },
+  { style: 'aggressive', name: 'The Tyrant', blurb: 'Hard-hitting attackers and a thin front line. Expect constant challenges and card attacks.', title: 'tyrant-of-the-cards', titleName: 'Tyrant of the Cards', look: RED, cardStyle: { back: '#8C1C13', border: '#E53935' }, signature: 'tyrannosaurus-rex' },
+  { style: 'defensive', name: 'The Aegis', blurb: 'A wall of high-defence cards that shrugs off attacks, and only answers when it can open you up.', title: 'aegis-of-knowledge', titleName: 'Aegis of Knowledge', look: GREEN, cardStyle: { back: '#1B5E20', border: '#81C784' }, signature: 'triceratops-prorsus' },
+  { style: 'speedy', name: 'The Quicksilver', blurb: 'The fastest backline it can find: your clock runs short and every wrong answer costs you.', title: 'quickest-of-wits', titleName: 'Quickest of Wits', look: YELLOW, cardStyle: { back: '#B28704', border: '#FFEB3B' }, signature: 'falco-peregrinus' },
+  { style: 'swimmer', name: 'The Leviathan', blurb: 'Swimmers that reveal your cards and ambush them from the water.', title: 'ruler-of-the-waves', titleName: 'Ruler of the Waves', look: BLUE, cardStyle: { back: '#0D47A1', border: '#29B6F6' }, signature: 'livyatan-melvillei' },
+  { style: 'mixed', name: 'The Polymath', blurb: 'A bit of everything, and every move used when it counts.', title: 'jack-of-all-trades', titleName: 'Jack of all Trades', look: PARCHMENT, cardStyle: { back: '#5A4329', border: '#C9A86A' }, signature: 'pongo-pygmaeus' },
 ];
 export const HEART_OF_THE_CARDS = 'heart-of-the-cards';
 
@@ -71,6 +73,10 @@ const shuffle = <T,>(xs: T[], rnd: () => number): T[] => {
   return a;
 };
 
+// A champion's signature card, at the deck's stars: in their starting hand, and the first card
+// they play, into their backline. The shadow has none.
+export const signatureCard = (c: Champion, stars: number) => ({ key: `species:${c.signature}`, stars });
+
 // A champion's deck: the best cards for its style from a random selection of species (so each
 // match is a little different), at about the player's average stars (one
 // above for the less forceful styles), and two extinction cards.
@@ -82,11 +88,13 @@ export function championDeck(
   rnd: () => number = Math.random,
   // Every card at this many stars instead (the shadow champion's are all 5).
   fixedStars?: number,
+  // A species kept out of the deck (the champion's signature card, dealt separately).
+  without?: string,
 ): { key: string; stars: number }[] {
   // The two pressure styles are strong enough without harder cards.
   const bonus = style === 'aggressive' || style === 'speedy' ? 0 : 1;
   const stars = fixedStars ?? Math.max(3, Math.min(5, Math.round(playerStars + bonus)));
-  const sample = shuffle(speciesIds, rnd).slice(0, 600);
+  const sample = shuffle(speciesIds.filter((id) => id !== without), rnd).slice(0, 600);
   // Animals a mass extinction would wipe out are slightly less wanted.
   const ranked = sample
     .map((id) => ({ id, w: deckWant[style](statsOf(id)) + rnd() * 0.5 - (extinctionOf(id) ? 0.3 : 0) }))
@@ -102,13 +110,17 @@ const victims = (p: PlayerState, ext: string) =>
   }).length;
 
 // A champion's move on its turn.
-export function championMove(s: GameState, who: 0 | 1, style: ChampionStyle, rnd: () => number = Math.random): Action {
-  // The Leviathan plays the standard computer's swimmer game, with a swimmer's deck.
-  if (style === 'swimmer') return aiMove(s, who, rnd);
+export function championMove(s: GameState, who: 0 | 1, style: ChampionStyle, rnd: () => number = Math.random, signature?: string): Action {
   const me = s.players[who]!;
   const opp = s.players[1 - who]!;
   const ok = (a: Action) => legal(s, who, a);
   if (s.actions <= 0) return { type: 'end' };
+  // The signature card, dealt into the starting hand, is the first card played, into the backline.
+  const sig = signature ? me.hand.findIndex((g) => g.key === `species:${signature}`) : -1;
+  const sigSlot = me.back.findIndex((x) => !x);
+  if (sig >= 0 && sigSlot >= 0 && ok({ type: 'play', hand: sig, row: 'back', slot: sigSlot })) return { type: 'play', hand: sig, row: 'back', slot: sigSlot };
+  // The Leviathan plays the standard computer's swimmer game, with a swimmer's deck.
+  if (style === 'swimmer') return aiMove(s, who, rnd);
   const strike = me.back
     .map((g, i) => ({ g, i }))
     .filter((x) => ok({ type: 'strike', slot: x.i }))

@@ -7,7 +7,7 @@ import { GuidePopup } from '@/components/bone-war-guide';
 import { BoneWarFriend } from '@/components/bone-war-friend';
 import { SPECIES } from '@/data/life';
 import { deckCards, EXTINCTION_CARD_KEYS, lookOf } from '@/lib/bone-war';
-import { CHAMPIONS, championAnswers, championDeck, championMove, type ChampionStyle, BLACK, SHADOW, SHADOW_CARDS, shadowStyle } from '@/lib/bone-war-champions';
+import { CHAMPIONS, championAnswers, championDeck, championMove, type ChampionStyle, BLACK, SHADOW, SHADOW_CARDS, shadowStyle, signatureCard } from '@/lib/bone-war-champions';
 import { useLeaveGuard } from '@/hooks/use-leave-guard';
 import { usePalette } from '@/hooks/use-palette';
 import { type Action, aiAnswers, aiDeck, aiMove, apply, type GameState, legal, newGame } from '@/lib/bone-war-game';
@@ -61,7 +61,14 @@ function ComputerGame({ champion: style, shadow = false }: { champion?: Champion
     return newGame([
       { name: profile.name || t('You'), cards: deck.map((c) => ({ key: c.key, stars: c.stars })) },
       champion
-        ? { name: shadow ? champion.name : t(champion.name), cards: championDeck(champion.style, stars, species, [...extinctions, 'species:homo-sapiens'], Math.random, shadow ? 5 : undefined) }
+        ? shadow
+          ? { name: champion.name, cards: championDeck(champion.style, stars, species, [...extinctions, 'species:homo-sapiens'], Math.random, 5) }
+          : (() => {
+              // The signature card is in the champion's starting hand, in place of one deck card:
+              // its weakest species card (the last two are extinction cards).
+              const cards = championDeck(champion.style, stars, species, [...extinctions, 'species:homo-sapiens'], Math.random, undefined, champion.signature);
+              return { name: t(champion.name), cards: cards.filter((_, i) => i !== cards.length - 3), opening: signatureCard(champion, cards[0]?.stars ?? 3) };
+            })()
         : { name: t('Animal Almanac'), cards: aiDeck(Math.max(deck.length, 20), stars, pool) },
     ]);
   });
@@ -77,7 +84,7 @@ function ComputerGame({ champion: style, shadow = false }: { champion?: Champion
     if (!p && state.turn === AI) {
       const id = setTimeout(() => {
         setState((s) => {
-          const a = champion ? championMove(s, AI, champion.style) : aiMove(s, AI);
+          const a = champion ? championMove(s, AI, champion.style, Math.random, shadow ? undefined : champion.signature) : aiMove(s, AI);
           const next = apply(s, AI, a);
           return next === s ? apply(s, AI, { type: 'end' }) : next;
         });
