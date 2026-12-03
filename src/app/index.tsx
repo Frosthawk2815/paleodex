@@ -9,6 +9,7 @@ import {
   type ScrollViewInstance,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -37,6 +38,7 @@ import { isPlaceEvent } from '@/lib/places';
 import { useOwnPicture } from '@/lib/user-photos';
 import { lastSeenJumpMa, phaseJumpMa, rangeOf } from '@/lib/ranges';
 import { HAS_COMPUTER_CONTROLS } from '@/lib/controls';
+import { useSideBySide } from '@/lib/layout';
 import { contextAt, timeLabel } from '@/lib/time';
 import { localTime, useT } from '@/lib/i18n';
 
@@ -60,12 +62,18 @@ function selectionLabel(s: Selection): string {
 
 // Periods aren't kept in Recently viewed (they aren't one of the saved page kinds).
 const pageOf = (s: Exclude<Selection, { kind: 'period' }>): PageRef => ({ kind: s.kind, id: s.kind === 'event' ? s.event.id : s.id });
+const selectionKey = (s: Selection) => `${s.kind}:${s.kind === 'event' ? s.event.id : s.id}`;
 
 type Focus = { kind: 'site' | 'moon' | 'event' | 'skull' | 'range' | 'user'; id: string; index?: number; n: number };
 
 export default function GlobeScreen() {
   const t = useT();
   const insets = useSafeAreaInsets();
+  // Side by side (a wide screen, or as chosen in Settings › Screen): pages open in a column beside
+  // the globe instead of below it, and closing one gives the globe the whole window again.
+  const sideBySide = useSideBySide();
+  const { width: windowWidth } = useWindowDimensions();
+  const sideW = Math.round(Math.min(820, Math.max(420, windowWidth * 0.4)));
   const palette = usePalette();
   const { profile, addRecent, request, setRequest, reduceMotion, markVisited } = useProfile();
   const ownPicture = useOwnPicture();
@@ -253,8 +261,13 @@ export default function GlobeScreen() {
     });
     return () => sub.remove();
   }, [hasPrevious]);
-  const nav = { onPrevious: previous ? goPrevious : undefined, previousLabel: previous ? selectionLabel(previous) : undefined };
-  const backToGlobe = () => page.current?.scrollTo({ y: 0, animated: !reduceMotion });
+  const nav = { onPrevious: previous ? goPrevious : undefined, previousLabel: previous ? selectionLabel(previous) : undefined, ...(sideBySide ? { backLabel: t('✕ Close') } : {}) };
+  // Back up to the globe from the page below it (side by side, the globe is always in view).
+  const backToGlobe = () => {
+    if (!sideBySide) page.current?.scrollTo({ y: 0, animated: !reduceMotion });
+  };
+  // A page's own back button: up to the globe, or, side by side, closing the page.
+  const leavePage = () => (sideBySide ? setSelected(null) : backToGlobe());
   // Jump to a point and scroll back up to see it on the globe.
   const jumpAndShow = (e: HistoryEvent, index: number) => {
     jumpToPoint(e, index);
@@ -327,19 +340,11 @@ export default function GlobeScreen() {
     }
   };
 
-  return (
-    <View style={styles.screen}>
-      <StatusBar style="light" />
-      <ScrollView
-        ref={page}
-        scrollEnabled={!dragging}
-        showsVerticalScrollIndicator={false}
-        onLayout={(e) => setPageHeight(e.nativeEvent.layout.height)}
-        // Room after the last page for the phone's own keys (back, home, app switcher).
-        contentContainerStyle={[styles.pageContent, { paddingBottom: insets.bottom }]}>
+  // The globe and timeline, and the page open below them (on a phone) or beside them (side by side).
+  const globePage = (
         <View
           style={[
-            pageHeight > 0 ? { height: pageHeight } : styles.fill,
+            sideBySide || pageHeight === 0 ? styles.fill : { height: pageHeight },
             { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 8 },
           ]}>
           <View style={styles.header}>
@@ -448,15 +453,15 @@ export default function GlobeScreen() {
               : t('Slide or tap the timeline to travel in time · drag to spin · pinch to zoom')}
           </Text>
         </View>
-
-        {selected && (
+  );
+  const pageSheet = selected && (
           <PageSheet era={selectedEra} onLayout={onInfoLayout} style={styles.infoSheet}>
-            {selected.kind === 'event' && isPlaceEvent(selected.event) && <PlaceInfo id={selected.event.id} onBack={backToGlobe} {...nav} onOpenSpecies={openSpecies} />}
+            {selected.kind === 'event' && isPlaceEvent(selected.event) && <PlaceInfo id={selected.event.id} onBack={leavePage} {...nav} onOpenSpecies={openSpecies} />}
             {selected.kind === 'event' && !isPlaceEvent(selected.event) && (
               <EventInfo
                 event={selected.event}
                 timeMa={timeMa}
-                onBack={backToGlobe}
+                onBack={leavePage}
                 {...nav}
                 onJump={(i) => jumpAndShow(selected.event, i)}
                 onOpenSpecies={openSpecies}
@@ -467,7 +472,7 @@ export default function GlobeScreen() {
               <SpeciesInfo
                 key={selected.id}
                 species={speciesById(selected.id)!}
-                onBack={backToGlobe}
+                onBack={leavePage}
                 {...nav}
                 onOpenClade={openClade}
                 onOpenSpecies={openSpecies}
@@ -486,12 +491,12 @@ export default function GlobeScreen() {
               />
             )}
             {selected.kind === 'clade' && cladeById(selected.id) && (
-              <CladeInfo clade={cladeById(selected.id)!} onBack={backToGlobe} {...nav} onOpenClade={openClade} onOpenSpecies={openSpecies} />
+              <CladeInfo clade={cladeById(selected.id)!} onBack={leavePage} {...nav} onOpenClade={openClade} onOpenSpecies={openSpecies} />
             )}
             {selected.kind === 'extinction' && EXTINCTIONS.find((x) => x.id === selected.id) && (
               <ExtinctionInfo
                 extinction={EXTINCTIONS.find((x) => x.id === selected.id)!}
-                onBack={backToGlobe}
+                onBack={leavePage}
                 {...nav}
                 onOpenClade={openClade}
                 onShowOnTimeline={() => {
@@ -504,7 +509,7 @@ export default function GlobeScreen() {
               <PeriodInfo
                 key={selected.id}
                 period={getPeriod(selected.id)!}
-                onBack={backToGlobe}
+                onBack={leavePage}
                 {...nav}
                 onOpenPeriod={(id) => openPeriod(id)}
                 onSpan={(level, startMa, endMa) => {
@@ -515,8 +520,33 @@ export default function GlobeScreen() {
               />
             )}
           </PageSheet>
-        )}
-      </ScrollView>
+  );
+
+  return (
+    <View style={styles.screen}>
+      <StatusBar style="light" />
+      {sideBySide ? (
+        <View style={styles.sideBySide}>
+          <View style={styles.fill}>{globePage}</View>
+          {selected && (
+            // A fresh column for each page, so it opens at the top.
+            <ScrollView key={selectionKey(selected)} style={[styles.sideColumn, { width: sideW }]} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: insets.bottom + 16 }}>
+              {pageSheet}
+            </ScrollView>
+          )}
+        </View>
+      ) : (
+        <ScrollView
+        ref={page}
+        scrollEnabled={!dragging}
+        showsVerticalScrollIndicator={false}
+        onLayout={(e) => setPageHeight(e.nativeEvent.layout.height)}
+        // Room after the last page for the phone's own keys (back, home, app switcher).
+        contentContainerStyle={[styles.pageContent, { paddingBottom: insets.bottom }]}>
+          {globePage}
+          {pageSheet}
+        </ScrollView>
+      )}
 
       {searching && (
         <View style={[styles.searchLayer, { paddingTop: insets.top, backgroundColor: palette.background }]}>
@@ -653,6 +683,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 6,
     paddingVertical: 4,
+  },
+  sideBySide: {
+    flex: 1,
+    flexDirection: 'row',
+  },
+  // The page beside the globe.
+  sideColumn: {
+    flexGrow: 0,
   },
   globeArea: {
     flex: 1,

@@ -9,6 +9,7 @@ import { GuideArrow, Ping } from '@/components/bone-war-guide';
 import { GlitchText, useGlitch } from '@/components/glitch';
 import { useProfileStyles } from '@/components/profile-ui';
 import { usePalette } from '@/hooks/use-palette';
+import { useSideBySide } from '@/lib/layout';
 import { cardFor, type Look } from '@/lib/bone-war';
 import { type Action, backMax, backTotal, cardOf, type Fx, type GameState, type GCard, legal, levelFor, secondsFor, START_HP } from '@/lib/bone-war-game';
 import { defenceOf } from '@/lib/bone-war-defences';
@@ -65,7 +66,7 @@ export function Board({
   const st = useProfileStyles();
   const t = useT();
   const palette = usePalette();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { reduceMotion, profile } = useProfile();
   const theirsLow = state.players[1 - me]!.hp < START_HP / 2;
@@ -123,10 +124,32 @@ export function Board({
   const opp = (1 - me) as 0 | 1;
   const mine = state.players[me]!;
   const theirs = state.players[opp]!;
-  const W = Math.min(width, 640) - 24;
-  const slotW = Math.floor((W - 5 * 6) / 6);
-  const backW = Math.min(slotW * 1.25, 90);
-  const handW = Math.min(Math.floor((W - 4 * 8) / 5), 96);
+  // Side by side (on a wide screen, or as chosen in Settings › Screen), the board fills the window's height on
+  // the left, and your health, hand and moves go in a column on the right. Otherwise everything is
+  // in one column, as on a phone.
+  const wide = useSideBySide();
+  // The right-hand column: at least this wide, at most that.
+  const SIDE_MIN = 360;
+  const SIDE_MAX = 720;
+  // Height around the four rows of cards: the opponent's name and health above, padding, the line
+  // between the halves and the gaps between rows.
+  const AROUND_ROWS = 150;
+  // Backline cards are this much bigger than front-line cards on a wide screen.
+  const BACK_SCALE = 1.15;
+  const wideSlotW = Math.floor(
+    Math.min(
+      // Four rows (two of each size) fit the window's height; cards are 1.4 times as tall as wide.
+      (height - insets.top - insets.bottom - AROUND_ROWS) / (1.4 * (2 + 2 * BACK_SCALE)),
+      // Six cards and their gaps fit beside the right-hand column.
+      (width - SIDE_MIN - 24 - 5 * 6) / 6,
+    ),
+  );
+  const W = wide ? wideSlotW * 6 + 5 * 6 : Math.min(width, 640) - 24;
+  const slotW = wide ? wideSlotW : Math.floor((W - 5 * 6) / 6);
+  const backW = wide ? Math.floor(wideSlotW * BACK_SCALE) : Math.min(slotW * 1.25, 90);
+  const sideW = Math.min(SIDE_MAX, width - W - 24);
+  // Hand cards: five across the column (or the screen).
+  const handW = wide ? Math.min(Math.floor((sideW - 24 - 4 * 8) / 5), 130) : Math.min(Math.floor((W - 4 * 8) / 5), 96);
   const myTurn = state.turn === me && !state.pending && !state.over;
   const myAttack = backMax(mine, 'attack');
   const myDefence = backMax(mine, 'defence');
@@ -351,37 +374,42 @@ export function Board({
     );
   }
 
-  return (
-    <View style={st.screen}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
-        {/* Everything above the line is the opponent's, in their colours, edge to edge. */}
-        <View style={{ backgroundColor: oppLook.background, paddingTop: insets.top + 6 }}>
-        <View style={[styles.board, { width: W + 24, alignSelf: 'center' }]}>
-          <Pressable
-            onPress={() => {
-              setPick(null);
-              act({ type: 'forfeit' });
-            }}
-            accessibilityRole="button"
-            accessibilityHint={t('Ends the game and gives the win to your opponent')}
-            hitSlop={8}
-            style={{ alignSelf: 'flex-start' }}>
-            <Text style={[st.rowSub, { color: oppLook.muted }, oppFont ? { fontFamily: oppFont } : null]}>{t('🏳 Forfeit')}</Text>
-          </Pressable>
-          {hp(theirs, theirs.name, oppLook)}
-          <Text style={[st.muted, { color: oppLook.muted }, oppFont ? { fontFamily: oppFont } : null]}>{t('Hand {h} · deck {d}', { h: theirs.hand.length, d: theirs.deck.length })}</Text>
-          {row(theirs.back, 'oppBack', (g) => g.seen, backW, oppStyle, oppLook.border)}
-          {row(theirs.front, 'oppFront', (g) => g.seen, slotW, oppStyle, oppLook.border)}
-        </View>
-        </View>
-        <View style={[styles.divider, { backgroundColor: palette.accent }]} />
-        <View style={[styles.board, { width: W + 24, alignSelf: 'center' }]}>
-        {row(mine.front, 'front', () => true, slotW)}
-        {row(mine.back, 'back', () => true, backW)}
-        {hp(mine, mine.name)}
-        {/* Your backline together, seen only by you: best attack, defence left this turn, total speed
-            and the swim you still have to use. */}
-        <View style={{ alignSelf: 'flex-end' }}>
+  // The parts of the board, arranged in one column on a phone or two on a wide screen.
+  const oppHeader = (
+    <>
+      <Pressable
+        onPress={() => {
+          setPick(null);
+          act({ type: 'forfeit' });
+        }}
+        accessibilityRole="button"
+        accessibilityHint={t('Ends the game and gives the win to your opponent')}
+        hitSlop={8}
+        style={{ alignSelf: 'flex-start' }}>
+        <Text style={[st.rowSub, { color: oppLook.muted }, oppFont ? { fontFamily: oppFont } : null]}>{t('🏳 Forfeit')}</Text>
+      </Pressable>
+      {hp(theirs, theirs.name, oppLook)}
+      <Text style={[st.muted, { color: oppLook.muted }, oppFont ? { fontFamily: oppFont } : null]}>{t('Hand {h} · deck {d}', { h: theirs.hand.length, d: theirs.deck.length })}</Text>
+    </>
+  );
+  const oppRows = (
+    <>
+      {row(theirs.back, 'oppBack', (g) => g.seen, backW, oppStyle, oppLook.border)}
+      {row(theirs.front, 'oppFront', (g) => g.seen, slotW, oppStyle, oppLook.border)}
+    </>
+  );
+  const myRows = (
+    <>
+      {row(mine.front, 'front', () => true, slotW)}
+      {row(mine.back, 'back', () => true, backW)}
+    </>
+  );
+  const myInfo = (
+    <>
+      {hp(mine, mine.name)}
+      {/* Your backline together, seen only by you: best attack, defence left this turn, total speed
+          and the swim you still have to use. */}
+      <View style={{ alignSelf: 'flex-end' }}>
         {pointers('stats')}
         <View style={styles.statsRow} accessibilityLabel={t('Your backline: attack {a}, defence {d} of {dm}, speed {s}, swim {w} left', { a: myAttack, d: myShield, dm: myDefence, s: mySpeed, w: mySwim })}>
           <Text style={st.rowTitle}>⚔️ {myAttack}</Text>
@@ -392,8 +420,8 @@ export function Board({
           <Text style={st.rowTitle}>⚡ {mySpeed}</Text>
           <Text style={st.rowTitle}>🌊 {mySwim}</Text>
         </View>
-        </View>
-        <View style={{ alignSelf: 'flex-start' }}>
+      </View>
+      <View style={{ alignSelf: 'flex-start' }}>
         {pointers('turn')}
         <Text style={st.muted}>
           {state.turn === me
@@ -403,29 +431,82 @@ export function Board({
             : t('{name} is playing…', { name: theirs.name })}
           {state.finalTurns !== null ? ` · ${t('{n} turns left', { n: state.finalTurns })}` : ''}
         </Text>
+      </View>
+    </>
+  );
+  const handCards = mine.hand.map((g, i) => card(g, true, handW, undefined, () => setPick({ where: 'hand', i }), pick?.where === 'hand' && pick.i === i, `hand-${g.uid}`, undefined, undefined, `hand-${i}`));
+  // In the tutorial, room above the hand for an arrow, and around it for a ping.
+  const handPad = { paddingTop: guide ? 36 : 0, paddingBottom: guide ? 10 : 0, paddingHorizontal: guide ? 4 : 0 };
+  const hand = wide ? (
+    // Wraps onto a second row if the column is narrow.
+    <View style={[{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, handPad]}>{handCards}</View>
+  ) : (
+    <ScrollView horizontal contentContainerStyle={[{ gap: 8 }, handPad]}>
+      {handCards}
+    </ScrollView>
+  );
+  const moves = (
+    <>
+      {panel()}
+      <Text style={st.muted} numberOfLines={wide ? 4 : 2}>
+        {lastLog ?? t('Tap a card in your hand to play it.')}
+      </Text>
+      {myTurn && (
+        <Pressable
+          onPress={() => {
+            setPick(null);
+            act({ type: 'end' });
+          }}
+          accessibilityRole="button"
+          style={({ pressed }) => [st.button, pressed && st.pressed]}>
+          <Text style={st.buttonText}>{t('End turn')}</Text>
+          {pointers('end')}
+        </Pressable>
+      )}
+    </>
+  );
+
+  return (
+    <View style={st.screen}>
+      {wide ? (
+        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'center' }}>
+          {/* The board, filling the window's height: the opponent's half in their colours. */}
+          <View style={{ width: W + 24 }}>
+            {/* Each half is as tall as its cards, and shares out any room left over. */}
+            <View style={{ backgroundColor: oppLook.background, paddingTop: insets.top + 6, flexGrow: 1, justifyContent: 'flex-end' }}>
+              <View style={styles.board}>
+                {oppHeader}
+                {oppRows}
+              </View>
+            </View>
+            <View style={[styles.divider, { backgroundColor: palette.accent }]} />
+            <View style={[styles.board, { flexGrow: 1, paddingBottom: insets.bottom + 12 }]}>{myRows}</View>
+          </View>
+          {/* Your column: health, hand and moves. */}
+          <ScrollView style={{ width: sideW, flexGrow: 0, borderLeftWidth: StyleSheet.hairlineWidth, borderColor: palette.border }} contentContainerStyle={[styles.board, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16, flexGrow: 1, justifyContent: 'center' }]}>
+            {myInfo}
+            {hand}
+            {moves}
+          </ScrollView>
         </View>
-        {/* In the tutorial, room above the hand for an arrow, and around it for a ping. */}
-        <ScrollView horizontal contentContainerStyle={{ gap: 8, paddingTop: guide ? 36 : 0, paddingBottom: guide ? 10 : 0, paddingHorizontal: guide ? 4 : 0 }}>
-          {mine.hand.map((g, i) => card(g, true, handW, undefined, () => setPick({ where: 'hand', i }), pick?.where === 'hand' && pick.i === i, `hand-${g.uid}`, undefined, undefined, `hand-${i}`))}
+      ) : (
+        <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
+          {/* Everything above the line is the opponent's, in their colours, edge to edge. */}
+          <View style={{ backgroundColor: oppLook.background, paddingTop: insets.top + 6 }}>
+            <View style={[styles.board, { width: W + 24, alignSelf: 'center' }]}>
+              {oppHeader}
+              {oppRows}
+            </View>
+          </View>
+          <View style={[styles.divider, { backgroundColor: palette.accent }]} />
+          <View style={[styles.board, { width: W + 24, alignSelf: 'center' }]}>
+            {myRows}
+            {myInfo}
+            {hand}
+            {moves}
+          </View>
         </ScrollView>
-        {panel()}
-        <Text style={st.muted} numberOfLines={2}>
-          {lastLog ?? t('Tap a card in your hand to play it.')}
-        </Text>
-        {myTurn && (
-          <Pressable
-            onPress={() => {
-              setPick(null);
-              act({ type: 'end' });
-            }}
-            accessibilityRole="button"
-            style={({ pressed }) => [st.button, pressed && st.pressed]}>
-            <Text style={st.buttonText}>{t('End turn')}</Text>
-            {pointers('end')}
-          </Pressable>
-        )}
-        </View>
-      </ScrollView>
+      )}
       {state.pending && state.pending.answerer === me && <QuestionOverlay key={state.seq} state={state} asked={asked} art={state.pending.card.uid.startsWith(`${opp}-`) ? oppArt : undefined} onAnswer={(correct) => act({ type: 'answer', correct })} />}
       {state.pending && state.pending.answerer !== me && (
         <View style={[styles.waiting, { bottom: 24 + insets.bottom, backgroundColor: palette.card, borderColor: palette.border }]}>

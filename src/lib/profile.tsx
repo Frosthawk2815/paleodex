@@ -2,6 +2,7 @@
 // pages they viewed most recently, and their display and accessibility settings.
 
 import type { ControlSettings } from '@/lib/controls';
+import type { LayoutSetting } from '@/lib/layout';
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
@@ -30,6 +31,9 @@ export type TextSize = 'normal' | 'large' | 'larger';
 export type Settings = { theme: Theme; textSize: TextSize; highContrast: boolean; reduceMotion: boolean; custom: CustomTheme; paper: PaperStyle; units: Units; language: LanguageSetting; music: boolean; hearBossMusic: boolean;
   // Timeline controls for computers (lib/controls.ts); only what was changed from the defaults may be saved.
   controls?: Partial<ControlSettings>;
+  // Side by side or one column on wide screens (lib/layout.ts), and the desktop version's zoom.
+  layout?: LayoutSetting;
+  zoom?: number;
 };
 export type Profile = {
   name: string;

@@ -1,13 +1,14 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useProfileStyles } from '@/components/profile-ui';
 import { Choice, Toggle } from '@/components/settings-ui';
 import { usePalette } from '@/hooks/use-palette';
 import { isDark } from '@/lib/colors';
 import { HAS_COMPUTER_CONTROLS } from '@/lib/controls';
-import { checkForDesktopUpdates } from '@/lib/storage';
+import { type LayoutSetting, SIDE_BY_SIDE_MIN, ZOOMS } from '@/lib/layout';
+import { checkForDesktopUpdates, setDesktopZoom } from '@/lib/storage';
 import { type TextSize, type Theme, useProfile } from '@/lib/profile';
 import { compatible, type CustomTheme, type PaperStyle, readableTextColors, resolveText, SWATCHES } from '@/lib/theme';
 import type { Units } from '@/lib/units';
@@ -19,6 +20,7 @@ export default function SettingsScreen() {
   const t = useT();
   const { profile, updateSettings } = useProfile();
   const s = profile.settings;
+  const { width } = useWindowDimensions();
   return (
     <ScrollView style={st.screen} contentContainerStyle={st.content}>
       <Text style={st.heading}>{t('Language')}</Text>
@@ -133,6 +135,38 @@ export default function SettingsScreen() {
           onChange={(reduceMotion) => updateSettings({ reduceMotion })}
         />
       </View>
+
+      {(HAS_COMPUTER_CONTROLS || width >= SIDE_BY_SIDE_MIN) && (
+        <>
+          <Text style={st.heading}>{t('Screen')}</Text>
+          <View style={[st.card, { padding: 14, gap: 10 }]}>
+            <Text style={st.rowTitle}>{t('Layout')}</Text>
+            <Choice<LayoutSetting>
+              options={[
+                { value: 'auto', label: t('Automatic') },
+                { value: 'single', label: t('One column') },
+                { value: 'wide', label: t('Side by side') },
+              ]}
+              value={s.layout ?? 'auto'}
+              onChange={(layout) => updateSettings({ layout })}
+            />
+            <Text style={st.rowSub}>
+              {t('Side by side opens pages beside the globe instead of below it, and spreads the Bone War board across the screen. Automatic goes side by side on wide screens. One column is laid out as on a phone.')}
+            </Text>
+            {setDesktopZoom && (
+              <>
+                <Text style={[st.rowTitle, { marginTop: 6 }]}>{t('Zoom')}</Text>
+                <Choice<string>
+                  options={ZOOMS.map((z) => ({ value: String(z), label: `${Math.round(z * 100)}%` }))}
+                  value={String(s.zoom ?? 1)}
+                  onChange={(z) => updateSettings({ zoom: Number(z) })}
+                />
+                <Text style={st.rowSub}>{t('Makes everything in the app bigger or smaller. Bigger suits a large or high-resolution monitor.')}</Text>
+              </>
+            )}
+          </View>
+        </>
+      )}
 
       {HAS_COMPUTER_CONTROLS && (
         <>

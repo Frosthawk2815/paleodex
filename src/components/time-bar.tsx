@@ -115,6 +115,18 @@ export function TimeBar({ ref, onChange, onSite, reduceMotion, birthMa }: Props)
     return () => cancelAnimationFrame(id);
   }, [focus, viewWidth, scrollToTime, onChange]);
 
+  // When the strip's width changes (a page opening beside the globe, or the window resized), keep
+  // the marker on the same time.
+  const lastWidth = useRef(0);
+  useEffect(() => {
+    if (viewWidth === 0 || lastWidth.current === viewWidth) return;
+    const first = lastWidth.current === 0;
+    lastWidth.current = viewWidth;
+    if (first || pending.current !== null) return;
+    const id = requestAnimationFrame(() => scrollToTime(time.current, false));
+    return () => cancelAnimationFrame(id);
+  }, [viewWidth, scrollToTime]);
+
   const onScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       if (pending.current !== null) return; // ignore scroll events while re-zooming

@@ -16,6 +16,7 @@ type Props = {
   onPrevious?: () => void;
   previousLabel?: string;
   onOpenSpecies: (id: string) => void;
+  backLabel?: string;
 };
 
 // Titles each kind of place counts towards, named on its page.
@@ -25,7 +26,7 @@ const TITLES_FOR = {
 } as const;
 
 // The information section for a natural history museum or zoo tapped on the globe.
-export function PlaceInfo({ id, onBack, onPrevious, previousLabel, onOpenSpecies }: Props) {
+export function PlaceInfo({ id, onBack, onPrevious, previousLabel, onOpenSpecies, backLabel }: Props) {
   const info = useInfoStyles();
   const t = useT();
   const { profile } = useProfile();
@@ -35,7 +36,7 @@ export function PlaceInfo({ id, onBack, onPrevious, previousLabel, onOpenSpecies
   const detail = PLACE_DETAILS[place.id];
   return (
     <View style={info.wrap}>
-      <InfoNav onBack={onBack} onPrevious={onPrevious} previousLabel={previousLabel} />
+      <InfoNav onBack={onBack} onPrevious={onPrevious} previousLabel={previousLabel} backLabel={backLabel} />
       <View style={styles.head}>
         <PointIcon kind={place.kind} size={44} />
         <View style={styles.headText}>

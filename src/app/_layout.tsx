@@ -8,6 +8,7 @@ import { ControllerCursor } from '@/components/controller-cursor';
 import { ToastProvider } from '@/components/toast';
 import { usePalette } from '@/hooks/use-palette';
 import { FontsReady, PAPER_FONTS } from '@/lib/fonts';
+import { DesktopZoom } from '@/lib/layout';
 import { AppMusic } from '@/lib/music';
 import { ProfileProvider } from '@/lib/profile';
 import { UserPhotosProvider } from '@/lib/user-photos';
@@ -61,6 +62,7 @@ export default function RootLayout() {
             <AchievementWatcher />
             <AppMusic />
             <ControllerCursor />
+            <DesktopZoom />
           </ToastProvider>
         </UserPhotosProvider>
       </ProfileProvider>
