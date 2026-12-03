@@ -1,7 +1,8 @@
 ; The Windows installer for Animal Almanac, built with NSIS from the program electron-builder makes
 ; in dist/win-unpacked (see build.sh). It installs for the current user only (no admin password),
 ; adds Start menu and desktop shortcuts and an uninstaller, and lists the app in Windows' Installed
-; apps. Uninstalling leaves the user's save (in %APPDATA%\Animal Almanac), so reinstalling keeps it.
+; apps. Uninstalling asks whether to delete the user's save too (in %APPDATA%\Animal Almanac);
+; kept, reinstalling picks it up again.
 
 Unicode true
 !include "MUI2.nsh"
@@ -85,4 +86,11 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\AnimalAlmanac"
+  ; The save (progress, cards, photos and settings) is in the app's data folder. Kept unless the
+  ; user chooses to delete it; a silent uninstall keeps it.
+  IfFileExists "$APPDATA\${APPNAME}\*.*" 0 kept
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Also delete your ${APPNAME} save?$\r$\n$\r$\nThis removes your progress, cards, decks, titles, photos and settings from this PC for good. Choose No to keep them for if you install ${APPNAME} again." /SD IDNO IDYES wipe IDNO kept
+  wipe:
+  RMDir /r "$APPDATA\${APPNAME}"
+  kept:
 SectionEnd
