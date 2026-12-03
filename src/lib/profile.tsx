@@ -67,7 +67,7 @@ export type Profile = {
   // True once the Bone War tutorial has been played to the end (it then leaves the opponent list,
   // staying under How to play).
   tutorialDone?: boolean;
-  // Unlocked by beating the shadow: the id of the boss track they chose (lib/bone-war-music.ts),
+  // Unlocked by beating the shadow: the id of the boss track they chose (lib/music.ts),
   // played in friend games.
   bossMusic?: string | null;
   settings: Settings;

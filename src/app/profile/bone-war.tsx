@@ -117,7 +117,7 @@ export default function BoneWarScreen() {
       <View style={[st.card, st.row]}>
         <View style={st.rowText}>
           <Text style={st.rowTitle}>{t('Music')}</Text>
-          <Text style={st.rowSub}>{t('The Changing Plain, during matches. Also in Settings.')}</Text>
+          <Text style={st.rowSub}>{t('Around the app and in matches. Also in Settings.')}</Text>
         </View>
         <Switch value={profile.settings.music} onValueChange={(music) => updateSettings({ music })} accessibilityLabel={t('Music')} />
       </View>

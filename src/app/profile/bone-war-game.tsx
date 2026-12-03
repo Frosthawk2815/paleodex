@@ -12,7 +12,7 @@ import { useLeaveGuard } from '@/hooks/use-leave-guard';
 import { usePalette } from '@/hooks/use-palette';
 import { type Action, aiAnswers, aiDeck, aiMove, apply, type GameState, legal, newGame } from '@/lib/bone-war-game';
 import { botMove, STEPS, type TutorialCtx, tutorialGame } from '@/lib/bone-war-tutorial';
-import { useBoneWarMusic } from '@/lib/bone-war-music';
+import { useBoneWarMusic } from '@/lib/music';
 import { useProfile } from '@/lib/profile';
 import { useT } from '@/lib/i18n';
 
@@ -24,7 +24,8 @@ const BOT = AI;
 export default function BoneWarGameScreen() {
   const { mode, style } = useLocalSearchParams<{ mode?: string; style?: string }>();
   const { loaded } = useProfile();
-  // Friend games choose their own music (an opponent's or your own boss music).
+  // The battle music takes over from the app theme. Friend games choose their own (an opponent's
+  // or your own boss music).
   useBoneWarMusic(mode === 'friend' ? null : 'theme');
   // The deck comes from the saved profile, so wait for it.
   if (!loaded) return null;

@@ -8,7 +8,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useProfileStyles } from '@/components/profile-ui';
 import { usePalette } from '@/hooks/use-palette';
-import { BOSS_TRACKS, isBossTrack } from '@/lib/bone-war-music';
+import { BOSS_TRACKS, isBossTrack } from '@/lib/music';
 import { useT } from '@/lib/i18n';
 import { useProfile } from '@/lib/profile';
 

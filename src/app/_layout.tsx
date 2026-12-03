@@ -7,6 +7,7 @@ import { AchievementWatcher } from '@/components/achievements';
 import { ToastProvider } from '@/components/toast';
 import { usePalette } from '@/hooks/use-palette';
 import { FontsReady, PAPER_FONTS } from '@/lib/fonts';
+import { AppMusic } from '@/lib/music';
 import { ProfileProvider } from '@/lib/profile';
 import { UserPhotosProvider } from '@/lib/user-photos';
 import { useT } from '@/lib/i18n';
@@ -55,6 +56,7 @@ export default function RootLayout() {
           <ToastProvider>
             <Screens />
             <AchievementWatcher />
+            <AppMusic />
           </ToastProvider>
         </UserPhotosProvider>
       </ProfileProvider>

@@ -136,7 +136,7 @@ export default function SettingsScreen() {
       <View style={st.card}>
         <Toggle
           label={t('Music')}
-          detail={t('Music during Bone War matches. Quiet when your phone is on silent.')}
+          detail={t('The Changing Plain around the app, and battle music in Bone War matches. Quiet when your phone is on silent.')}
           value={s.music}
           onChange={(music) => updateSettings({ music })}
         />

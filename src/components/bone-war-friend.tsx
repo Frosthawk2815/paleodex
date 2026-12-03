@@ -12,7 +12,7 @@ import { shrink } from '@/lib/battle/avatar';
 import { useOwnPicture } from '@/lib/user-photos';
 import { type Action, apply, type GameState, newGame } from '@/lib/bone-war-game';
 import { type Link, newBattleCode, openLink } from '@/lib/battle/link';
-import { type BoneWarTrack, isBossTrack, useBoneWarMusic } from '@/lib/bone-war-music';
+import { type BoneWarTrack, isBossTrack, useBoneWarMusic } from '@/lib/music';
 import { useProfile } from '@/lib/profile';
 import { useT } from '@/lib/i18n';
 import { Board } from '@/components/bone-war-board';
@@ -50,11 +50,11 @@ export function BoneWarFriend() {
 
   // Boss music: each phone sends the id of its player's boss track (a track built into the app). You
   // hear your opponent's if they have one (and Hear opponents' boss music is on), otherwise your
-  // own, otherwise the main theme.
+  // own, otherwise the battle music. Before the match starts, the app theme carries on.
   const hear = profile.settings.hearBossMusic !== false;
   const ownBoss = isBossTrack(profile.bossMusic) ? profile.bossMusic : null;
   const [theirBoss, setTheirBoss] = useState<string | null>(null);
-  const track: BoneWarTrack = stage.kind !== 'play' ? 'theme' : ((hear ? theirBoss : null) ?? ownBoss ?? 'theme');
+  const track: BoneWarTrack = stage.kind !== 'play' ? null : ((hear ? theirBoss : null) ?? ownBoss ?? 'theme');
   useBoneWarMusic(track);
   const sendMusicInfo = () => link.current?.send({ t: 'bw-music', boss: ownBoss });
 
