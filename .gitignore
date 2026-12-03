@@ -55,3 +55,4 @@ tools/i18n/export_content.js
 
 # Personal Claude Code settings
 .claude/settings.local.json
+/*.zip
