@@ -8,12 +8,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 type DesktopBridge = {
   getItem: (key: string) => Promise<string | null>;
   setItem: (key: string, value: string) => Promise<void>;
+  // Checks GitHub for a newer version of the desktop program and tells the user what it found.
+  checkForUpdates?: () => Promise<void>;
 };
 
 const bridge: DesktopBridge | undefined = typeof window !== 'undefined' ? (window as unknown as { almanacDesktop?: DesktopBridge }).almanacDesktop : undefined;
 
 // True in the desktop version.
 export const isDesktop = !!bridge;
+// The desktop version's own update check (Settings › Updates), if this version has one.
+export const checkForDesktopUpdates = bridge?.checkForUpdates;
 
 export const storage = {
   getItem: (key: string): Promise<string | null> => (bridge ? bridge.getItem(key) : AsyncStorage.getItem(key)),

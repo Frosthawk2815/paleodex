@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { PanResponder, Platform, Pressable, type HostInstance, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, Line, LinearGradient, Path, RadialGradient, Stop, Text as SvgText } from 'react-native-svg';
 
+import { globeScreen } from '@/lib/controls';
 import { asteroidVisible } from '@/lib/impact';
 import { EARTH_RADIUS_KM, MOON_DISTANCE_TODAY_KM, MOON_RADIUS_KM, moonDistanceKm } from '@/lib/moon';
 import { geographyAt, landCentre, type Polygon, QUATERNARY_MA } from '@/lib/geography';
@@ -303,7 +304,7 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
     }
   }
 
-  // Mouse wheel / trackpad zoom on the web.
+  // Mouse wheel / trackpad zoom on the web, and a controller's right stick.
   useEffect(() => {
     if (Platform.OS !== 'web' || !container.current) return;
     const el = container.current as unknown as HTMLElement;
@@ -312,7 +313,13 @@ export function Globe({ timeMa, width: w, height: h, focus, onSelectEvent, onDra
       setCamera((c) => zoomCamera(c, Math.exp(-e.deltaY * 0.0015)));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
+    // A controller's right stick zooms the same way (lib/controls.ts).
+    const zoom = (factor: number) => setCamera((c) => zoomCamera(c, factor));
+    globeScreen.zoom = zoom;
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      if (globeScreen.zoom === zoom) globeScreen.zoom = null;
+    };
   }, []);
 
   // Scale: rPx is the true Earth radius in pixels; zoom 1 fits the globe to the view.

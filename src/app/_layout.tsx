@@ -4,6 +4,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useMemo } from 'react';
 
 import { AchievementWatcher } from '@/components/achievements';
+import { ControllerCursor } from '@/components/controller-cursor';
 import { ToastProvider } from '@/components/toast';
 import { usePalette } from '@/hooks/use-palette';
 import { FontsReady, PAPER_FONTS } from '@/lib/fonts';
@@ -59,6 +60,7 @@ export default function RootLayout() {
             <Screens />
             <AchievementWatcher />
             <AppMusic />
+            <ControllerCursor />
           </ToastProvider>
         </UserPhotosProvider>
       </ProfileProvider>

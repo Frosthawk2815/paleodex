@@ -7,6 +7,7 @@ import { Choice, Toggle } from '@/components/settings-ui';
 import { usePalette } from '@/hooks/use-palette';
 import { isDark } from '@/lib/colors';
 import { HAS_COMPUTER_CONTROLS } from '@/lib/controls';
+import { checkForDesktopUpdates } from '@/lib/storage';
 import { type TextSize, type Theme, useProfile } from '@/lib/profile';
 import { compatible, type CustomTheme, type PaperStyle, readableTextColors, resolveText, SWATCHES } from '@/lib/theme';
 import type { Units } from '@/lib/units';
@@ -141,6 +142,21 @@ export default function SettingsScreen() {
               <View style={st.rowText}>
                 <Text style={st.rowTitle}>{t('Keyboard, mouse and controller')}</Text>
                 <Text style={st.rowSub}>{t('Click, drag, wheel, keys and controller buttons for the timeline')}</Text>
+              </View>
+              <Text style={st.chevron}>›</Text>
+            </Pressable>
+          </View>
+        </>
+      )}
+
+      {checkForDesktopUpdates && (
+        <>
+          <Text style={st.heading}>{t('Updates')}</Text>
+          <View style={st.card}>
+            <Pressable onPress={() => checkForDesktopUpdates?.()} accessibilityRole="button" style={({ pressed }) => [st.row, pressed && st.pressed]}>
+              <View style={st.rowText}>
+                <Text style={st.rowTitle}>{t('Check for updates')}</Text>
+                <Text style={st.rowSub}>{t('The app also checks each time it starts, and asks before updating.')}</Text>
               </View>
               <Text style={st.chevron}>›</Text>
             </Pressable>

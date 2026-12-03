@@ -18,7 +18,7 @@ import { CAUSE_COLORS, ExtinctionIcon } from '@/components/extinction-icon';
 import { EVENT_LEAD_MA, EXTINCTIONS, type Extinction } from '@/lib/extinctions';
 import { ALL_TIME, ancestors, type Level, stepLevel, stepUnits, type Unit, unitAt, UNITS_BY_LEVEL } from '@/lib/time';
 import { useT } from '@/lib/i18n';
-import { type ControlSettings, CROSS_SECONDS, firstGamepad, HAS_COMPUTER_CONTROLS, keyOf, type TimelineAction, useControls, WHEEL_SHARE } from '@/lib/controls';
+import { type ControlSettings, CROSS_SECONDS, firstGamepad, globeScreen, HAS_COMPUTER_CONTROLS, keyOf, stickAmount, type TimelineAction, useControls, WHEEL_SHARE } from '@/lib/controls';
 
 const ALL_TIME_PX_PER_MY = 6;
 const ROWS: { level: Level; height: number; fontSize: number }[] = [
@@ -496,7 +496,8 @@ const typing = (e: KeyboardEvent) => {
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 };
 
-// Keyboard keys and a controller (computers), while the screen with the timeline is showing.
+// Keyboard keys and a controller (computers), while the screen with the timeline is showing. The
+// left stick and the select and back buttons work the cursor (components/controller-cursor.tsx).
 function useKeysAndController(live: LiveRef) {
   useFocusEffect(
     useCallback(() => {
@@ -525,6 +526,8 @@ function useKeysAndController(live: LiveRef) {
       // One loop moves the timeline while keys, buttons or the stick are held, and watches for
       // controller button presses.
       let wasPressed: boolean[] = [];
+      let lastStickZoom = 0;
+      globeScreen.showing = true;
       let last = 0;
       let frame = 0;
       const tick = (now: number) => {
@@ -545,8 +548,17 @@ function useKeysAndController(live: LiveRef) {
             if (b[a] >= 0 && pressed[b[a]] && !wasPressed[b[a]]) l.act(a);
           }
           wasPressed = pressed;
-          const stick = pad.axes[0] ?? 0;
-          if (l.controls.stick && Math.abs(stick) > 0.2) v += Math.sign(stick) * ((Math.abs(stick) - 0.2) / 0.8) ** 2;
+          // Right stick: sideways moves through time; up zooms in, down zooms out.
+          if (l.controls.stickTime) v += stickAmount(pad.axes[2] ?? 0);
+          const up = -stickAmount(pad.axes[3] ?? 0);
+          if (up && l.controls.stickZoom === 'globe' && dt) globeScreen.zoom?.(Math.exp(up * dt * 2.5));
+          if (l.controls.stickZoom === 'timeline') {
+            // The timeline zooms a level at a time: one step per push, repeating while held.
+            if (Math.abs(up) > 0.4 && now - lastStickZoom > 450) {
+              lastStickZoom = now;
+              l.act(up > 0 ? 'zoomIn' : 'zoomOut');
+            } else if (Math.abs(up) <= 0.1) lastStickZoom = 0;
+          }
         }
         v = Math.max(-1, Math.min(1, v));
         if (v && dt) l.moveBy((v * l.viewWidth * dt) / CROSS_SECONDS[l.controls.speed]);
@@ -557,6 +569,7 @@ function useKeysAndController(live: LiveRef) {
       window.addEventListener('blur', onBlur);
       return () => {
         cancelAnimationFrame(frame);
+        globeScreen.showing = false;
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
         window.removeEventListener('blur', onBlur);

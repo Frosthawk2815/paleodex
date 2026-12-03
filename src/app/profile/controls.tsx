@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useProfileStyles } from '@/components/profile-ui';
 import { Choice, Toggle } from '@/components/settings-ui';
 import {
+  type ButtonAction,
   buttonName,
   type ClickAction,
+  CONTROLLER_ACTIONS,
   DEFAULT_CONTROLS,
   firstGamepad,
   HAS_COMPUTER_CONTROLS,
   keyName,
   keyOf,
   type Speed,
+  type StickZoom,
   TIMELINE_ACTIONS,
   type TimelineAction,
   useControls,
@@ -25,16 +28,24 @@ export default function ControlsScreen() {
   const t = useT();
   const { controls: c, setControls } = useControls();
   // The action waiting for a new key or button, if any.
-  const [listening, setListening] = useState<{ kind: 'key' | 'button'; action: TimelineAction } | null>(null);
+  const [listening, setListening] = useState<{ kind: 'key'; action: TimelineAction } | { kind: 'button'; action: ButtonAction } | null>(null);
   const pad = useGamepad();
 
-  // Gives `action` the new key or button; an action that had it before takes this one's old one.
-  const assign = <K extends 'keys' | 'buttons'>(kind: K, action: TimelineAction, value: (typeof c)[K][TimelineAction]) => {
-    const map = { ...c[kind] } as Record<TimelineAction, typeof value>;
-    const other = (Object.keys(map) as TimelineAction[]).find((a) => a !== action && map[a] === value);
-    if (other) map[other] = map[action];
-    map[action] = value;
-    setControls({ [kind]: map });
+  // Gives an action a custom key; an action that had that key before takes this one's old one.
+  const assignKey = (action: TimelineAction, key: string) => {
+    const keys = { ...c.keys };
+    const other = (Object.keys(keys) as TimelineAction[]).find((a) => a !== action && keys[a] === key);
+    if (other) keys[other] = keys[action];
+    keys[action] = key;
+    setControls({ keys });
+    setListening(null);
+  };
+  const assignButton = (action: ButtonAction, button: number) => {
+    const buttons = { ...c.buttons };
+    const other = (Object.keys(buttons) as ButtonAction[]).find((a) => a !== action && buttons[a] === button);
+    if (other) buttons[other] = buttons[action];
+    buttons[action] = button;
+    setControls({ buttons });
     setListening(null);
   };
 
@@ -45,7 +56,7 @@ export default function ControlsScreen() {
       e.preventDefault();
       e.stopPropagation();
       if (e.key === 'Escape') setListening(null);
-      else if (!['shift', 'control', 'alt', 'meta'].includes(keyOf(e))) assign('keys', listening.action, keyOf(e));
+      else if (!['shift', 'control', 'alt', 'meta'].includes(keyOf(e))) assignKey(listening.action, keyOf(e));
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -59,7 +70,7 @@ export default function ControlsScreen() {
       const now = firstGamepad()?.buttons.map((b) => b.pressed) ?? [];
       const b = now.findIndex((p, i) => p && !before[i]);
       before = now;
-      if (b >= 0) assign('buttons', listening.action, b);
+      if (b >= 0) assignButton(listening.action, b);
       else frame = requestAnimationFrame(poll);
     });
     return () => cancelAnimationFrame(frame);
@@ -79,33 +90,58 @@ export default function ControlsScreen() {
     { value: 'none', label: t('Nothing') },
   ];
 
-  const bindingRow = (kind: 'key' | 'button', a: (typeof TIMELINE_ACTIONS)[number], i: number) => {
-    const waiting = listening?.kind === kind && listening.action === a.id;
-    const name = kind === 'key' ? keyName(c.keys[a.id]) : buttonName(c.buttons[a.id]);
+  // A table of bindings: each function, what does it now, and a custom key or button. Tap the
+  // Custom cell, then press the new key or button: from then on it does that function.
+  const table = (kind: 'key' | 'button') => {
+    const actions = kind === 'key' ? TIMELINE_ACTIONS : CONTROLLER_ACTIONS;
     return (
-      <View key={a.id}>
-        {i > 0 && <View style={st.divider} />}
-        <View style={st.row}>
-          <View style={st.rowText}>
-            <Text style={st.rowTitle}>{t(a.label)}</Text>
-            <Text style={st.rowSub}>{t(a.detail)}</Text>
-          </View>
-          <Pressable
-            onPress={() => setListening(waiting ? null : { kind, action: a.id })}
-            accessibilityRole="button"
-            accessibilityLabel={t('Change the {kind} for {action}, now {name}', { kind: kind === 'key' ? t('key') : t('button'), action: t(a.label), name: t(name) })}
-            style={({ pressed }) => [st.chip, waiting && st.chipOn, pressed && st.pressed, { minWidth: 110, alignItems: 'center' }]}>
-            <Text style={[st.chipText, waiting && st.chipTextOn]}>{waiting ? (kind === 'key' ? t('Press a key…') : t('Press a button…')) : t(name)}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => (kind === 'key' ? assign('keys', a.id, '') : assign('buttons', a.id, -1))}
-            accessibilityRole="button"
-            accessibilityLabel={t('Clear the {kind} for {action}', { kind: kind === 'key' ? t('key') : t('button'), action: t(a.label) })}
-            hitSlop={6}
-            style={({ pressed }) => [pressed && st.pressed]}>
-            <Text style={st.rowSub}>✕</Text>
-          </Pressable>
+      <View style={st.card} accessibilityRole="list">
+        <View style={[st.row, { minHeight: 0, paddingVertical: 8 }]}>
+          <Text style={[st.rowSub, styles.fn, { fontWeight: '700' }]}>{t('Function')}</Text>
+          <Text style={[st.rowSub, styles.cell, { fontWeight: '700' }]}>{t('Current')}</Text>
+          <Text style={[st.rowSub, styles.cell, { fontWeight: '700' }]}>{t('Custom')}</Text>
         </View>
+        {actions.map((a) => {
+          const now = kind === 'key' ? c.keys[a.id as TimelineAction] : c.buttons[a.id];
+          const fallback = kind === 'key' ? DEFAULT_CONTROLS.keys[a.id as TimelineAction] : DEFAULT_CONTROLS.buttons[a.id];
+          const name = (v: string | number) => t(kind === 'key' ? keyName(v as string) : buttonName(v as number));
+          const custom = now !== fallback;
+          const waiting = listening?.kind === kind && listening.action === a.id;
+          const setDefault = () => (kind === 'key' ? assignKey(a.id as TimelineAction, fallback as string) : assignButton(a.id, fallback as number));
+          return (
+            <View key={a.id}>
+              <View style={st.divider} />
+              <View style={st.row}>
+                <View style={[st.rowText, styles.fn]}>
+                  <Text style={st.rowTitle}>{t(a.label)}</Text>
+                  <Text style={st.rowSub}>{t(a.detail)}</Text>
+                </View>
+                <Text style={[st.text, styles.cell]}>{name(now)}</Text>
+                <View style={[styles.cell, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+                  <Pressable
+                    onPress={() => setListening(waiting ? null : kind === 'key' ? { kind, action: a.id as TimelineAction } : { kind, action: a.id })}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('Set a custom {kind} for {action}', { kind: kind === 'key' ? t('key') : t('button'), action: t(a.label) })}
+                    style={({ pressed }) => [st.chip, (waiting || custom) && st.chipOn, pressed && st.pressed, { flex: 1, alignItems: 'center', paddingHorizontal: 8 }]}>
+                    <Text style={[st.chipText, (waiting || custom) && st.chipTextOn]} numberOfLines={1}>
+                      {waiting ? (kind === 'key' ? t('Press a key…') : t('Press a button…')) : custom ? name(now) : t('Set')}
+                    </Text>
+                  </Pressable>
+                  {custom && !waiting && (
+                    <Pressable
+                      onPress={setDefault}
+                      accessibilityRole="button"
+                      accessibilityLabel={t('Go back to the usual {kind} for {action}', { kind: kind === 'key' ? t('key') : t('button'), action: t(a.label) })}
+                      hitSlop={8}
+                      style={({ pressed }) => [pressed && st.pressed]}>
+                      <Text style={st.rowSub}>✕</Text>
+                    </Pressable>
+                  )}
+                </View>
+              </View>
+            </View>
+          );
+        })}
       </View>
     );
   };
@@ -154,20 +190,33 @@ export default function ControlsScreen() {
       </View>
 
       <Text style={st.heading}>{t('Keyboard')}</Text>
-      <Text style={st.muted}>{t('Tap a key to change it, then press the new key (Esc to cancel). Keys do nothing while you’re typing in a search box.')}</Text>
-      <View style={st.card}>{TIMELINE_ACTIONS.map((a, i) => bindingRow('key', a, i))}</View>
+      <Text style={st.muted}>{t('To change a key, tap its Custom box and press the key you want (Esc to cancel). ✕ goes back to the usual key. Keys do nothing while you’re typing in a search box.')}</Text>
+      {table('key')}
 
       <Text style={st.heading}>{t('Controller')}</Text>
       <Text style={st.muted}>
-        {pad
-          ? t('Connected: {name}', { name: pad })
-          : t('No controller found. Plug one in or connect it, then press any button on it.')}
+        {pad ? t('Connected: {name}', { name: pad }) : t('No controller found. Plug one in or connect it, then press any button on it.')}
       </Text>
       <View style={st.card}>
-        <Toggle label={t('Left stick moves through time')} detail={t('Push further to move faster.')} value={c.stick} onChange={(stick) => setControls({ stick })} />
+        <Toggle label={t('Left stick moves a cursor')} detail={t('Move it over anything and press Select to click it, as with a mouse. Hold Select to drag.')} value={c.cursor} onChange={(cursor) => setControls({ cursor })} />
         <View style={st.divider} />
-        {TIMELINE_ACTIONS.map((a, i) => bindingRow('button', a, i))}
+        <Toggle label={t('Right stick sideways moves through time')} detail={t('On the globe screen. Push further to move faster.')} value={c.stickTime} onChange={(stickTime) => setControls({ stickTime })} />
+        <View style={[st.row, { flexDirection: 'column', alignItems: 'stretch', gap: 8 }]}>
+          <Text style={st.rowTitle}>{t('Right stick up and down on the globe screen')}</Text>
+          <Choice<StickZoom>
+            options={[
+              { value: 'globe', label: t('Zoom the globe') },
+              { value: 'timeline', label: t('Zoom the timeline') },
+              { value: 'none', label: t('Nothing') },
+            ]}
+            value={c.stickZoom}
+            onChange={(stickZoom) => setControls({ stickZoom })}
+          />
+          <Text style={st.rowSub}>{t('On other screens it scrolls the page.')}</Text>
+        </View>
       </View>
+      <Text style={st.muted}>{t('To change a button, tap its Custom box and press the button you want on the controller.')}</Text>
+      {table('button')}
 
       <Pressable
         onPress={() => {
@@ -201,3 +250,9 @@ function useGamepad(): string | null {
   }, []);
   return name;
 }
+
+const styles = StyleSheet.create({
+  // The Function column takes the room left by the Current and Custom columns.
+  fn: { flex: 1 },
+  cell: { width: 130 },
+});
