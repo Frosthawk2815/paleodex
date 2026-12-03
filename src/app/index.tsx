@@ -36,6 +36,7 @@ import { birthMaOf, type PageRef, useProfile } from '@/lib/profile';
 import { isPlaceEvent } from '@/lib/places';
 import { useOwnPicture } from '@/lib/user-photos';
 import { lastSeenJumpMa, phaseJumpMa, rangeOf } from '@/lib/ranges';
+import { HAS_COMPUTER_CONTROLS } from '@/lib/controls';
 import { contextAt, timeLabel } from '@/lib/time';
 import { localTime, useT } from '@/lib/i18n';
 
@@ -441,7 +442,11 @@ export default function GlobeScreen() {
           </View>
 
           <TimeBar ref={bar} onChange={setTimeMa} onSite={(e) => lookAt('site', e.id)} reduceMotion={reduceMotion} birthMa={birthMa} />
-          <Text style={styles.hint}>{t('Slide or tap the timeline to travel in time · drag to spin · pinch to zoom')}</Text>
+          <Text style={styles.hint}>
+            {HAS_COMPUTER_CONTROLS
+              ? t('Click or drag the timeline to travel in time, or use the keys (Settings › Controls) · drag the globe to spin it')
+              : t('Slide or tap the timeline to travel in time · drag to spin · pinch to zoom')}
+          </Text>
         </View>
 
         {selected && (

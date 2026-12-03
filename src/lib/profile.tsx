@@ -1,6 +1,7 @@
 // The user's profile, kept on this device: their name, birth date and picture, favourite pages, the
 // pages they viewed most recently, and their display and accessibility settings.
 
+import type { ControlSettings } from '@/lib/controls';
 import { createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
@@ -26,7 +27,10 @@ export type Avatar = { kind: 'species'; id: string } | { kind: 'upload'; uri: st
 export type Theme = 'system' | 'light' | 'dark' | 'custom' | 'paper';
 export type TextSize = 'normal' | 'large' | 'larger';
 // language: 'system' follows the device; see lib/i18n.ts.
-export type Settings = { theme: Theme; textSize: TextSize; highContrast: boolean; reduceMotion: boolean; custom: CustomTheme; paper: PaperStyle; units: Units; language: LanguageSetting; music: boolean; hearBossMusic: boolean };
+export type Settings = { theme: Theme; textSize: TextSize; highContrast: boolean; reduceMotion: boolean; custom: CustomTheme; paper: PaperStyle; units: Units; language: LanguageSetting; music: boolean; hearBossMusic: boolean;
+  // Timeline controls for computers (lib/controls.ts); only what was changed from the defaults may be saved.
+  controls?: Partial<ControlSettings>;
+};
 export type Profile = {
   name: string;
   // 'YYYY-MM-DD', or null if they haven't set one.

@@ -1,4 +1,4 @@
-import { type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { type ComponentRef, type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -11,12 +11,14 @@ import {
   View,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useFocusEffect } from 'expo-router';
 
 import { textOn } from '@/data/periods';
 import { CAUSE_COLORS, ExtinctionIcon } from '@/components/extinction-icon';
 import { EVENT_LEAD_MA, EXTINCTIONS, type Extinction } from '@/lib/extinctions';
 import { ALL_TIME, ancestors, type Level, stepLevel, stepUnits, type Unit, unitAt, UNITS_BY_LEVEL } from '@/lib/time';
 import { useT } from '@/lib/i18n';
+import { type ControlSettings, CROSS_SECONDS, firstGamepad, HAS_COMPUTER_CONTROLS, keyOf, type TimelineAction, useControls, WHEEL_SHARE } from '@/lib/controls';
 
 const ALL_TIME_PX_PER_MY = 6;
 const ROWS: { level: Level; height: number; fontSize: number }[] = [
@@ -69,6 +71,9 @@ type Props = {
 // marker is the selected time. Tapping an era, period, series or stage zooms the strip to just
 // that unit. The arrows step to the next or previous unit one level down, and the middle
 // button zooms back out to all of time without moving the marker.
+// On computers (lib/controls.ts, changeable in Settings › Controls): click the bar to move the
+// marker there, double-click to zoom in, hold the mouse button and drag to pull the bar along, and
+// use the mouse wheel, keyboard keys or a controller.
 export function TimeBar({ ref, onChange, onSite, reduceMotion, birthMa }: Props) {
   const t = useT();
   const scroll = useRef<ScrollViewInstance>(null);
@@ -165,6 +170,59 @@ export function TimeBar({ ref, onChange, onSite, reduceMotion, birthMa }: Props)
   };
 
   const resetZoom = () => go(time.current, ALL_TIME);
+  // Zoom into the unit under the marker, one level down, or out one level.
+  const zoomInOnce = () => {
+    const child = focus.children.find((c) => time.current <= c.startMa && time.current >= c.endMa);
+    if (child) go(time.current, child);
+  };
+  const zoomOutOnce = () => {
+    if (focus !== ALL_TIME) go(time.current, focus.parent ?? ALL_TIME);
+  };
+  // Move the marker to a time straight away, staying at this zoom.
+  const moveTo = (t: number) => {
+    const tt = Math.min(focus.startMa, Math.max(focus.endMa, t));
+    if (tt === time.current) return;
+    time.current = tt;
+    scrollToTime(tt, false);
+    onChange(tt);
+  };
+  // Move the strip by `px` (positive: later in time).
+  const moveBy = (px: number) => moveTo(time.current - px / pxPerMy);
+
+  // Mouse, keyboard and controller (computers only).
+  const { controls } = useControls();
+  const wrap = useRef<ComponentRef<typeof View>>(null);
+  // Until when the timeline's own buttons ignore presses (a mouse click or drag was handled here).
+  const mouseHandled = useRef(0);
+  const live = useRef<Live | null>(null);
+  useEffect(() => {
+    live.current = {
+      controls,
+      viewWidth,
+      pxPerMy,
+      focus,
+      now: () => time.current,
+      moveTo,
+      moveBy,
+      place: (tt: number) => go(Math.min(focus.startMa, Math.max(focus.endMa, tt)), focus),
+      zoomAt: (level: Level, tt: number) => {
+        const u = unitAt(level, tt);
+        if (u) zoomInto(u);
+      },
+      act: (a: TimelineAction) => {
+        if (a === 'previous') step(-1);
+        else if (a === 'next') step(1);
+        else if (a === 'zoomIn') zoomInOnce();
+        else if (a === 'zoomOut') zoomOutOnce();
+        else if (a === 'zoomAll') resetZoom();
+      },
+    };
+  });
+  useMouse(wrap, live, mouseHandled);
+  useKeysAndController(live);
+  const pressBlock = (u: Unit) => {
+    if (!handledByMouse(mouseHandled)) zoomInto(u);
+  };
 
   // Land just before the boundary, still in the period the extinction ended.
   const jumpToExtinction = (e: Extinction) => {
@@ -219,7 +277,7 @@ export function TimeBar({ ref, onChange, onSite, reduceMotion, birthMa }: Props)
         <ArrowButton direction="right" label={t('Next')} onPress={() => step(1)} />
       </View>
 
-      <View style={styles.barWrap}>
+      <View ref={wrap} style={[styles.barWrap, HAS_COMPUTER_CONTROLS && controls.drag && ({ cursor: 'grab', userSelect: 'none' } as object)]}>
         {viewWidth > 0 && (
           <ScrollView
             ref={scroll}
@@ -239,7 +297,7 @@ export function TimeBar({ ref, onChange, onSite, reduceMotion, birthMa }: Props)
                     return (
                       <Pressable
                         key={u.key}
-                        onPress={() => zoomInto(u)}
+                        onPress={() => pressBlock(u)}
                         accessibilityRole="button"
                         accessibilityLabel={t('Zoom timeline to the {name}', { name: t(u.name) })}
                         style={[styles.block, { left, width: Math.max(w, 0.5), backgroundColor: u.color }]}>
@@ -262,7 +320,7 @@ export function TimeBar({ ref, onChange, onSite, reduceMotion, birthMa }: Props)
                 ))}
                 {showBirth && (
                   <Pressable
-                    onPress={() => go(birthMa!, focus)}
+                    onPress={() => !handledByMouse(mouseHandled) && go(birthMa!, focus)}
                     accessibilityRole="button"
                     accessibilityLabel={t('Jump to the year you were born')}
                     hitSlop={6}
@@ -273,7 +331,7 @@ export function TimeBar({ ref, onChange, onSite, reduceMotion, birthMa }: Props)
                 {markers.map((e) => (
                   <Pressable
                     key={e.id}
-                    onPress={() => jumpToExtinction(e)}
+                    onPress={() => !handledByMouse(mouseHandled) && jumpToExtinction(e)}
                     accessibilityRole="button"
                     accessibilityLabel={t('Jump to the {name}: {cause}', { name: t(e.name), cause: t(e.causeText) })}
                     hitSlop={6}
@@ -289,6 +347,221 @@ export function TimeBar({ ref, onChange, onSite, reduceMotion, birthMa }: Props)
         <View pointerEvents="none" style={[styles.marker, { left: viewWidth / 2 - 1, height: TRACK_HEIGHT }]} />
       </View>
     </View>
+  );
+}
+
+// What the mouse, keyboard and controller handlers need from the timeline, kept up to date on
+// every render (so the handlers can be set up once).
+type Live = {
+  controls: ControlSettings;
+  viewWidth: number;
+  pxPerMy: number;
+  focus: Unit;
+  // The time under the marker.
+  now: () => number;
+  moveTo: (t: number) => void;
+  moveBy: (px: number) => void;
+  act: (a: TimelineAction) => void;
+  // Move the marker to a time (animated), staying at this zoom.
+  place: (t: number) => void;
+  // Zoom into the unit at a level and time.
+  zoomAt: (level: Level, t: number) => void;
+};
+type LiveRef = { current: Live | null };
+
+// True just after the mouse handler dealt with a click or drag, so the timeline's own buttons
+// under the mouse ignore it.
+const handledByMouse = (r: { current: number }) => Date.now() < r.current;
+
+// Pixels the mouse must move with the button held before it counts as a drag, not a click.
+const DRAG_START_PX = 4;
+
+// The mouse on the timeline (computers): click, double-click, drag and wheel.
+function useMouse(wrap: { current: unknown }, live: LiveRef, mouseHandled: { current: number }) {
+  useEffect(() => {
+    if (!HAS_COMPUTER_CONTROLS) return;
+    // On the web, a View's ref is its page element.
+    const el = wrap.current as unknown as HTMLElement | null;
+    if (!el || typeof el.addEventListener !== 'function') return;
+
+    // The time under the mouse, and which row of time units it's over (if any).
+    const timeAt = (clientX: number) => {
+      const l = live.current!;
+      const rect = el.getBoundingClientRect();
+      // Right of the marker is later (fewer millions of years ago).
+      return l.now() - (clientX - (rect.left + rect.width / 2)) / l.pxPerMy;
+    };
+    const rowAt = (clientY: number): Level | null => {
+      let y = clientY - el.getBoundingClientRect().top;
+      for (const row of ROWS) {
+        if (y < row.height + ROW_GAP) return row.level;
+        y -= row.height + ROW_GAP;
+      }
+      return null;
+    };
+    const run = (action: 'place' | 'zoom' | 'none', e: MouseEvent) => {
+      const l = live.current;
+      const row = rowAt(e.clientY);
+      if (!l || action === 'none' || !row) return;
+      const t = timeAt(e.clientX);
+      if (action === 'place') l.place(t);
+      else l.zoomAt(row, t);
+    };
+
+    let press: { x: number; startOffset: number; dragging: boolean } | null = null;
+    const onDown = (e: PointerEvent) => {
+      const l = live.current;
+      if (!l || e.pointerType !== 'mouse' || e.button !== 0) return;
+      press = { x: e.clientX, startOffset: 0, dragging: false };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp, true);
+    };
+    const onMove = (e: PointerEvent) => {
+      const l = live.current;
+      if (!l || !press) return;
+      const dx = e.clientX - press.x;
+      if (!press.dragging) {
+        if (!l.controls.drag || Math.abs(dx) < DRAG_START_PX) return;
+        press.dragging = true;
+        press.x = e.clientX;
+        el.style.cursor = 'grabbing';
+        return;
+      }
+      // Grab and pull: the bar follows the mouse (drag left to go later), unless turned round.
+      const moved = e.clientX - press.x;
+      press.x = e.clientX;
+      l.moveBy(l.controls.invertDrag ? moved : -moved);
+      e.preventDefault();
+    };
+    const onUp = (e: PointerEvent) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp, true);
+      const l = live.current;
+      const p = press;
+      press = null;
+      el.style.cursor = l?.controls.drag ? 'grab' : '';
+      if (!l || !p) return;
+      if (p.dragging) {
+        // A drag isn't a click: the units and markers under the mouse ignore it.
+        mouseHandled.current = Date.now() + 300;
+        return;
+      }
+      // A click on the rows of time units is handled here; the markers below keep their own.
+      if (rowAt(e.clientY) && l.controls.click !== 'zoom') {
+        mouseHandled.current = Date.now() + 300;
+        run(l.controls.click, e);
+      }
+    };
+    const onDouble = (e: MouseEvent) => {
+      const l = live.current;
+      if (!l || !rowAt(e.clientY)) return;
+      // The first click of the two zoomed already if clicking zooms.
+      if (l.controls.click === 'zoom' && l.controls.doubleClick === 'zoom') return;
+      mouseHandled.current = Date.now() + 300;
+      run(l.controls.doubleClick, e);
+    };
+    let lastZoom = 0;
+    const onWheel = (e: WheelEvent) => {
+      const l = live.current;
+      if (!l || l.controls.wheel === 'none') return;
+      e.preventDefault();
+      // Wheel notches are about 100 pixels; lines and pages are converted to match.
+      const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 * 3 : 1;
+      const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      const delta = (sideways ? e.deltaX : e.deltaY) * unit * (l.controls.invertWheel ? -1 : 1);
+      if (l.controls.wheel === 'move' || sideways) {
+        // Down (or right) moves later.
+        l.moveBy((delta / 100) * WHEEL_SHARE[l.controls.speed] * l.viewWidth);
+      } else if (Date.now() - lastZoom > 250 && Math.abs(delta) >= 4) {
+        lastZoom = Date.now();
+        l.act(delta < 0 ? 'zoomIn' : 'zoomOut');
+      }
+    };
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('dblclick', onDouble);
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('dblclick', onDouble);
+      el.removeEventListener('wheel', onWheel);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp, true);
+    };
+  }, [wrap, live, mouseHandled]);
+}
+
+// True when typing in a text box (keys then type, not move the timeline).
+const typing = (e: KeyboardEvent) => {
+  const el = e.target as HTMLElement | null;
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+};
+
+// Keyboard keys and a controller (computers), while the screen with the timeline is showing.
+function useKeysAndController(live: LiveRef) {
+  useFocusEffect(
+    useCallback(() => {
+      if (!HAS_COMPUTER_CONTROLS || typeof window === 'undefined') return;
+      // Keys held down for moving through time.
+      const held = new Set<'earlier' | 'later'>();
+      const actionFor = (key: string) => {
+        const keys = live.current?.controls.keys;
+        return keys ? (Object.keys(keys) as TimelineAction[]).find((a) => keys[a] === key) : undefined;
+      };
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+        const a = actionFor(keyOf(e));
+        if (!a) return;
+        e.preventDefault();
+        if (a === 'earlier' || a === 'later') held.add(a);
+        else if (!e.repeat) live.current?.act(a);
+      };
+      const onKeyUp = (e: KeyboardEvent) => {
+        const a = actionFor(keyOf(e));
+        if (a === 'earlier' || a === 'later') held.delete(a);
+      };
+      // Letting go of everything when the window loses focus, so nothing keeps moving.
+      const onBlur = () => held.clear();
+
+      // One loop moves the timeline while keys, buttons or the stick are held, and watches for
+      // controller button presses.
+      let wasPressed: boolean[] = [];
+      let last = 0;
+      let frame = 0;
+      const tick = (now: number) => {
+        frame = requestAnimationFrame(tick);
+        const l = live.current;
+        const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+        last = now;
+        if (!l) return;
+        // -1 (earlier) to 1 (later).
+        let v = (held.has('later') ? 1 : 0) - (held.has('earlier') ? 1 : 0);
+        const pad = firstGamepad();
+        if (pad) {
+          const b = l.controls.buttons;
+          const pressed = pad.buttons.map((x) => x.pressed);
+          if (pressed[b.later]) v += 1;
+          if (pressed[b.earlier]) v -= 1;
+          for (const a of ['previous', 'next', 'zoomIn', 'zoomOut', 'zoomAll'] as const) {
+            if (b[a] >= 0 && pressed[b[a]] && !wasPressed[b[a]]) l.act(a);
+          }
+          wasPressed = pressed;
+          const stick = pad.axes[0] ?? 0;
+          if (l.controls.stick && Math.abs(stick) > 0.2) v += Math.sign(stick) * ((Math.abs(stick) - 0.2) / 0.8) ** 2;
+        }
+        v = Math.max(-1, Math.min(1, v));
+        if (v && dt) l.moveBy((v * l.viewWidth * dt) / CROSS_SECONDS[l.controls.speed]);
+      };
+      frame = requestAnimationFrame(tick);
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('blur', onBlur);
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', onBlur);
+      };
+    }, [live]),
   );
 }
 

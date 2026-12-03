@@ -1,50 +1,16 @@
 import Constants from 'expo-constants';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useProfileStyles } from '@/components/profile-ui';
+import { Choice, Toggle } from '@/components/settings-ui';
 import { usePalette } from '@/hooks/use-palette';
 import { isDark } from '@/lib/colors';
+import { HAS_COMPUTER_CONTROLS } from '@/lib/controls';
 import { type TextSize, type Theme, useProfile } from '@/lib/profile';
 import { compatible, type CustomTheme, type PaperStyle, readableTextColors, resolveText, SWATCHES } from '@/lib/theme';
 import type { Units } from '@/lib/units';
 import { deviceLanguage, LANGUAGES, LANGUAGES_ENABLED, type LanguageSetting, useT } from '@/lib/i18n';
-
-// A row of options where one is chosen.
-function Choice<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
-  const st = useProfileStyles();
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }} accessibilityRole="radiogroup">
-      {options.map((o) => {
-        const on = o.value === value;
-        return (
-          <Pressable
-            key={o.value}
-            onPress={() => onChange(o.value)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
-            aria-checked={on}
-            style={({ pressed }) => [st.chip, on && st.chipOn, pressed && st.pressed]}>
-            <Text style={[st.chipText, on && st.chipTextOn]}>{o.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-// A setting that is on or off.
-function Toggle({ label, detail, value, onChange }: { label: string; detail: string; value: boolean; onChange: (v: boolean) => void }) {
-  const st = useProfileStyles();
-  return (
-    <View style={st.row}>
-      <View style={st.rowText}>
-        <Text style={st.rowTitle}>{label}</Text>
-        <Text style={st.rowSub}>{detail}</Text>
-      </View>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
-    </View>
-  );
-}
 
 // Theme, text size, units, sound and accessibility settings.
 export default function SettingsScreen() {
@@ -166,6 +132,21 @@ export default function SettingsScreen() {
           onChange={(reduceMotion) => updateSettings({ reduceMotion })}
         />
       </View>
+
+      {HAS_COMPUTER_CONTROLS && (
+        <>
+          <Text style={st.heading}>{t('Controls')}</Text>
+          <View style={st.card}>
+            <Pressable onPress={() => router.push('/profile/controls')} accessibilityRole="button" style={({ pressed }) => [st.row, pressed && st.pressed]}>
+              <View style={st.rowText}>
+                <Text style={st.rowTitle}>{t('Keyboard, mouse and controller')}</Text>
+                <Text style={st.rowSub}>{t('Click, drag, wheel, keys and controller buttons for the timeline')}</Text>
+              </View>
+              <Text style={st.chevron}>›</Text>
+            </Pressable>
+          </View>
+        </>
+      )}
 
       {/* Which code this build was made from (app.config.js), to match a build to the code. */}
       <Text style={[st.muted, { textAlign: 'center', marginTop: 8 }]} selectable>
