@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 
 import { BoneWarCard } from '@/components/bone-war-card';
 import { BoneWarRules } from '@/components/bone-war-rules';
@@ -16,7 +16,7 @@ export default function BoneWarScreen() {
   const st = useProfileStyles();
   const t = useT();
   const palette = usePalette();
-  const { profile } = useProfile();
+  const { profile, updateSettings } = useProfile();
   const owned = ownedCards(profile);
   const deck = deckCards(profile);
   const sample = owned.slice(0, 3);
@@ -113,6 +113,14 @@ export default function BoneWarScreen() {
       {heart && <ShadowRow ready={ready} />}
 
       <BoneWarRules />
+
+      <View style={[st.card, st.row]}>
+        <View style={st.rowText}>
+          <Text style={st.rowTitle}>{t('Music')}</Text>
+          <Text style={st.rowSub}>{t('The Changing Plain, during matches. Also in Settings.')}</Text>
+        </View>
+        <Switch value={profile.settings.music} onValueChange={(music) => updateSettings({ music })} accessibilityLabel={t('Music')} />
+      </View>
     </ScrollView>
   );
 }

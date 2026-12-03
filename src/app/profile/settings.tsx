@@ -45,7 +45,7 @@ function Toggle({ label, detail, value, onChange }: { label: string; detail: str
   );
 }
 
-// Theme, text size, units and accessibility settings.
+// Theme, text size, units, sound and accessibility settings.
 export default function SettingsScreen() {
   const st = useProfileStyles();
   const t = useT();
@@ -131,6 +131,16 @@ export default function SettingsScreen() {
           ? t('Sizes, weights and distances in metres, kilograms and kilometres.')
           : t('Sizes, weights and distances in feet, pounds and miles, converted from the metric figures and rounded, as most are estimates.')}
       </Text>
+
+      <Text style={st.heading}>{t('Sound')}</Text>
+      <View style={st.card}>
+        <Toggle
+          label={t('Music')}
+          detail={t('Music during Bone War matches. Quiet when your phone is on silent.')}
+          value={s.music}
+          onChange={(music) => updateSettings({ music })}
+        />
+      </View>
 
       <Text style={st.heading}>{t('Accessibility')}</Text>
       <View style={st.card}>

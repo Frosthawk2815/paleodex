@@ -12,6 +12,7 @@ import { useLeaveGuard } from '@/hooks/use-leave-guard';
 import { usePalette } from '@/hooks/use-palette';
 import { type Action, aiAnswers, aiDeck, aiMove, apply, type GameState, legal, newGame } from '@/lib/bone-war-game';
 import { botMove, STEPS, type TutorialCtx, tutorialGame } from '@/lib/bone-war-tutorial';
+import { useBoneWarMusic } from '@/lib/bone-war-music';
 import { useProfile } from '@/lib/profile';
 import { useT } from '@/lib/i18n';
 
@@ -23,6 +24,7 @@ const BOT = AI;
 export default function BoneWarGameScreen() {
   const { mode, style } = useLocalSearchParams<{ mode?: string; style?: string }>();
   const { loaded } = useProfile();
+  useBoneWarMusic();
   // The deck comes from the saved profile, so wait for it.
   if (!loaded) return null;
   if (mode === 'friend') return <BoneWarFriend />;

@@ -26,7 +26,7 @@ export type Avatar = { kind: 'species'; id: string } | { kind: 'upload'; uri: st
 export type Theme = 'system' | 'light' | 'dark' | 'custom' | 'paper';
 export type TextSize = 'normal' | 'large' | 'larger';
 // language: 'system' follows the device; see lib/i18n.ts.
-export type Settings = { theme: Theme; textSize: TextSize; highContrast: boolean; reduceMotion: boolean; custom: CustomTheme; paper: PaperStyle; units: Units; language: LanguageSetting };
+export type Settings = { theme: Theme; textSize: TextSize; highContrast: boolean; reduceMotion: boolean; custom: CustomTheme; paper: PaperStyle; units: Units; language: LanguageSetting; music: boolean };
 export type Profile = {
   name: string;
   // 'YYYY-MM-DD', or null if they haven't set one.
@@ -97,7 +97,7 @@ const DEFAULT: Profile = {
   loadouts: [],
   champions: [],
   championLosses: {},
-  settings: { theme: 'system', textSize: 'normal', highContrast: false, reduceMotion: false, custom: DEFAULT_CUSTOM, paper: 'mixed', units: 'metric', language: 'system' },
+  settings: { theme: 'system', textSize: 'normal', highContrast: false, reduceMotion: false, custom: DEFAULT_CUSTOM, paper: 'mixed', units: 'metric', language: 'system', music: true },
 };
 
 const samePage = (a: PageRef, b: PageRef) => a.kind === b.kind && a.id === b.id;
