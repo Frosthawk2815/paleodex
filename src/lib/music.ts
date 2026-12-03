@@ -10,15 +10,30 @@ import { AppState, Platform } from 'react-native';
 
 import { useProfile } from '@/lib/profile';
 
-// Boss music: tracks a player who has beaten the shadow can choose from in the deck builder. In
-// friend games you hear your opponent's choice, or your own if they have none. Add each one as
-// { id, name, source: require('../../assets/audio/<file>.m4a') }; ids must never change, as they
-// are saved in profiles and sent to the other phone.
-export const BOSS_TRACKS: { id: string; name: string; source: number }[] = [];
+// Boss music: each champion's own theme, played in matches against them. A player who has beaten
+// the shadow can also choose one in the deck builder as their own boss music: in friend games you
+// hear your opponent's choice, or your own if they have none. Ids must never change, as they are
+// saved in profiles and sent to the other phone.
+export const BOSS_TRACKS: { id: string; name: string; source: number }[] = [
+  { id: 'tyrant', name: 'The Tyrant', source: require('../../assets/audio/boss-tyrant.m4a') },
+  { id: 'aegis', name: 'The Aegis', source: require('../../assets/audio/boss-aegis.m4a') },
+  { id: 'quicksilver', name: 'The Quicksilver', source: require('../../assets/audio/boss-quicksilver.m4a') },
+  { id: 'leviathan', name: 'The Leviathan', source: require('../../assets/audio/boss-leviathan.m4a') },
+  { id: 'polymath', name: 'The Polymath', source: require('../../assets/audio/boss-polymath.m4a') },
+  { id: 'shadow', name: 'The Shadow', source: require('../../assets/audio/boss-shadow.m4a') },
+];
+// The theme for each champion's matches, by champion style (the shadow's is 'shadow').
+export const CHAMPION_TRACK: Record<string, string> = {
+  aggressive: 'tyrant',
+  defensive: 'aegis',
+  speedy: 'quicksilver',
+  swimmer: 'leviathan',
+  mixed: 'polymath',
+  shadow: 'shadow',
+};
 
 // 'app': the app theme, a calm note-by-note version of The Changing Plain. 'theme': the Bone War
-// battle music, The Changing Plain in full. Then the boss tracks; champions' own versions can be
-// added here later.
+// battle music, The Changing Plain in full. Then the boss tracks.
 const TRACKS: Record<string, number> = {
   app: require('../../assets/audio/app-theme.m4a'),
   theme: require('../../assets/audio/bone-war-theme.m4a'),
@@ -28,7 +43,8 @@ export const isBossTrack = (id: unknown): id is string => typeof id === 'string'
 // A track id ('theme' or a boss track's), or null for no music.
 export type BoneWarTrack = string | null;
 
-const VOLUME = { app: 0.35, match: 0.5 };
+// The boss themes are mastered about 4 dB quieter than the battle music: played louder to match.
+const VOLUME = { app: 0.35, match: 0.5, boss: 0.8 };
 // Wait this long before changing what plays, so a screen that blurs and refocuses straight away
 // (or one match screen handing over to the next) doesn't make the music stutter.
 const SETTLE_MS = 400;
@@ -51,7 +67,7 @@ function playerFor(key: string) {
   if (!p) {
     const player = createAudioPlayer(TRACKS[key] ?? TRACKS.theme);
     player.loop = true;
-    player.volume = key === 'app' ? VOLUME.app : VOLUME.match;
+    player.volume = key === 'app' ? VOLUME.app : key === 'theme' ? VOLUME.match : VOLUME.boss;
     p = { player, lastUsed: Date.now() };
     players.set(key, p);
   }

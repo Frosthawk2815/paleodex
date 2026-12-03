@@ -7,6 +7,7 @@ import { ShareCodeButton } from '@/components/share-code';
 import { useProfileStyles } from '@/components/profile-ui';
 import { useLeaveGuard } from '@/hooks/use-leave-guard';
 import { usePalette } from '@/hooks/use-palette';
+import { SHADOW } from '@/lib/bone-war-champions';
 import { AI_LOOK, deckCards, extinctionPagesOf, type Look, lookOf } from '@/lib/bone-war';
 import { shrink } from '@/lib/battle/avatar';
 import { useOwnPicture } from '@/lib/user-photos';
@@ -52,7 +53,8 @@ export function BoneWarFriend() {
   // hear your opponent's if they have one (and Hear opponents' boss music is on), otherwise your
   // own, otherwise the battle music. Before the match starts, the app theme carries on.
   const hear = profile.settings.hearBossMusic !== false;
-  const ownBoss = isBossTrack(profile.bossMusic) ? profile.bossMusic : null;
+  // Your own boss music is only yours once you've beaten the shadow.
+  const ownBoss = profile.champions.includes(SHADOW) && isBossTrack(profile.bossMusic) ? profile.bossMusic : null;
   const [theirBoss, setTheirBoss] = useState<string | null>(null);
   const track: BoneWarTrack = stage.kind !== 'play' ? null : ((hear ? theirBoss : null) ?? ownBoss ?? 'theme');
   useBoneWarMusic(track);
