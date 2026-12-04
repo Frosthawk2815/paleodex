@@ -1,6 +1,6 @@
 import { type Href, router } from 'expo-router';
 import { useMemo } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AvatarImage, useProfileStyles, useShowOnGlobe } from '@/components/profile-ui';
 import { usePalette } from '@/hooks/use-palette';
@@ -89,14 +89,23 @@ export default function ProfileScreen() {
             <Text style={st.chevron}>›</Text>
         </Pressable>
         <View style={st.divider} />
+        {/* On Android this points to the desktop version's post on Patreon; elsewhere, to the Patreon page. */}
         <Pressable
-          onPress={() => Linking.openURL(PATREON_URL).catch(() => {})}
+          onPress={() => Linking.openURL(Platform.OS === 'android' ? DESKTOP_URL : PATREON_URL).catch(() => {})}
           accessibilityRole="link"
-          accessibilityLabel={t('Support Animal Almanac on Patreon (opens in your browser)')}
+          accessibilityLabel={
+            Platform.OS === 'android'
+              ? t('Get the desktop version of Animal Almanac on Patreon (opens in your browser)')
+              : t('Support Animal Almanac on Patreon (opens in your browser)')
+          }
           style={({ pressed }) => [st.row, pressed && st.pressed]}>
           <View style={st.rowText}>
-            <Text style={st.rowTitle}>{t('Support the app on Patreon')}</Text>
-            <Text style={st.rowSub}>{t('Help keep Animal Almanac growing. Opens in your browser.')}</Text>
+            <Text style={st.rowTitle}>{Platform.OS === 'android' ? t('Get the desktop version') : t('Support the app on Patreon')}</Text>
+            <Text style={st.rowSub}>
+              {Platform.OS === 'android'
+                ? t('Animal Almanac for Windows computers, on Patreon. Opens in your browser.')
+                : t('Help keep Animal Almanac growing. Opens in your browser.')}
+            </Text>
           </View>
           <Text style={st.chevron}>↗</Text>
         </Pressable>
@@ -120,6 +129,7 @@ export default function ProfileScreen() {
   );
 }
 
+const DESKTOP_URL = 'https://www.patreon.com/AnimalAlmanacApp/posts/animal-almanac-177184863';
 const PATREON_URL = 'https://patreon.com/AnimalAlmanacApp?utm_medium=unknown&utm_source=join_link&utm_campaign=creatorshare_creator&utm_content=copyLink';
 
 // The exploration bar: points from every page opened for the first time, filling towards the next
