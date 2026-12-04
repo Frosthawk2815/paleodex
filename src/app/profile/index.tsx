@@ -95,15 +95,15 @@ export default function ProfileScreen() {
           accessibilityRole="link"
           accessibilityLabel={
             Platform.OS === 'android'
-              ? t('Get the desktop version of Animal Almanac on Patreon (opens in your browser)')
+              ? t('Get the free desktop version of Animal Almanac on Patreon (opens in your browser)')
               : t('Support Animal Almanac on Patreon (opens in your browser)')
           }
           style={({ pressed }) => [st.row, pressed && st.pressed]}>
           <View style={st.rowText}>
-            <Text style={st.rowTitle}>{Platform.OS === 'android' ? t('Get the desktop version') : t('Support the app on Patreon')}</Text>
+            <Text style={st.rowTitle}>{Platform.OS === 'android' ? t('Get the free desktop version') : t('Support the app on Patreon')}</Text>
             <Text style={st.rowSub}>
               {Platform.OS === 'android'
-                ? t('Animal Almanac for Windows computers, on Patreon. Opens in your browser.')
+                ? t('Free for Windows computers, on Patreon. Opens in your browser.')
                 : t('Help keep Animal Almanac growing. Opens in your browser.')}
             </Text>
           </View>
