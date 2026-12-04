@@ -18,7 +18,7 @@ import mountainData from '@/data/globe/mountains.json';
 import { WETLANDS } from '@/data/globe/wetlands';
 import presentWetlandData from '@/data/globe/wetlands-present.json';
 import swampData from '@/data/globe/swamps.json';
-import { DEG, plateRotation, type Quat, rotate, rotatePoint } from '@/lib/plates';
+import { DEG, fromPole, IDENTITY, plateRotation, type Quat, rotate, rotatePoint, multiply, slerp } from '@/lib/plates';
 
 export const QUATERNARY_MA = 2.58;
 
@@ -230,9 +230,11 @@ function decodeLayer(layer: Layer): Decoded {
   return d;
 }
 
-function reconstruct(layer: Layer, time: number, cache: Map<number, Quat>): Polygon[] {
+// `turn`, if given, turns the whole map after each plate is placed.
+function reconstruct(layer: Layer, time: number, cache: Map<number, Quat>, turn?: Quat): Polygon[] {
   return decodeLayer(layer).map(({ plate, rings }) => {
-    const q = plateRotation(plate, time, cache);
+    const placed = plateRotation(plate, time, cache);
+    const q = turn ? multiply(turn, placed) : placed;
     return rings.map((xyz) => {
       const ring: Ring = [];
       for (let j = 0; j < xyz.length; j += 3) {
@@ -281,12 +283,24 @@ const DEEP = deepData as unknown as { frames: { age: number; land: Layer }[] };
 export const PLATE_MODEL_LIMIT_MA = 1800;
 const HURONIAN: [number, number] = [2450, 2220];
 
+// The two models disagree about where the continents were 540 million years ago, so going straight
+// from one to the other made the whole map jump. The deep model's continents are turned to line up
+// as closely as they can with PALEOMAP's at 540 million years ago (the best fit over the whole globe:
+// about 81° about a pole at 70°N, 16°E), and the turn eases away to nothing by 720 million years
+// ago, where the deep model is followed as it is.
+const ALIGN = fromPole(70.13, 15.98, 81.24);
+const ALIGN_UNTIL_MA = 720;
+function deepAlignment(timeMa: number): Quat {
+  const f = Math.min(1, Math.max(0, (timeMa - 540) / (ALIGN_UNTIL_MA - 540)));
+  return slerp(ALIGN, IDENTITY, f * f * (3 - 2 * f));
+}
+
 function deepGeographyAt(timeMa: number): Geography {
   const huronian = timeMa <= HURONIAN[0] && timeMa >= HURONIAN[1];
   if (timeMa <= PLATE_MODEL_LIMIT_MA + 10) {
     let best = DEEP.frames[0]!;
     for (const f of DEEP.frames) if (Math.abs(f.age - timeMa) < Math.abs(best.age - timeMa)) best = f;
-    return { land: reconstruct(best.land, timeMa, new Map()), shelf: [], deep: 'model', snowball: isSnowball(timeMa) };
+    return { land: reconstruct(best.land, timeMa, new Map(), deepAlignment(timeMa)), shelf: [], deep: 'model', snowball: isSnowball(timeMa) };
   }
   // The Moon-forming impact and the magma ocean after it; liquid water by about 4.4 billion years ago.
   if (timeMa > 4400) return { land: [], shelf: [], deep: 'illustration', stage: 'molten' };

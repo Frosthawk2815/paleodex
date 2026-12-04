@@ -11,9 +11,9 @@ type Sequence = { f: number; s: Sample[] };
 
 const ROTATIONS = rotationsData as unknown as Record<string, Sequence[]>;
 export const DEG = Math.PI / 180;
-const IDENTITY: Quat = [1, 0, 0, 0];
+export const IDENTITY: Quat = [1, 0, 0, 0];
 
-function fromPole(lat: number, lon: number, angle: number): Quat {
+export function fromPole(lat: number, lon: number, angle: number): Quat {
   const la = lat * DEG;
   const lo = lon * DEG;
   const h = (angle * DEG) / 2;
@@ -21,7 +21,7 @@ function fromPole(lat: number, lon: number, angle: number): Quat {
   return [Math.cos(h), s * Math.cos(la) * Math.cos(lo), s * Math.cos(la) * Math.sin(lo), s * Math.sin(la)];
 }
 
-function multiply(a: Quat, b: Quat): Quat {
+export function multiply(a: Quat, b: Quat): Quat {
   return [
     a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
     a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
@@ -30,7 +30,7 @@ function multiply(a: Quat, b: Quat): Quat {
   ];
 }
 
-function slerp(a: Quat, b: Quat, t: number): Quat {
+export function slerp(a: Quat, b: Quat, t: number): Quat {
   let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
   let bb = b;
   if (dot < 0) {
