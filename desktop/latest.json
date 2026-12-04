@@ -1,5 +1,5 @@
 {
-  "version": "1.0.5",
+  "version": "1.0.6",
   "url": "https://patreon.com/AnimalAlmanacApp",
-  "notes": "A controller cursor (left stick, A to select, B to go back), right stick for time and zoom, a new controls table, and update checks."
+  "notes": "Side by side layout for wide screens: pages open beside the globe, and a bigger Bone War board. New Screen settings for layout and zoom."
 }
