@@ -418,6 +418,7 @@ const BASE_SPECIES: Species[] = [
       'It grew to about 10 m long and 4 to 5 tonnes, a little smaller and more lightly built than T. rex. Its skull was narrower, so its eyes faced less forwards, and its lower jaw had a bony lock that stiffened it for biting. Its arms were the smallest, for its size, of any tyrannosaurid.',
       'It is known from dozens of skeletons, from hatchling-sized juveniles to adults, making it one of the best-understood tyrannosaurs. Young ones had slimmer skulls and probably hunted smaller prey than adults. Tooth marks on bones show it fed on the duck-billed Saurolophus and on the giant, long-armed Deinocheirus.',
       'Its fossils are prized by collectors. In 2012 a smuggled skeleton was seized in the United States before it could be sold, and returned to Mongolia in 2013.',
+      'In 2026 a second species, Tarbosaurus khaan, was named from the western part of the Nemegt Formation; T. bataar itself is found almost only in the east.',
     ],
     facts: [
       { label: 'Named', value: 'Evgeny Maleev, 1955 (first as Tyrannosaurus bataar)' },
@@ -427,6 +428,25 @@ const BASE_SPECIES: Species[] = [
       { label: 'Closest relative', value: 'Tyrannosaurus' },
     ],
     keywords: ['tarbo', 'alarming lizard', 'tyrannosaurus bataar', 'mongolia', 'gobi'],
+  },
+  {
+    // Raun, Powers, Zorigt & Currie (2026), The Anatomical Record, doi:10.1002/ar.70412.
+    id: 'tarbosaurus-khaan',
+    phylo: 18,
+    name: 'Tarbosaurus khaan',
+    clade: 'tyrannosaurinae',
+    status: 'brief',
+    ageText: 'About 70 million years ago (latest Cretaceous)',
+    placeText: 'Gobi Desert, Mongolia (western Nemegt Formation)',
+    formations: ['nemegt'],
+    summary: [
+      'A second species of Tarbosaurus, named in 2026 by Gorm Skouboe Raun and colleagues. It differs from Tarbosaurus bataar in parts of its skeleton and lived in the western part of the Nemegt Formation, while T. bataar is found almost only in the east. A juvenile skeleton described in 2011 as T. bataar (MPC-D 107/7) was moved to this species. It is newly named, so other researchers have yet to test it.',
+    ],
+    facts: [
+      { label: 'Named', value: 'Raun, Powers, Zorigt and Currie, 2026' },
+      { label: 'Closest relative', value: 'Tarbosaurus bataar' },
+    ],
+    keywords: ['tarbosaurus', 'khaan', 'khan', 'mongolia', 'gobi', 'nemegt'],
   },
   {
     id: 'daspletosaurus-torosus',
