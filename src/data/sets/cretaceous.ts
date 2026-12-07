@@ -1449,7 +1449,7 @@ export const CRETACEOUS: DataSet = {
       placeText: 'Mongolia and China',
       formations: ['djadochta'],
       summary: [
-        'A turkey-sized raptor, about 2 m long including its long tail and up to about 15 kg: much smaller than the ones in Jurassic Park, and covered in feathers, as quill knobs on its forearm show. It had a long, low snout and a sickle claw on each foot.',
+        'A turkey-sized raptor, about 2 m long including its long tail and up to about 15 kg: much smaller than the ones in Jurassic Park, and covered in feathers, as quill knobs on its forearm show. The specimen referred to here may belong to a different, related species, Pterolestes fenex. Pennaceous feathers are found across the Maniraptora, as it is believed they had a pennaceously feathered common ancestor and secondarily lost the ability to fly or glide (contested). It had a long, low snout and a sickle claw on each foot.',
         'The famous “Fighting Dinosaurs” fossil shows a Velociraptor with its claw in a Protoceratops’ neck while the Protoceratops bites its arm, both buried by collapsing sand.',
         'In 2026 a study led by James Napoli used a statistical method to sort Mongolian specimens long called V. mongoliensis, and split some of them off into two new species, V. galtuul and V. djadokhtari, and a new relative, Pterolestes. It is newly published, so other researchers have yet to test the split.',
       ],
