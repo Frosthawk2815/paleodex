@@ -1451,6 +1451,7 @@ export const CRETACEOUS: DataSet = {
       summary: [
         'A turkey-sized raptor, about 2 m long including its long tail and up to about 15 kg: much smaller than the ones in Jurassic Park, and covered in feathers, as quill knobs on its forearm show. It had a long, low snout and a sickle claw on each foot.',
         'The famous “Fighting Dinosaurs” fossil shows a Velociraptor with its claw in a Protoceratops’ neck while the Protoceratops bites its arm, both buried by collapsing sand.',
+        'In 2026 a study led by James Napoli used a statistical method to sort Mongolian specimens long called V. mongoliensis, and split some of them off into two new species, V. galtuul and V. djadokhtari, and a new relative, Pterolestes. It is newly published, so other researchers have yet to test the split.',
       ],
       facts: [
         { label: 'Named', value: 'Henry Fairfield Osborn, 1924' },
@@ -1459,6 +1460,59 @@ export const CRETACEOUS: DataSet = {
         { label: 'Diet', value: 'Small animals and scavenging' },
       ],
       keywords: ['velociraptor', 'raptor', 'jurassic park', 'fighting dinosaurs', 'cretaceous'],
+    },
+    {
+      // Napoli et al. (2026), PNAS, doi:10.1073/pnas.2614968123.
+      id: 'velociraptor-galtuul',
+      name: 'Velociraptor galtuul',
+      clade: 'dromaeosauridae',
+      status: 'brief',
+      ageText: 'About 75 to 71 million years ago (Late Cretaceous)',
+      placeText: 'Gobi Desert, Mongolia',
+      formations: ['djadochta'],
+      summary: [
+        'One of two Velociraptor species named in 2026 from Mongolian fossils that had long been counted as Velociraptor mongoliensis. James Napoli and colleagues sorted the specimens with a statistical method that finds where one species ends and the next begins. Its name comes from the Mongolian word for volcano, after the place where it was found. It is newly named, so other researchers have yet to test it.',
+      ],
+      facts: [
+        { label: 'Named', value: 'James Napoli and colleagues, 2026' },
+        { label: 'Closest relatives', value: 'Velociraptor mongoliensis and V. djadokhtari' },
+      ],
+      keywords: ['velociraptor', 'raptor', 'galtuul', 'mongolia', 'gobi', 'cretaceous'],
+    },
+    {
+      // Napoli et al. (2026), PNAS, doi:10.1073/pnas.2614968123.
+      id: 'velociraptor-djadokhtari',
+      name: 'Velociraptor djadokhtari',
+      clade: 'dromaeosauridae',
+      status: 'brief',
+      ageText: 'About 75 to 71 million years ago (Late Cretaceous)',
+      placeText: 'Gobi Desert, Mongolia (Djadokhta Formation)',
+      formations: ['djadochta'],
+      summary: [
+        'The second Velociraptor species named in 2026 from specimens long counted as Velociraptor mongoliensis, by James Napoli and colleagues using a statistical method for telling fossil species apart. It is named after the Djadokhta Formation. The Mongolian Velociraptor species come from just two sites of about the same age, so they probably lived side by side. It is newly named, so other researchers have yet to test it.',
+      ],
+      facts: [
+        { label: 'Named', value: 'James Napoli and colleagues, 2026' },
+        { label: 'Closest relatives', value: 'Velociraptor mongoliensis and V. galtuul' },
+      ],
+      keywords: ['velociraptor', 'raptor', 'djadokhtari', 'djadokatri', 'djadochta', 'mongolia', 'gobi', 'cretaceous'],
+    },
+    {
+      id: 'velociraptor-osmolskae',
+      name: 'Velociraptor osmolskae',
+      clade: 'dromaeosauridae',
+      status: 'brief',
+      ageText: 'About 75 to 71 million years ago (Late Cretaceous)',
+      placeText: 'Inner Mongolia, China (Bayan Mandahu Formation)',
+      formations: ['bayan-mandahu'],
+      summary: [
+        'A Velociraptor species from northern China, named in 2008 from parts of the upper jaws and skull. It honours the Polish palaeontologist Halszka Osmólska. Some researchers think it may not belong in Velociraptor at all (contested).',
+      ],
+      facts: [
+        { label: 'Named', value: 'Pascal Godefroit and colleagues, 2008' },
+        { label: 'Closest relative', value: 'Velociraptor mongoliensis' },
+      ],
+      keywords: ['velociraptor', 'raptor', 'osmolskae', 'china', 'inner mongolia', 'cretaceous'],
     },
     {
       id: 'protoceratops-andrewsi',
