@@ -1515,6 +1515,24 @@ export const CRETACEOUS: DataSet = {
       keywords: ['velociraptor', 'raptor', 'osmolskae', 'china', 'inner mongolia', 'cretaceous'],
     },
     {
+      // Napoli et al. (2026), PNAS, doi:10.1073/pnas.2614968123.
+      id: 'pterolestes-fenex',
+      name: 'Pterolestes fenex',
+      clade: 'dromaeosauridae',
+      status: 'brief',
+      ageText: 'About 75 to 71 million years ago (Late Cretaceous)',
+      placeText: 'Gobi Desert, Mongolia',
+      formations: ['djadochta'],
+      summary: [
+        'A raptor named in 2026 from a broken jaw and an arm with quill knobs, the bumps where big feathers were anchored. The fossil had long been counted as Velociraptor, but James Napoli and colleagues found it belongs to a separate genus that does not seem closely related to any Velociraptor species. Its name means “wing thief”, and its species name refers to a mythical spirit that takes the form of a bird. It is newly named, so other researchers have yet to test it.',
+      ],
+      facts: [
+        { label: 'Named', value: 'James Napoli and colleagues, 2026' },
+        { label: 'Name means', value: 'Wing thief' },
+      ],
+      keywords: ['pterolestes', 'fenex', 'wing thief', 'raptor', 'velociraptor', 'quill knobs', 'mongolia', 'gobi', 'cretaceous'],
+    },
+    {
       id: 'protoceratops-andrewsi',
       name: 'Protoceratops andrewsi',
       common: 'Protoceratops',
